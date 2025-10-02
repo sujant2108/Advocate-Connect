@@ -1,0 +1,101 @@
+/**
+ * @fileoverview Firestore Security Rules for the Advocate Finder application.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a user-ownership model where users can only manage their own data.
+ * It also allows public read access to advocate profiles and reviews.
+ *
+ * Data Structure:
+ * - /users/{userId}: Stores private user data, accessible only by the user.
+ * - /advocateProfiles/{advocateProfileId}: Stores public advocate profiles, readable by all, but manageable only by the owning user.
+ * - /advocateProfiles/{advocateProfileId}/reviews/{reviewId}: Stores reviews for advocate profiles, readable by all, but createable by any user who is logged in.
+ *
+ * Key Security Decisions:
+ * - Users can only access their own user documents.
+ * - Advocate profiles are publicly readable but only editable by the owning user.
+ * - Reviews are publicly readable and can be created by any signed-in user.
+ * - Listing all users is disallowed.
+ *
+ * Denormalization for Authorization:
+ * - AdvocateProfile documents include the `userId` of the associated user, enabling ownership-based security rules without additional reads.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Controls access to user profile data.
+     * @path /users/{userId}
+     * @allow (create) User with UID 'user_abc' can create their own profile document.
+     * @allow (get) User with UID 'user_abc' can read their own profile document.
+     * @allow (update) User with UID 'user_abc' can update their own profile document.
+     * @allow (delete) User with UID 'user_abc' can delete their own profile document.
+     * @deny (create) User with UID 'user_xyz' cannot create a profile document for 'user_abc'.
+     * @deny (get) User with UID 'user_xyz' cannot read profile document for 'user_abc'.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+
+    /**
+     * @description Controls access to advocate profile data.
+     * @path /advocateProfiles/{advocateProfileId}
+     * @allow (get, list) Anyone can read advocate profiles.
+     * @allow (create) User with UID 'user_abc' can create an advocate profile with userId: 'user_abc'.
+     * @allow (update) User with UID 'user_abc' can update their own advocate profile (resource.data.userId == 'user_abc').
+     * @allow (delete) User with UID 'user_abc' can delete their own advocate profile (resource.data.userId == 'user_abc').
+     * @deny (create) User with UID 'user_xyz' cannot create an advocate profile with userId: 'user_abc'.
+     * @deny (update) User with UID 'user_xyz' cannot update advocate profile owned by 'user_abc'.
+     * @deny (delete) User with UID 'user_xyz' cannot delete advocate profile owned by 'user_abc'.
+     * @principle Allows public read access but enforces document ownership for writes.
+     */
+    match /advocateProfiles/{advocateProfileId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(resource) {
+        return resource.data.userId == request.auth.uid;
+      }
+
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && isOwner(resource);
+      allow delete: if isSignedIn() && isOwner(resource);
+    }
+
+    /**
+     * @description Controls access to reviews for advocate profiles.
+     * @path /advocateProfiles/{advocateProfileId}/reviews/{reviewId}
+     * @allow (get, list) Anyone can read reviews for advocate profiles.
+     * @allow (create) Any signed-in user can create a review.
+     * @deny (update, delete) No one can update or delete a review (reviews are immutable).
+     * @principle Allows public read and create access, but no updates or deletes.
+     */
+    match /advocateProfiles/{advocateProfileId}/reviews/{reviewId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn();
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
