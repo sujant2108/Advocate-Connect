@@ -1,0 +1,206 @@
+{
+  "entities": {
+    "AdvocateProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AdvocateProfile",
+      "type": "object",
+      "description": "Represents the profile of an advocate, including their expertise, experience, and contact information.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AdvocateProfile entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User associated with this profile. (Relationship: User 1:1 AdvocateProfile)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The advocate's full name."
+        },
+        "specialization": {
+          "type": "string",
+          "description": "The advocate's area of specialization (e.g., Criminal Law, Family Law)."
+        },
+        "experienceYears": {
+          "type": "number",
+          "description": "The advocate's years of experience."
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "The advocate's contact email address.",
+          "format": "email"
+        },
+        "contactPhone": {
+          "type": "string",
+          "description": "The advocate's contact phone number."
+        },
+        "location": {
+          "type": "string",
+          "description": "The advocate's primary location or address."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the advocate's expertise and experience."
+        },
+        "verificationStatus": {
+          "type": "string",
+          "description": "The verification status of the advocate's profile (e.g., pending, verified, rejected)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "specialization",
+        "experienceYears",
+        "contactEmail",
+        "contactPhone",
+        "location",
+        "description",
+        "verificationStatus"
+      ]
+    },
+    "Review": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Review",
+      "type": "object",
+      "description": "Represents a review and rating given to an advocate by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Review entity."
+        },
+        "advocateId": {
+          "type": "string",
+          "description": "Reference to the AdvocateProfile being reviewed. (Relationship: AdvocateProfile 1:N Review)"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who wrote the review. (Relationship: User 1:N Review)"
+        },
+        "rating": {
+          "type": "number",
+          "description": "The rating given by the user (e.g., 1 to 5 stars)."
+        },
+        "comment": {
+          "type": "string",
+          "description": "The user's comments about the advocate."
+        },
+        "dateCreated": {
+          "type": "string",
+          "description": "The date and time when the review was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "advocateId",
+        "userId",
+        "rating",
+        "comment",
+        "dateCreated"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the application, either an advocate or a client.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address, used for login.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The user's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The user's last name."
+        },
+        "dateJoined": {
+          "type": "string",
+          "description": "The date when the user joined the application.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "firstName",
+        "lastName",
+        "dateJoined"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile data. The `userId` is the Firebase Authentication UID, ensuring secure access based on authentication. This is private user data, accessible only by the user themselves.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Authentication UID of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/advocateProfiles/{advocateProfileId}",
+        "definition": {
+          "entityName": "AdvocateProfile",
+          "schema": {
+            "$ref": "#/backend/entities/AdvocateProfile"
+          },
+          "description": "Stores advocate profile information. Each advocate profile document includes the `userId` of the associated user, enabling ownership-based security rules. This allows advocates to manage their own profiles.",
+          "params": [
+            {
+              "name": "advocateProfileId",
+              "description": "The unique identifier for the advocate profile."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/advocateProfiles/{advocateProfileId}/reviews/{reviewId}",
+        "definition": {
+          "entityName": "Review",
+          "schema": {
+            "$ref": "#/backend/entities/Review"
+          },
+          "description": "Stores reviews for each advocate profile. The `advocateProfileId` identifies the advocate being reviewed, and `reviewId` is the unique identifier for the review. Includes the `userId` of the reviewer for data integrity. The `userId` field allows tracking which user created the review.",
+          "params": [
+            {
+              "name": "advocateProfileId",
+              "description": "The unique identifier for the advocate profile being reviewed."
+            },
+            {
+              "name": "reviewId",
+              "description": "The unique identifier for the review."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability. User data and advocate profiles are stored in separate collections with clear ownership. Reviews are stored as subcollections under advocate profiles with denormalized user information to avoid complex queries and maintain authorization independence. This structure also supports efficient listing operations (QAPs) through structural segregation and path-based ownership."
+  }
+}
