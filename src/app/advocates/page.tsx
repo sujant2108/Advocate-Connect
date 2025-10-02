@@ -19,7 +19,7 @@ export default function AdvocatesPage() {
   const [specialization, setSpecialization] = useState(searchParams.get('specialization') || 'all');
   const [experience, setExperience] = useState([0, 20]);
   const [showVerified, setShowVerified] = useState(false);
-  const [location, setLocation] = useState('');
+  const [location, setLocation] = useState('all');
 
   const locations = useMemo(() => {
     const allLocations = advocates.map(adv => adv.location);
@@ -32,7 +32,7 @@ export default function AdvocatesPage() {
       const specMatch = specialization === 'all' || advocate.specialization === specialization;
       const expMatch = advocate.experience >= experience[0] && advocate.experience <= experience[1];
       const verifiedMatch = !showVerified || advocate.isVerified;
-      const locationMatch = location === '' || advocate.location === location;
+      const locationMatch = location === 'all' || advocate.location === location;
       return nameMatch && specMatch && expMatch && verifiedMatch && locationMatch;
     });
   }, [searchTerm, specialization, experience, showVerified, location]);
@@ -42,10 +42,10 @@ export default function AdvocatesPage() {
     setSpecialization('all');
     setExperience([0, 20]);
     setShowVerified(false);
-    setLocation('');
+    setLocation('all');
   }
   
-  const hasFilters = searchTerm || specialization !== 'all' || experience[0] !== 0 || experience[1] !== 20 || showVerified || location;
+  const hasFilters = searchTerm || specialization !== 'all' || experience[0] !== 0 || experience[1] !== 20 || showVerified || location !== 'all';
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -104,7 +104,7 @@ export default function AdvocatesPage() {
                     <SelectValue placeholder="All Locations" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Locations</SelectItem>
+                    <SelectItem value="all">All Locations</SelectItem>
                     {locations.map((loc) => (
                       <SelectItem key={loc} value={loc}>
                         {loc}
