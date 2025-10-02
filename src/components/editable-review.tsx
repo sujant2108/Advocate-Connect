@@ -2,7 +2,6 @@
 'use client';
 
 import { useState, useRef, useEffect, useTransition } from 'react';
-import { useFormState } from 'react-dom';
 import type { Review } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { StarRating } from './star-rating';
@@ -13,7 +12,6 @@ import { Textarea } from './ui/textarea';
 import { Label } from './ui/label';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import { deleteReview, updateReview } from '@/lib/actions';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,6 +23,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { useFirestore } from '@/firebase';
+import { doc, deleteDoc, updateDoc } from 'firebase/firestore';
 
 
 type EditableReviewProps = {
@@ -37,15 +37,20 @@ export default function EditableReview({ review, isOwner, advocateId }: Editable
   const [isEditing, setIsEditing] = useState(false);
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
+  const firestore = useFirestore();
 
   const handleDelete = () => {
+    if (!firestore) return;
+
     startTransition(async () => {
-        const result = await deleteReview(advocateId, review.id);
-        if(result.message.startsWith('Error')) {
-            toast({ title: "Error", description: result.message, variant: 'destructive' });
-        } else {
-            toast({ title: "Success", description: result.message });
-        }
+      try {
+        const reviewRef = doc(firestore, 'advocates', advocateId, 'reviews', review.id);
+        await deleteDoc(reviewRef);
+        toast({ title: "Success", description: "Review deleted successfully." });
+      } catch (error: any) {
+        console.error("Error deleting review: ", error);
+        toast({ title: "Error", description: error.message || "Could not delete review.", variant: 'destructive' });
+      }
     });
   };
 
@@ -98,7 +103,7 @@ export default function EditableReview({ review, isOwner, advocateId }: Editable
                 <AlertDialogFooter>
                   <AlertDialogCancel>Cancel</AlertDialogCancel>
                   <AlertDialogAction onClick={handleDelete} disabled={isPending}>
-                    {isPending ? 'Deleting...' : 'Delete'}
+                    {isPending ? <><Loader2 className="mr-2 h-4 w-4 animate-spin"/> Deleting...</> : 'Delete'}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -121,36 +126,61 @@ type EditReviewFormProps = {
 
 function EditReviewForm({ review, advocateId, onCancel }: EditReviewFormProps) {
     const [rating, setRating] = useState(review.rating);
+    const [comment, setComment] = useState(review.comment);
     const [hoverRating, setHoverRating] = useState(0);
-    const formRef = useRef<HTMLFormElement>(null);
-    const { toast } = useToast();
-    
-    const initialState = { message: null, errors: {} };
-    // We need to bind the advocateId and reviewId to the server action
-    const updateReviewWithIds = updateReview.bind(null, advocateId, review.id);
-    const [state, dispatch] = useFormState(updateReviewWithIds, initialState);
-    
-    const { pending } = useFormStatus();
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        if (state?.message?.startsWith("Error")) {
-          toast({
-            title: "Update Error",
-            description: state.message,
-            variant: "destructive",
-          });
-        } else if (state?.message) {
-          toast({
+    const { toast } = useToast();
+    const firestore = useFirestore();
+
+    const handleSubmit = async (e: React.FormEvent) => {
+      e.preventDefault();
+      setError(null);
+
+      if (rating === 0) {
+        setError("Please provide a rating.");
+        return;
+      }
+      if (comment.trim().length < 10) {
+        setError("Comment must be at least 10 characters long.");
+        return;
+      }
+      if (!firestore) {
+        setError("An unexpected error occurred. Please try again.");
+        return;
+      }
+
+      setIsSubmitting(true);
+      
+      try {
+        const reviewRef = doc(firestore, 'advocates', advocateId, 'reviews', review.id);
+        await updateDoc(reviewRef, {
+            rating: rating,
+            comment: comment,
+            date: new Date().toISOString(),
+        });
+        toast({
             title: "Success!",
-            description: state.message,
-          });
-          onCancel(); // Close the form on success
-        }
-      }, [state, toast, onCancel]);
+            description: "Review updated successfully.",
+        });
+        onCancel(); // Close form on success
+      } catch (err: any) {
+        console.error("Error updating review:", err);
+        setError(err.message || "Could not update review.");
+        toast({
+            title: "Update Error",
+            description: err.message || "Could not update review.",
+            variant: "destructive",
+        });
+      } finally {
+        setIsSubmitting(false);
+      }
+    };
+
 
     return (
-        <form action={dispatch} ref={formRef} className="space-y-4 rounded-lg border bg-secondary/50 p-4">
-            <input type="hidden" name="rating" value={rating} />
+        <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border bg-secondary/50 p-4">
             <div className="space-y-2">
                 <Label>Your Rating</Label>
                 <div className="flex items-center gap-1">
@@ -175,24 +205,26 @@ function EditReviewForm({ review, advocateId, onCancel }: EditReviewFormProps) {
                     </button>
                 ))}
                 </div>
-                 {state.errors?.rating && <p className="text-sm font-medium text-destructive">{state.errors.rating[0]}</p>}
             </div>
             <div className="space-y-2">
                 <Label htmlFor={`edit-comment-${review.id}`}>Your Review</Label>
                 <Textarea
                     id={`edit-comment-${review.id}`}
                     name="comment"
-                    defaultValue={review.comment}
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
                     rows={4}
                     required
                 />
-                 {state.errors?.comment && <p className="text-sm font-medium text-destructive">{state.errors.comment[0]}</p>}
             </div>
+
+            {error && <p className="text-sm font-medium text-destructive">{error}</p>}
+            
             <div className="flex justify-end gap-2">
                 <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
-                <Button type="submit" disabled={pending}>
-                    {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                    {pending ? 'Saving...' : 'Save Changes'}
+                <Button type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                    {isSubmitting ? 'Saving...' : 'Save Changes'}
                 </Button>
             </div>
         </form>

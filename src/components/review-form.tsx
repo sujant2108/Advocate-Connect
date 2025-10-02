@@ -1,88 +1,110 @@
 
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { useFormState, useFormStatus } from "react-dom";
-import { Star } from "lucide-react";
+import { useState, useRef } from "react";
+import { Star, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { submitReview } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
-import { useUser } from "@/firebase";
+import { useUser, useFirestore } from "@/firebase";
+import { collection, addDoc } from "firebase/firestore";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 type ReviewFormProps = {
   advocateId: string;
 };
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" disabled={pending}>
-      {pending ? "Submitting..." : "Submit Review"}
-    </Button>
-  );
-}
-
 export default function ReviewForm({ advocateId }: ReviewFormProps) {
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
+  const [comment, setComment] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
   const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
 
-  const initialState = { message: null, errors: {} };
-  const [state, dispatch] = useFormState(submitReview, initialState);
-
-  useEffect(() => {
-    if (state?.message?.startsWith("Error")) {
-      toast({
-        title: "Submission Error",
-        description: state.message,
-        variant: "destructive",
-      });
-    } else if (state?.message) {
-      toast({
-        title: "Success!",
-        description: state.message,
-      });
-      formRef.current?.reset();
-      setRating(0);
-    }
-  }, [state, toast]);
-  
   if (isUserLoading) {
     return <p className="text-sm text-muted-foreground">Loading...</p>;
   }
 
   if (!user) {
     return (
-        <Alert>
-            <AlertTitle>Authentication Required</AlertTitle>
-            <AlertDescription>
-                You must be logged in to leave a review.
-            </AlertDescription>
-        </Alert>
+      <Alert>
+        <AlertTitle>Authentication Required</AlertTitle>
+        <AlertDescription>
+          You must be logged in to leave a review.
+        </AlertDescription>
+      </Alert>
     );
   }
-  
-  // Ensure a valid user name is passed. Fallback to email prefix if displayName is null.
-  const getUserName = () => {
-    if (user.displayName) return user.displayName;
-    if (user.email) return user.email.split('@')[0];
-    return 'Anonymous User';
-  }
 
-  return (
-    <form ref={formRef} action={dispatch} className="space-y-6">
-      <input type="hidden" name="advocateId" value={advocateId} />
-      <input type="hidden" name="rating" value={rating} />
-      <input type="hidden" name="userId" value={user.uid} />
-      <input type="hidden" name="userName" value={getUserName()} />
-      <input type="hidden" name="userAvatarUrl" value={user.photoURL || `https://picsum.photos/seed/${user.uid}/40/40`} />
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    if (rating === 0) {
+      setError("Please provide a rating.");
+      return;
+    }
+    if (comment.trim().length < 10) {
+      setError("Comment must be at least 10 characters long.");
+      return;
+    }
+    if (!firestore || !user) {
+      setError("An unexpected error occurred. Please try again.");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const reviewsColRef = collection(firestore, "advocates", advocateId, "reviews");
       
+      const newReview = {
+        rating: rating,
+        comment: comment,
+        date: new Date().toISOString(),
+        userId: user.uid,
+        userName: user.displayName || user.email?.split('@')[0] || 'Anonymous',
+        userAvatarUrl: user.photoURL || `https://picsum.photos/seed/${user.uid}/40/40`,
+      };
+      
+      const docRef = await addDoc(reviewsColRef, newReview);
+      
+      // Since `addDoc` does not include the ID, we can update it if needed,
+      // but most of the time we can rely on the ID from the `useCollection` hook.
+      // For now, we will assume the hook will catch the new document.
+
+      toast({
+        title: "Success!",
+        description: "Your review has been submitted.",
+      });
+
+      // Reset form state
+      formRef.current?.reset();
+      setRating(0);
+      setComment("");
+
+    } catch (err: any) {
+      console.error("Error submitting review:", err);
+      setError(err.message || "An error occurred while submitting your review.");
+      toast({
+        title: "Submission Error",
+        description: err.message || "Could not submit review.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+  
+  return (
+    <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
       <div className="space-y-2">
         <Label>Rating</Label>
         <div className="flex items-center gap-1">
@@ -107,7 +129,6 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
             </button>
           ))}
         </div>
-        {state.errors?.rating && <p className="text-sm font-medium text-destructive">{state.errors.rating[0]}</p>}
       </div>
 
       <div className="space-y-2">
@@ -117,12 +138,24 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
           name="comment"
           placeholder="Share your experience with this advocate..."
           rows={4}
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
           required
         />
-        {state.errors?.comment && <p className="text-sm font-medium text-destructive">{state.errors.comment[0]}</p>}
       </div>
+      
+      {error && <p className="text-sm font-medium text-destructive">{error}</p>}
 
-      <SubmitButton />
+      <Button type="submit" disabled={isSubmitting}>
+        {isSubmitting ? (
+          <>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            Submitting...
+          </>
+        ) : (
+          "Submit Review"
+        )}
+      </Button>
     </form>
   );
 }
