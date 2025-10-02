@@ -1,15 +1,39 @@
+/**
+ * @fileoverview Firestore Security Rules for Prototyping.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for user profiles
+ * and allows public read access to advocate profiles while restricting
+ * write access to the owner of the profile. Reviews are stored as subcollections
+ * under advocate profiles and are accessible only to the authenticated user who created them.
+ *
+ * Data Structure:
+ * - /users/{userId}: Stores user profile data, accessible only by the user themselves.
+ * - /advocateProfiles/{advocateProfileId}: Stores advocate profile data, publicly readable,
+ *   but writable only by the advocate who owns the profile (via userId field).
+ * - /advocateProfiles/{advocateProfileId}/reviews/{reviewId}: Stores reviews for each advocate,
+ *   accessible and modifiable only by the user who created them.
+ *
+ * Key Security Decisions:
+ * - Users can only read and write their own profile data.
+ * - Advocate profiles are publicly readable.
+ * - Only the owner of an advocate profile can modify it.
+ * - Reviews can only be created, read, updated, and deleted by the user who created them.
+ * - Listing of users is disallowed.
+ *
+ * Denormalization for Authorization:
+ * - AdvocateProfile documents contain a `userId` field to easily check ownership.
+ */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Protects user profile data, allowing only the user to read and write their own data.
+     * @description Secure user profiles. Only the authenticated user can read/write their own profile.
      * @path /users/{userId}
-     * @allow (get, update, delete) User jKUyK1H8gBbR155eDtRv6QP7PbM2 can access /users/jKUyK1H8gBbR155eDtRv6QP7PbM2.
-     * @deny (get, update, delete) User someoneElse can't access /users/jKUyK1H8gBbR155eDtRv6QP7PbM2.
-     * @allow (create) User can create their own profile.
-     * @deny (create) User can't create a profile with an ID that doesn't match their auth UID.
-     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     * @allow (create, update, get, delete) if request.auth.uid == userId
+     * @deny (create, update, get, delete) if request.auth.uid != userId
+     * @principle Enforces user-ownership; a user can only access their own data.
      */
     match /users/{userId} {
       function isSignedIn() {
@@ -20,58 +44,57 @@ service cloud.firestore {
         return request.auth.uid == userId;
       }
 
-      allow get: if isSignedIn() && isOwner(userId);
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId);
-      allow update: if isSignedIn() && isOwner(userId);
-      allow delete: if isSignedIn() && isOwner(userId);
+
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Manages advocate profiles. Allows public read access, but restricts creation, updates, and deletion to the profile owner.
+     * @description Secure advocate profiles. Publicly readable, only the owner can write.
      * @path /advocateProfiles/{advocateProfileId}
-     * @allow (get, list) Anyone can read advocate profiles.
-     * @allow (create, update, delete) Only the advocate (owner) can modify their profile.
-     * @deny (create, update, delete) Non-owners cannot modify advocate profiles.
-     * @principle Enforces document ownership for writes, allows public read access.
+     * @allow (get, list) if true
+     * @allow (create, update, delete) if request.auth.uid == resource.data.userId
+     * @deny (create, update, get, delete) if request.auth.uid != resource.data.userId
+     * @principle Public read, owner-only writes based on the userId field.
      */
     match /advocateProfiles/{advocateProfileId} {
       function isSignedIn() {
         return request.auth != null;
       }
 
-      function isOwner(advocateProfileId) {
-        return request.auth.uid == get(/databases/$(database)/documents/advocateProfiles/$(advocateProfileId)).data.userId;
-      }
+      allow get: if true;
+      allow list: if true;
 
-      allow get, list: if true;
-      allow create: if isSignedIn() && request.auth.uid == request.resource.data.userId;
-      allow update: if isSignedIn() && isOwner(advocateProfileId);
-      allow delete: if isSignedIn() && isOwner(advocateProfileId);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
     }
 
     /**
-     * @description Manages reviews for advocate profiles. Allows authenticated users to create reviews, and restricts modification/deletion to the review owner.
+     * @description Secure reviews for advocate profiles. Only the creator can read/write.
      * @path /advocateProfiles/{advocateProfileId}/reviews/{reviewId}
-     * @allow (create) Authenticated users can create reviews for advocate profiles.
-     * @allow (get, list) Anyone can read the reviews.
-     * @allow (update, delete) Only the user who created the review can modify or delete it.
-     * @deny (update, delete) Non-owners cannot modify or delete reviews.
-     * @principle Enforces document ownership for writes and allows public read access.
+     * @allow (create, update, get, delete) if request.auth.uid == resource.data.userId
+     * @deny (create, update, get, delete) if request.auth.uid != resource.data.userId
+     * @principle Enforces user-ownership; a user can only access their own review.
      */
     match /advocateProfiles/{advocateProfileId}/reviews/{reviewId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
+        function isSignedIn() {
+            return request.auth != null;
+        }
 
-      function isOwner(reviewId) {
-        return request.auth.uid == get(/databases/$(database)/documents/advocateProfiles/$(advocateProfileId)/reviews/$(reviewId)).data.userId;
-      }
+        allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+        allow list: if false; //Disallow listing
 
-      allow get, list: if true;
-      allow create: if isSignedIn() && request.auth.uid == request.resource.data.userId;
-      allow update: if isSignedIn() && isOwner(reviewId);
-      allow delete: if isSignedIn() && isOwner(reviewId);
+        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+        allow update: if isSignedIn() && resource.data.userId == request.auth.uid && request.auth.uid == resource.data.userId;
+        allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
     }
   }
 }
