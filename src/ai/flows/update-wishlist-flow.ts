@@ -9,7 +9,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { getFirestore, doc, updateDoc, arrayUnion, arrayRemove } from 'firebase-admin/firestore';
+import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { initializeApp, getApps } from 'firebase-admin/app';
 
 const UpdateWishlistInputSchema = z.object({
@@ -38,16 +38,16 @@ const updateWishlistFlow = ai.defineFlow(
     outputSchema: z.void(),
   },
   async ({ userId, advocateId, action }) => {
-    const userDocRef = doc(db, 'users', userId);
+    const userDocRef = db.collection('users').doc(userId);
 
     try {
       if (action === 'add') {
-        await updateDoc(userDocRef, {
-          wishlistAdvocates: arrayUnion(advocateId),
+        await userDocRef.update({
+          wishlistAdvocates: FieldValue.arrayUnion(advocateId),
         });
       } else {
-        await updateDoc(userDocRef, {
-          wishlistAdvocates: arrayRemove(advocateId),
+        await userDocRef.update({
+          wishlistAdvocates: FieldValue.arrayRemove(advocateId),
         });
       }
     } catch (e) {
