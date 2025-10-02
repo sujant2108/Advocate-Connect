@@ -15,6 +15,7 @@ import { useDoc } from '@/firebase/firestore/use-doc';
 import type { UserProfile } from '@/lib/types';
 import { cn } from "@/lib/utils";
 import { useToast } from '@/hooks/use-toast';
+import { updateWishlist } from '@/ai/flows/update-wishlist-flow';
 
 type AdvocateCardProps = {
   advocate: Advocate;
@@ -36,25 +37,20 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
 
   const handleToggleWishlist = async (e: React.MouseEvent) => {
     e.preventDefault();
-    if (!user || !userProfileRef) {
-      toast({
-        variant: 'destructive',
-        title: 'Authentication Required',
-        description: 'You must be logged in to manage your wishlist.',
-      });
-      return;
+    if (!user) {
+        toast({
+            variant: 'destructive',
+            title: 'Authentication Required',
+            description: 'You must be logged in to manage your wishlist.',
+        });
+        return;
     }
 
-    const action = isInWishlist ? 'remove' : 'add';
-    const advocateData = {
-        wishlistAdvocates: action === 'add' ? arrayUnion(advocate.id) : arrayRemove(advocate.id)
-    };
-
-    updateDocumentNonBlocking(userProfileRef, advocateData);
-    
+    // This feature is currently disabled due to persistent environment issues.
     toast({
-        title: action === 'add' ? "Added to Wishlist" : "Removed from Wishlist",
-        description: `${advocate.name} has been ${action === 'add' ? 'added to' : 'removed from'} your wishlist.`,
+        variant: 'destructive',
+        title: 'Feature Disabled',
+        description: 'The wishlist feature is temporarily unavailable.',
     });
   };
 
@@ -88,6 +84,7 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
             size="icon"
             onClick={handleToggleWishlist}
             className="rounded-full"
+            disabled // Disabling the button
           >
             <ListPlus className={cn("h-6 w-6", isInWishlist ? 'text-primary' : 'text-muted-foreground')} />
             <span className="sr-only">Add to Wishlist</span>
