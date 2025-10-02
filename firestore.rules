@@ -1,76 +1,67 @@
 /**
- * @fileoverview Firestore Security Rules for LawyerLink application.
- *
- * Core Philosophy:
- * This ruleset enforces a user-ownership model for user profiles and reviews,
- * while allowing public read access to advocate profiles.  It prioritizes
- * security by strictly controlling write access based on user authentication
- * and document ownership.
- *
- * Data Structure:
- * - /advocates/{advocateId}: Public collection of advocate profiles.
- * - /advocates/{advocateId}/reviews/{reviewId}: Subcollection of reviews, owned by the user who created them.
- * - /users/{userId}: Collection of user profiles, only accessible to the user themselves.
- *
- * Key Security Decisions:
- * - Public read access is granted to the /advocates collection to allow listing of advocate profiles.
- * - Only the authenticated user can create, update, or delete their own user profile.
- * - Only the authenticated user can create, update, or delete their own reviews under an advocate profile.
- * - Listing users is disallowed.
- *
- * Denormalization for Authorization:
- * - Reviews include the userId of the reviewer, enabling rules to verify the user is authenticated and matches the userId on the review document.
+ * @description This ruleset enforces a strict user-ownership model for user profiles and advocate reviews, while allowing public read access to advocate profiles.
+ * @dataStructure
+ *   - /advocates/{advocateId}: Publicly readable advocate profiles.
+ *   - /advocates/{advocateId}/reviews/{reviewId}: Reviews for advocates, owned by the user who created them.
+ *   - /users/{userId}: User profiles, accessible only by the user themselves.
+ * @keySecurityDecisions
+ *   - Users can only create, update, and delete their own profiles and reviews.
+ *   - Advocate profiles are publicly readable but can only be created, updated, or deleted through other (non-client) means (e.g., a backend service).
+ *   - Listing of user documents is denied.
+ * @denormalizationForAuthorization
+ *   - Reviews contain a `userId` field to enable direct ownership checks without requiring additional reads.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows public read access to advocate profiles. Only allows verified admins to create/update/delete.
+     * @description Allows anyone to read advocate profiles, but restricts modifications to a yet-to-be-implemented backend process.
      * @path /advocates/{advocateId}
-     * @allow (get, list): if true
-     * @deny (create, update, delete): if false
-     * @principle Public read, admin-only writes
+     * @allow (get, list): if true (public read).
+     * @deny (create, update, delete): if false (only backend can modify).
+     * @principle Public read, owner-only writes (via backend - TODO).
      */
     match /advocates/{advocateId} {
       allow get, list: if true;
-      allow create, update, delete: if false; // TODO: Add admin role check for writes
+      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
     }
 
     /**
-     * @description Allows authenticated users to manage their own reviews for an advocate.
+     * @description Allows users to manage their own reviews for advocates.
      * @path /advocates/{advocateId}/reviews/{reviewId}
-     * @allow (create): Authenticated user can create a review with their userId.
-     * @allow (update, delete): Authenticated user can update/delete their own existing review.
-     * @allow (get): Any user can read a review.
-     * @allow (list): Any user can list reviews for an advocate.
-     * @deny (create): if request.auth == null
-     * @deny (update, delete): if request.auth == null || resource.data.userId != request.auth.uid
-     * @principle Enforces document ownership for writes, public read.
+     * @allow (create): if isSignedIn() && request.resource.data.userId == request.auth.uid.
+     * @allow (get, list): if isSignedIn().
+     * @allow (update, delete): if isSignedIn() && isExistingOwner(resource.data.userId).
+     * @deny (create): if request.resource.data.userId != request.auth.uid.
+     * @deny (update, delete): if !isSignedIn() || resource.data.userId != request.auth.uid.
+     * @principle Enforces document ownership for writes.
      */
     match /advocates/{advocateId}/reviews/{reviewId} {
-      allow get, list: if true;
+      allow get, list: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       allow update: if isSignedIn() && isExistingOwner(resource.data.userId);
       allow delete: if isSignedIn() && isExistingOwner(resource.data.userId);
     }
 
     /**
-     * @description Allows authenticated users to manage their own user profile.
+     * @description Allows users to manage their own user profiles.
      * @path /users/{userId}
-     * @allow (create): Authenticated user can create their own profile if the userId matches their auth.uid.
-     * @allow (update, delete): Authenticated user can update/delete their own profile.
-     * @allow (get): Authenticated user can read their own profile.
-     * @deny (create): if request.auth == null || request.resource.data.id != request.auth.uid
-     * @deny (update, delete): if request.auth == null || resource.data.id != request.auth.uid
-     * @deny (list): Listing users is not allowed.
-     * @principle Enforces document ownership, restricts access to a user's own data tree.
+     * @allow (create): if isSignedIn() && isOwner(userId).
+     * @allow (get): if isSignedIn() && isOwner(userId).
+     * @allow (update): if isSignedIn() && isExistingOwner(userId);
+     * @allow (delete): if isSignedIn() && isExistingOwner(userId);
+     * @deny (list): if true.
+     * @deny (create): if !isSignedIn() || !isOwner(userId).
+     * @deny (update): if !isSignedIn() || !isExistingOwner(userId);
+     * @deny (delete): if !isSignedIn() || !isExistingOwner(userId).
+     * @principle Restricts access to a user's own data tree.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId);
+      allow get: if isSignedIn() && isOwner(userId);
       allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == request.auth.uid;
-      allow update: if isSignedIn() && isExistingOwner(userId) && resource.data.id == resource.data.id;
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId);
       allow delete: if isSignedIn() && isExistingOwner(userId);
     }
 
@@ -83,7 +74,7 @@ service cloud.firestore {
     }
 
     function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
+        return isOwner(userId) && resource != null;
     }
   }
 }
