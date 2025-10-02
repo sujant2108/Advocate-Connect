@@ -54,6 +54,10 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
             advocateId: advocate.id,
             action: action
         });
+         toast({
+            title: action === 'add' ? "Added to Wishlist" : "Removed from Wishlist",
+            description: `${advocate.name} has been ${action === 'add' ? 'added to' : 'removed from'} your wishlist.`,
+        });
     } catch (error) {
         console.error(error);
         toast({

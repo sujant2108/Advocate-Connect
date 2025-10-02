@@ -9,9 +9,8 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { getFirestore, doc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
-import { initializeFirebase } from '@/firebase';
-
+import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+import admin from 'firebase-admin';
 
 const UpdateWishlistInputSchema = z.object({
   userId: z.string().describe('The ID of the user.'),
@@ -20,14 +19,19 @@ const UpdateWishlistInputSchema = z.object({
 });
 export type UpdateWishlistInput = z.infer<typeof UpdateWishlistInputSchema>;
 
+
+// Initialize Firebase Admin SDK if it hasn't been already.
+if (!admin.apps.length) {
+  admin.initializeApp();
+}
+
+const db = getFirestore();
+
 export async function updateWishlist(
   input: UpdateWishlistInput
 ): Promise<void> {
   return updateWishlistFlow(input);
 }
-
-// Initialize Firebase client SDK
-const { firestore } = initializeFirebase();
 
 const updateWishlistFlow = ai.defineFlow(
   {
@@ -36,16 +40,15 @@ const updateWishlistFlow = ai.defineFlow(
     outputSchema: z.void(),
   },
   async ({ userId, advocateId, action }) => {
-    const userDocRef = doc(firestore, 'users', userId);
+    const userDocRef = db.collection('users').doc(userId);
 
     if (action === 'add') {
-      // The `await` here will now let the original error propagate
-      await updateDoc(userDocRef, {
-        wishlistAdvocates: arrayUnion(advocateId),
+      await userDocRef.update({
+        wishlistAdvocates: FieldValue.arrayUnion(advocateId),
       });
     } else {
-      await updateDoc(userDocRef, {
-        wishlistAdvocates: arrayRemove(advocateId),
+      await userDocRef.update({
+        wishlistAdvocates: FieldValue.arrayRemove(advocateId),
       });
     }
   }
