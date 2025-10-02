@@ -84,7 +84,6 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
             size="icon"
             onClick={handleToggleWishlist}
             className="rounded-full"
-            disabled // Disabling the button
           >
             <ListPlus className={cn("h-6 w-6", isInWishlist ? 'text-primary' : 'text-muted-foreground')} />
             <span className="sr-only">Add to Wishlist</span>
