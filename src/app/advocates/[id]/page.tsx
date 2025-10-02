@@ -16,9 +16,10 @@ import { collection } from 'firebase/firestore';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import type { Review } from '@/lib/types';
 import EditableReview from '@/components/editable-review';
-import { useMemo } from 'react';
+import { useMemo, use } from 'react';
 
-export default function AdvocateProfilePage({ params: { id } }: { params: { id: string } }) {
+export default function AdvocateProfilePage({ params }: { params: { id: string } }) {
+  const { id } = use(params);
   const { user } = useUser();
   const firestore = useFirestore();
 
