@@ -2,6 +2,7 @@
 export type Review = {
   id: string;
   advocateId: string;
+  userId: string; // Added to identify the user who wrote the review
   userName: string;
   userAvatarUrl: string;
   rating: number; // 1-5

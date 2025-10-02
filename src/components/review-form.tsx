@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect, useActionState } from "react";
@@ -9,6 +10,8 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { submitReview } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
+import { useUser } from "@/firebase";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 type ReviewFormProps = {
   advocateId: string;
@@ -28,6 +31,7 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
   const [hoverRating, setHoverRating] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
+  const { user, isUserLoading } = useUser();
 
   const initialState = { message: null, errors: {} };
   const [state, dispatch] = useActionState(submitReview, initialState);
@@ -48,11 +52,29 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
       setRating(0);
     }
   }, [state, toast]);
+  
+  if (isUserLoading) {
+    return <p className="text-sm text-muted-foreground">Loading...</p>;
+  }
+
+  if (!user) {
+    return (
+        <Alert>
+            <AlertTitle>Authentication Required</AlertTitle>
+            <AlertDescription>
+                You must be logged in to leave a review.
+            </AlertDescription>
+        </Alert>
+    );
+  }
 
   return (
     <form ref={formRef} action={dispatch} className="space-y-6">
       <input type="hidden" name="advocateId" value={advocateId} />
       <input type="hidden" name="rating" value={rating} />
+      <input type="hidden" name="userId" value={user.uid} />
+      <input type="hidden" name="userName" value={user.displayName || 'Anonymous User'} />
+      <input type="hidden" name="userAvatarUrl" value={user.photoURL || `https://picsum.photos/seed/${user.uid}/40/40`} />
       
       <div className="space-y-2">
         <Label>Rating</Label>

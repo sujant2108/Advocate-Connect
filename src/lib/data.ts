@@ -17,6 +17,7 @@ const reviews: Review[] = [
   {
     id: 'review-1',
     advocateId: 'adv-1',
+    userId: 'user-1-static',
     userName: 'John Doe',
     userAvatarUrl: 'https://picsum.photos/seed/user1/40/40',
     rating: 5,
@@ -26,6 +27,7 @@ const reviews: Review[] = [
   {
     id: 'review-2',
     advocateId: 'adv-1',
+    userId: 'user-2-static',
     userName: 'Jane Smith',
     userAvatarUrl: 'https://picsum.photos/seed/user2/40/40',
     rating: 4,
@@ -35,6 +37,7 @@ const reviews: Review[] = [
   {
     id: 'review-3',
     advocateId: 'adv-2',
+    userId: 'user-3-static',
     userName: 'Peter Jones',
     userAvatarUrl: 'https://picsum.photos/seed/user3/40/40',
     rating: 5,
@@ -44,6 +47,7 @@ const reviews: Review[] = [
   {
     id: 'review-4',
     advocateId: 'adv-3',
+    userId: 'user-4-static',
     userName: 'Aarav Sharma',
     userAvatarUrl: 'https://picsum.photos/seed/user4/40/40',
     rating: 5,
@@ -53,6 +57,7 @@ const reviews: Review[] = [
   {
     id: 'review-5',
     advocateId: 'adv-4',
+    userId: 'user-5-static',
     userName: 'Michael Brown',
     userAvatarUrl: 'https://picsum.photos/seed/user5/40/40',
     rating: 4,
@@ -62,6 +67,7 @@ const reviews: Review[] = [
   {
     id: 'review-6',
     advocateId: 'adv-5',
+    userId: 'user-6-static',
     userName: 'Sarah Green',
     userAvatarUrl: 'https://picsum.photos/seed/user6/40/40',
     rating: 5,
@@ -71,6 +77,7 @@ const reviews: Review[] = [
    {
     id: 'review-7',
     advocateId: 'adv-2',
+    userId: 'user-7-static',
     userName: 'Carlos Rivera',
     userAvatarUrl: 'https://picsum.photos/seed/user7/40/40',
     rating: 5,
@@ -80,6 +87,7 @@ const reviews: Review[] = [
   {
     id: 'review-8',
     advocateId: 'adv-7',
+    userId: 'user-8-static',
     userName: 'Aditi Rao',
     userAvatarUrl: 'https://picsum.photos/seed/user8/40/40',
     rating: 5,
@@ -233,5 +241,3 @@ export const getReviewsByAdvocateId = (id: string): Review[] => {
 export const getAllReviewsAsString = (): string => {
   return reviews.map(r => `Review for Advocate ${r.advocateId}: ${r.rating} stars - "${r.comment}" by ${r.userName}.`).join('\n');
 }
-
-    

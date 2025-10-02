@@ -1,6 +1,9 @@
+
+'use client';
+
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { getAdvocateById } from '@/lib/data';
+import { getAdvocateById, getReviewsByAdvocateId } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { StarRating } from '@/components/star-rating';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,9 +11,40 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Mail, Phone, Globe, CheckCircle, Briefcase, MapPin, Calendar, MessageSquare } from 'lucide-react';
 import ReviewForm from '@/components/review-form';
 import { ClientDate } from '@/components/client-date';
+import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { useCollection } from '@/firebase/firestore/use-collection';
+import type { Review } from '@/lib/types';
+import EditableReview from '@/components/editable-review';
+import { useMemo } from 'react';
 
 export default function AdvocateProfilePage({ params }: { params: { id: string } }) {
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  // Note: getAdvocateById still returns static data.
+  // In a full Firestore implementation, this would also be a real-time hook.
   const advocate = getAdvocateById(params.id);
+
+  const reviewsRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'advocates', params.id, 'reviews');
+  }, [firestore, params.id]);
+
+  const { data: firestoreReviews, isLoading: reviewsLoading } = useCollection<Review>(reviewsRef);
+
+  const allReviews = useMemo(() => {
+    const staticReviews = getReviewsByAdvocateId(params.id);
+    if (!firestoreReviews) return staticReviews;
+
+    // Combine and deduplicate, giving precedence to firestore reviews
+    const reviewMap = new Map<string, Review>();
+    staticReviews.forEach(r => reviewMap.set(r.id, r));
+    firestoreReviews.forEach(r => reviewMap.set(r.id, r));
+
+    return Array.from(reviewMap.values()).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  }, [firestoreReviews, params.id]);
+
 
   if (!advocate) {
     notFound();
@@ -39,7 +73,7 @@ export default function AdvocateProfilePage({ params }: { params: { id: string }
               )}
               <div className="flex justify-center items-center gap-2 mt-2">
                 <StarRating rating={advocate.rating} starClassName="h-5 w-5" />
-                <span className="text-md text-muted-foreground">({advocate.reviewCount} reviews)</span>
+                <span className="text-md text-muted-foreground">({allReviews.length} reviews)</span>
               </div>
             </CardContent>
             <hr/>
@@ -102,23 +136,15 @@ export default function AdvocateProfilePage({ params }: { params: { id: string }
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                    {advocate.reviews.length > 0 ? advocate.reviews.map(review => (
-                        <div key={review.id} className="flex gap-4">
-                            <Avatar>
-                                <AvatarImage src={review.userAvatarUrl} alt={review.userName} data-ai-hint="user avatar" />
-                                <AvatarFallback>{review.userName.charAt(0)}</AvatarFallback>
-                            </Avatar>
-                            <div className="flex-1">
-                                <div className="flex items-center justify-between">
-                                    <p className="font-semibold">{review.userName}</p>
-                                    <div className="flex items-center gap-2">
-                                        <StarRating rating={review.rating} />
-                                        <span className="text-xs text-muted-foreground"><ClientDate dateString={review.date} /></span>
-                                    </div>
-                                </div>
-                                <p className="text-muted-foreground mt-1">{review.comment}</p>
-                            </div>
-                        </div>
+                    {reviewsLoading ? (
+                         <p className="text-muted-foreground text-center py-4">Loading reviews...</p>
+                    ) : allReviews.length > 0 ? allReviews.map(review => (
+                        <EditableReview 
+                            key={review.id} 
+                            review={review} 
+                            isOwner={user?.uid === review.userId} 
+                            advocateId={advocate.id}
+                        />
                     )) : (
                         <p className="text-muted-foreground text-center py-4">No reviews yet for {advocate.name}.</p>
                     )}
