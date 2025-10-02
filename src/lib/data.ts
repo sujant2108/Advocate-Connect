@@ -1,3 +1,4 @@
+
 import type { AdvocateWithReviews, Review, Advocate } from './types';
 
 export const specializations: string[] = [
@@ -43,10 +44,10 @@ const reviews: Review[] = [
   {
     id: 'review-4',
     advocateId: 'adv-3',
-    userName: 'Emily White',
+    userName: 'Aarav Sharma',
     userAvatarUrl: 'https://picsum.photos/seed/user4/40/40',
     rating: 5,
-    comment: "Samantha was compassionate and firm during my divorce proceedings. She fought for a fair settlement and always had my best interests at heart.",
+    comment: "Priya was compassionate and firm during my divorce proceedings. She fought for a fair settlement and always had my best interests at heart.",
     date: "2023-11-05"
   },
   {
@@ -75,6 +76,15 @@ const reviews: Review[] = [
     rating: 5,
     comment: "Mr. Thorne is a master in the courtroom. His presence is commanding and his arguments are sharp. Worth every penny.",
     date: "2023-08-22"
+  },
+  {
+    id: 'review-8',
+    advocateId: 'adv-7',
+    userName: 'Aditi Rao',
+    userAvatarUrl: 'https://picsum.photos/seed/user8/40/40',
+    rating: 5,
+    comment: "Rohan's expertise in tax law is exceptional. He helped my business with complex GST filings and offered invaluable advice for financial planning. Very professional and highly recommended.",
+    date: "2024-03-18"
   },
 ];
 
@@ -113,17 +123,17 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
   },
   {
     id: 'adv-3',
-    name: 'Samantha Chen',
+    name: 'Priya Deshpande',
     avatarUrl: 'https://picsum.photos/seed/advocate3/200/200',
     specialization: 'Family Law',
-    location: 'Chicago, IL',
+    location: 'Mumbai, MH',
     experience: 12,
-    bio: "Samantha Chen specializes in family law, including divorce, child custody, and adoption. She is praised for her empathetic approach and her commitment to finding amicable solutions for families.",
+    bio: "Priya Deshpande specializes in family law, including divorce, child custody, and adoption. She is praised for her empathetic approach and her commitment to finding amicable solutions for families in India.",
     isVerified: false,
     contact: {
-      email: 'samantha.chen@familyfirst.com',
-      phone: '345-678-9012',
-      website: 'www.chenfamilylaw.com'
+      email: 'priya.d@familyfirst.in',
+      phone: '+91 98765 43210',
+      website: 'www.deshpandelaw.in'
     },
     reviews: []
   },
@@ -161,17 +171,33 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
   },
   {
     id: 'adv-6',
-    name: 'Maria Garcia',
+    name: 'Anjali Kulkarni',
     avatarUrl: 'https://picsum.photos/seed/advocate6/200/200',
     specialization: 'Immigration Law',
-    location: 'Houston, TX',
+    location: 'Pune, MH',
     experience: 14,
-    bio: "Maria Garcia is a passionate immigration lawyer dedicated to helping individuals and families navigate the complex U.S. immigration system. She has a high success rate with visa and green card applications.",
+    bio: "Anjali Kulkarni is a passionate immigration lawyer dedicated to helping individuals and families navigate the complex Indian immigration system, with a focus on corporate and student visas.",
     isVerified: false,
     contact: {
-      email: 'maria.garcia@immigrationsupport.com',
-      phone: '678-901-2345',
-      website: 'www.garciaimmigration.com'
+      email: 'anjali.k@immigrationsupport.in',
+      phone: '+91 91234 56789',
+      website: 'www.kulkarniimmigration.in'
+    },
+    reviews: []
+  },
+  {
+    id: 'adv-7',
+    name: 'Rohan Mehta',
+    avatarUrl: 'https://picsum.photos/seed/advocate7/200/200',
+    specialization: 'Tax Law',
+    location: 'Nagpur, MH',
+    experience: 9,
+    bio: "Rohan Mehta is a sharp tax lawyer based in Nagpur, specializing in corporate tax advisory and GST compliance. He helps businesses optimize their tax strategies and navigate complex regulatory landscapes.",
+    isVerified: true,
+    contact: {
+      email: 'rohan.mehta@taxconsult.in',
+      phone: '+91 99887 76655',
+      website: 'www.mehtatax.in'
     },
     reviews: []
   },
@@ -203,3 +229,5 @@ export const getReviewsByAdvocateId = (id: string): Review[] => {
 export const getAllReviewsAsString = (): string => {
   return reviews.map(r => `Review for Advocate ${r.advocateId}: ${r.rating} stars - "${r.comment}" by ${r.userName}.`).join('\n');
 }
+
+    
