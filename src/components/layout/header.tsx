@@ -6,6 +6,8 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Scale } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Logo } from './logo';
+import { useAuth, useUser } from '@/firebase';
+import { getAuth, signOut } from 'firebase/auth';
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -15,6 +17,13 @@ const navLinks = [
 
 export function Header() {
   const pathname = usePathname();
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+
+  const handleSignOut = () => {
+    signOut(auth);
+  };
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 items-center">
@@ -79,11 +88,27 @@ export function Header() {
           </Sheet>
         </div>
 
-        <div className="flex flex-1 items-center justify-end space-x-4">
-          <nav className="hidden md:flex items-center space-x-2">
-            <Button asChild>
-                <Link href="/advocates/create">Become an Advocate</Link>
-            </Button>
+        <div className="flex flex-1 items-center justify-end space-x-2">
+           <nav className="hidden md:flex items-center space-x-2">
+            {isUserLoading ? (
+              <div className="h-10 w-24 animate-pulse rounded-md bg-muted" />
+            ) : user ? (
+              <>
+                <Button variant="ghost" onClick={handleSignOut}>Sign Out</Button>
+                <Button asChild>
+                  <Link href="/advocates/create">Become an Advocate</Link>
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="ghost" asChild>
+                  <Link href="/login">Log In</Link>
+                </Button>
+                <Button asChild>
+                  <Link href="/signup">Sign Up</Link>
+                </Button>
+              </>
+            )}
           </nav>
         </div>
       </div>
