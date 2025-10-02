@@ -9,11 +9,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { StarRating } from '@/components/star-rating';
 import { MapPin, Briefcase, CheckCircle, ListPlus } from 'lucide-react';
-import { useUser, useFirestore, updateDocumentNonBlocking, useMemoFirebase } from '@/firebase';
-import { doc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
+import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import type { UserProfile } from '@/lib/types';
 import { cn } from "@/lib/utils";
+import { updateWishlist } from '@/ai/flows/update-wishlist-flow';
+import { useToast } from '@/hooks/use-toast';
 
 type AdvocateCardProps = {
   advocate: Advocate;
@@ -22,6 +24,7 @@ type AdvocateCardProps = {
 export default function AdvocateCard({ advocate }: AdvocateCardProps) {
   const { user } = useUser();
   const firestore = useFirestore();
+  const { toast } = useToast();
 
   const userProfileRef = useMemoFirebase(() => {
     if (!user) return null;
@@ -32,19 +35,32 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
 
   const isInWishlist = userProfile?.wishlistAdvocates?.includes(advocate.id);
 
-  const toggleWishlist = (e: React.MouseEvent) => {
+  const toggleWishlist = async (e: React.MouseEvent) => {
     e.preventDefault();
-    if (!user || !firestore) return;
+    if (!user) {
+        toast({
+            variant: "destructive",
+            title: "Authentication Required",
+            description: "You must be logged in to manage your wishlist.",
+        });
+        return;
+    }
 
-    const userDocRef = doc(firestore, 'users', user.uid);
-    if (isInWishlist) {
-      updateDocumentNonBlocking(userDocRef, {
-        wishlistAdvocates: arrayRemove(advocate.id),
-      });
-    } else {
-      updateDocumentNonBlocking(userDocRef, {
-        wishlistAdvocates: arrayUnion(advocate.id),
-      });
+    const action = isInWishlist ? 'remove' : 'add';
+
+    try {
+        await updateWishlist({
+            userId: user.uid,
+            advocateId: advocate.id,
+            action: action
+        });
+    } catch (error) {
+        console.error(error);
+        toast({
+            variant: "destructive",
+            title: "Update Failed",
+            description: "Could not update your wishlist. Please try again.",
+        });
     }
   };
 
