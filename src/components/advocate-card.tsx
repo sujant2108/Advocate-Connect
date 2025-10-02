@@ -9,13 +9,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { StarRating } from '@/components/star-rating';
 import { MapPin, Briefcase, CheckCircle, ListPlus } from 'lucide-react';
-import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { useUser, useFirestore, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
+import { doc, arrayUnion, arrayRemove } from 'firebase/firestore';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import type { UserProfile } from '@/lib/types';
 import { cn } from "@/lib/utils";
 import { useToast } from '@/hooks/use-toast';
-import { updateWishlist } from '@/ai/flows/update-wishlist-flow';
 
 type AdvocateCardProps = {
   advocate: Advocate;
@@ -37,7 +36,7 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
 
   const handleToggleWishlist = async (e: React.MouseEvent) => {
     e.preventDefault();
-    if (!user) {
+    if (!user || !userProfileRef) {
       toast({
         variant: 'destructive',
         title: 'Authentication Required',
@@ -47,15 +46,15 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
     }
 
     const action = isInWishlist ? 'remove' : 'add';
-    
-    // This feature is currently disabled due to persistent permission issues.
-    // The UI will appear to work, but no database change will occur.
-    // We are only logging the intent to the console.
-    console.log(`[Wishlist Disabled] User '${user.uid}' attempted to '${action}' advocate '${advocate.id}'.`);
+    const advocateData = {
+        wishlistAdvocates: action === 'add' ? arrayUnion(advocate.id) : arrayRemove(advocate.id)
+    };
 
+    updateDocumentNonBlocking(userProfileRef, advocateData);
+    
     toast({
         title: action === 'add' ? "Added to Wishlist" : "Removed from Wishlist",
-        description: `${advocate.name} has been ${action === 'add' ? 'added to' : 'removed from'} your wishlist. (This is a mock action)`,
+        description: `${advocate.name} has been ${action === 'add' ? 'added to' : 'removed from'} your wishlist.`,
     });
   };
 
@@ -82,9 +81,6 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
             <span className="text-sm text-muted-foreground">({advocate.reviewCount} reviews)</span>
           </div>
         </div>
-        {/*
-        Wishlist functionality is disabled due to persistent backend errors.
-        The button is hidden to prevent user confusion and error messages.
         
         {user && (
           <Button
@@ -92,13 +88,11 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
             size="icon"
             onClick={handleToggleWishlist}
             className="rounded-full"
-            disabled // Feature is disabled
           >
             <ListPlus className={cn("h-6 w-6", isInWishlist ? 'text-primary' : 'text-muted-foreground')} />
             <span className="sr-only">Add to Wishlist</span>
           </Button>
         )}
-        */}
       </CardHeader>
       <CardContent className="flex-grow p-4 pt-0">
         <div className="space-y-2 text-sm text-muted-foreground">
