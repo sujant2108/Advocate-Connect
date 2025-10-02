@@ -1,0 +1,232 @@
+'use client';
+
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+
+import { Button } from "@/components/ui/button"
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { specializations } from "@/lib/data"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { useToast } from "@/hooks/use-toast";
+import { User, Briefcase, Phone, Mail, Globe, Landmark } from "lucide-react";
+
+const profileFormSchema = z.object({
+  fullName: z.string().min(2, "Full name must be at least 2 characters."),
+  location: z.string().min(2, "Location is required."),
+  experience: z.coerce.number().min(0, "Experience can't be negative."),
+  specialization: z.string({required_error: "Please select a specialization."}),
+  bio: z.string().max(500, "Bio must not exceed 500 characters.").min(20, "Bio should be at least 20 characters."),
+  phone: z.string().min(10, "Please enter a valid phone number."),
+  email: z.string().email("Please enter a valid email address."),
+  website: z.string().url("Please enter a valid URL.").optional().or(z.literal('')),
+})
+
+type ProfileFormValues = z.infer<typeof profileFormSchema>
+
+export default function CreateProfilePage() {
+  const { toast } = useToast();
+  const form = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileFormSchema),
+    defaultValues: {
+        fullName: "",
+        location: "",
+        experience: 0,
+        bio: "",
+        phone: "",
+        email: "",
+        website: "",
+    },
+  })
+
+  function onSubmit(data: ProfileFormValues) {
+    console.log(data);
+    toast({
+      title: "Profile Submitted!",
+      description: "Your advocate profile has been submitted for verification.",
+    })
+    form.reset();
+  }
+
+  return (
+    <div className="container mx-auto max-w-4xl px-4 py-12">
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline text-3xl">Create Your Advocate Profile</CardTitle>
+          <CardDescription>
+            Fill out the form below to get listed on LawyerLink. Your profile will be reviewed before publication.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+              <div className="space-y-4">
+                 <h3 className="font-headline text-xl font-semibold border-b pb-2">Personal Information</h3>
+                 <FormField
+                    control={form.control}
+                    name="fullName"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Full Name</FormLabel>
+                        <FormControl>
+                            <div className="relative">
+                                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input placeholder="e.g., John M. Doe" {...field} className="pl-10" />
+                            </div>
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                <FormField
+                    control={form.control}
+                    name="location"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Location</FormLabel>
+                        <FormControl>
+                            <div className="relative">
+                                <Landmark className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input placeholder="e.g., New York, NY" {...field} className="pl-10" />
+                            </div>
+                        </FormControl>
+                         <FormDescription>Your primary city and state of practice.</FormDescription>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+              </div>
+
+               <div className="space-y-4">
+                 <h3 className="font-headline text-xl font-semibold border-b pb-2">Professional Details</h3>
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <FormField
+                        control={form.control}
+                        name="specialization"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Primary Specialization</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select your area of expertise" />
+                                    </SelectTrigger>
+                                    </FormControl>
+                                    <SelectContent>
+                                    {specializations.map(spec => <SelectItem key={spec} value={spec}>{spec}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                    <FormField
+                        control={form.control}
+                        name="experience"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Years of Experience</FormLabel>
+                            <FormControl>
+                                <div className="relative">
+                                    <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                    <Input type="number" placeholder="e.g., 10" {...field} className="pl-10"/>
+                                </div>
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                 </div>
+                 <FormField
+                    control={form.control}
+                    name="bio"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Biography</FormLabel>
+                        <FormControl>
+                            <Textarea
+                            placeholder="Tell potential clients about yourself, your approach, and your accomplishments."
+                            className="resize-y"
+                            {...field}
+                            />
+                        </FormControl>
+                        <FormDescription>A brief bio of up to 500 characters.</FormDescription>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+              </div>
+
+              <div className="space-y-4">
+                 <h3 className="font-headline text-xl font-semibold border-b pb-2">Contact Information</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                     <FormField
+                        control={form.control}
+                        name="email"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Email Address</FormLabel>
+                            <FormControl>
+                                <div className="relative">
+                                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                    <Input type="email" placeholder="you@yourfirm.com" {...field} className="pl-10" />
+                                </div>
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                    <FormField
+                        control={form.control}
+                        name="phone"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Phone Number</FormLabel>
+                            <FormControl>
+                                <div className="relative">
+                                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                    <Input placeholder="(123) 456-7890" {...field} className="pl-10" />
+                                </div>
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                        />
+                  </div>
+                 <FormField
+                    control={form.control}
+                    name="website"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Website (Optional)</FormLabel>
+                        <FormControl>
+                             <div className="relative">
+                                <Globe className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input placeholder="https://yourfirm.com" {...field} className="pl-10" />
+                            </div>
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+              </div>
+
+              <Button type="submit" size="lg">Create Profile</Button>
+            </form>
+          </Form>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}

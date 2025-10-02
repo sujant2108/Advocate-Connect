@@ -1,0 +1,66 @@
+import Image from 'next/image';
+import Link from 'next/link';
+import type { Advocate } from '@/lib/types';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { StarRating } from '@/components/star-rating';
+import { MapPin, Briefcase, CheckCircle } from 'lucide-react';
+
+type AdvocateCardProps = {
+  advocate: Advocate;
+};
+
+export default function AdvocateCard({ advocate }: AdvocateCardProps) {
+  return (
+    <Card className="flex flex-col overflow-hidden transition-shadow hover:shadow-xl">
+      <CardHeader className="flex flex-row items-start gap-4 p-4">
+        <Image
+          src={advocate.avatarUrl}
+          alt={`Portrait of ${advocate.name}`}
+          width={80}
+          height={80}
+          className="rounded-full border-2 border-primary/20"
+          data-ai-hint="advocate portrait"
+        />
+        <div className="flex-1">
+          <CardTitle className="font-headline text-xl">
+            <Link href={`/advocates/${advocate.id}`} className="hover:underline">
+              {advocate.name}
+            </Link>
+          </CardTitle>
+          <div className="flex items-center gap-2 mt-1">
+            <StarRating rating={advocate.rating} />
+            <span className="text-sm text-muted-foreground">({advocate.reviewCount} reviews)</span>
+          </div>
+        </div>
+        {advocate.isVerified && (
+            <Badge variant="secondary" className="items-center gap-1 bg-accent/10 text-accent border-accent/20">
+              <CheckCircle className="h-3 w-3" />
+              Verified
+            </Badge>
+        )}
+      </CardHeader>
+      <CardContent className="flex-grow p-4 pt-0">
+        <div className="space-y-2 text-sm text-muted-foreground">
+          <div className="flex items-center gap-2">
+            <Briefcase className="h-4 w-4 text-primary" />
+            <span>{advocate.specialization}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <MapPin className="h-4 w-4 text-primary" />
+            <span>{advocate.location}</span>
+          </div>
+        </div>
+        <CardDescription className="mt-4 line-clamp-3 text-sm">
+          {advocate.bio}
+        </CardDescription>
+      </CardContent>
+      <CardFooter className="p-4 pt-0">
+        <Button asChild className="w-full">
+          <Link href={`/advocates/${advocate.id}`}>View Profile</Link>
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}

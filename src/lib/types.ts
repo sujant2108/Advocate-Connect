@@ -1,0 +1,31 @@
+export type Review = {
+  id: string;
+  advocateId: string;
+  userName: string;
+  userAvatarUrl: string;
+  rating: number; // 1-5
+  comment: string;
+  date: string;
+};
+
+export type Advocate = {
+  id: string;
+  name: string;
+  avatarUrl: string;
+  specialization: string;
+  location: string;
+  experience: number; // in years
+  bio: string;
+  isVerified: boolean;
+  rating: number; // average rating
+  reviewCount: number;
+  contact: {
+    email: string;
+    phone: string;
+    website: string;
+  };
+};
+
+export type AdvocateWithReviews = Advocate & {
+  reviews: Review[];
+};
