@@ -38,20 +38,15 @@ const updateWishlistFlow = ai.defineFlow(
   async ({ userId, advocateId, action }) => {
     const userDocRef = doc(firestore, 'users', userId);
 
-    try {
-      if (action === 'add') {
-        await updateDoc(userDocRef, {
-          wishlistAdvocates: arrayUnion(advocateId),
-        });
-      } else {
-        await updateDoc(userDocRef, {
-          wishlistAdvocates: arrayRemove(advocateId),
-        });
-      }
-    } catch (e) {
-        console.error("Error updating wishlist:", e);
-        // Even though this is a server flow, we can still throw to indicate failure.
-        throw new Error(`Failed to ${action} advocate to wishlist.`);
+    if (action === 'add') {
+      // The `await` here will now let the original error propagate
+      await updateDoc(userDocRef, {
+        wishlistAdvocates: arrayUnion(advocateId),
+      });
+    } else {
+      await updateDoc(userDocRef, {
+        wishlistAdvocates: arrayRemove(advocateId),
+      });
     }
   }
 );
