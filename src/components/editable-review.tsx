@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useTransition } from 'react';
+import { useFormState } from 'react-dom';
 import type { Review } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { StarRating } from './star-rating';
@@ -13,7 +14,6 @@ import { Label } from './ui/label';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { deleteReview, updateReview } from '@/lib/actions';
-import { useFormState } from 'react-dom';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,7 +24,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
 
 
 type EditableReviewProps = {
@@ -124,11 +124,14 @@ function EditReviewForm({ review, advocateId, onCancel }: EditReviewFormProps) {
     const [hoverRating, setHoverRating] = useState(0);
     const formRef = useRef<HTMLFormElement>(null);
     const { toast } = useToast();
-    const [isPending, startTransition] = useTransition();
-
-    const initialState = { message: null, errors: {} };
-    const [state, dispatch] = useFormState(updateReview.bind(null, advocateId, review.id), initialState);
     
+    const initialState = { message: null, errors: {} };
+    // We need to bind the advocateId and reviewId to the server action
+    const updateReviewWithIds = updateReview.bind(null, advocateId, review.id);
+    const [state, dispatch] = useFormState(updateReviewWithIds, initialState);
+    
+    const { pending } = useFormStatus();
+
     useEffect(() => {
         if (state?.message?.startsWith("Error")) {
           toast({
@@ -144,15 +147,9 @@ function EditReviewForm({ review, advocateId, onCancel }: EditReviewFormProps) {
           onCancel(); // Close the form on success
         }
       }, [state, toast, onCancel]);
-      
-    const handleSubmit = (formData: FormData) => {
-        startTransition(() => {
-            dispatch(formData);
-        });
-    }
 
     return (
-        <form action={handleSubmit} ref={formRef} className="space-y-4 rounded-lg border bg-secondary/50 p-4">
+        <form action={dispatch} ref={formRef} className="space-y-4 rounded-lg border bg-secondary/50 p-4">
             <input type="hidden" name="rating" value={rating} />
             <div className="space-y-2">
                 <Label>Your Rating</Label>
@@ -193,9 +190,9 @@ function EditReviewForm({ review, advocateId, onCancel }: EditReviewFormProps) {
             </div>
             <div className="flex justify-end gap-2">
                 <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
-                <Button type="submit" disabled={isPending}>
-                    {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                    {isPending ? 'Saving...' : 'Save Changes'}
+                <Button type="submit" disabled={pending}>
+                    {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                    {pending ? 'Saving...' : 'Save Changes'}
                 </Button>
             </div>
         </form>

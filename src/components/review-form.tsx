@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useState, useRef, useEffect, useActionState } from "react";
-import { useFormStatus } from "react-dom";
+import { useState, useRef, useEffect } from "react";
+import { useFormState, useFormStatus } from "react-dom";
 import { Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,7 +34,7 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
   const { user, isUserLoading } = useUser();
 
   const initialState = { message: null, errors: {} };
-  const [state, dispatch] = useActionState(submitReview, initialState);
+  const [state, dispatch] = useFormState(submitReview, initialState);
 
   useEffect(() => {
     if (state?.message?.startsWith("Error")) {
