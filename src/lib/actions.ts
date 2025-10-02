@@ -7,6 +7,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { getAuth } from 'firebase-admin/auth';
 import { initAdmin } from "@/firebase/server-init";
 
+// Correctly initialize the Firebase Admin SDK
 const app = initAdmin();
 const db = getFirestore(app);
 const auth = getAuth(app);
