@@ -16,25 +16,26 @@ import { collection } from 'firebase/firestore';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import type { Review } from '@/lib/types';
 import EditableReview from '@/components/editable-review';
-import { useMemo } from 'react';
+import { useMemo, use } from 'react';
 
 export default function AdvocateProfilePage({ params }: { params: { id: string } }) {
+  const id = use(params).id;
   const { user } = useUser();
   const firestore = useFirestore();
 
   // Note: getAdvocateById still returns static data.
   // In a full Firestore implementation, this would also be a real-time hook.
-  const advocate = getAdvocateById(params.id);
+  const advocate = getAdvocateById(id);
 
   const reviewsRef = useMemoFirebase(() => {
     if (!firestore) return null;
-    return collection(firestore, 'advocates', params.id, 'reviews');
-  }, [firestore, params.id]);
+    return collection(firestore, 'advocates', id, 'reviews');
+  }, [firestore, id]);
 
   const { data: firestoreReviews, isLoading: reviewsLoading } = useCollection<Review>(reviewsRef);
 
   const allReviews = useMemo(() => {
-    const staticReviews = getReviewsByAdvocateId(params.id);
+    const staticReviews = getReviewsByAdvocateId(id);
     if (!firestoreReviews) return staticReviews;
 
     // Combine and deduplicate, giving precedence to firestore reviews
@@ -43,7 +44,7 @@ export default function AdvocateProfilePage({ params }: { params: { id: string }
     firestoreReviews.forEach(r => reviewMap.set(r.id, r));
 
     return Array.from(reviewMap.values()).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [firestoreReviews, params.id]);
+  }, [firestoreReviews, id]);
 
 
   if (!advocate) {
