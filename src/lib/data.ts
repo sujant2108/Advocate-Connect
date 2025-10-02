@@ -94,13 +94,13 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
     name: 'Jessica Miller',
     avatarUrl: 'https://picsum.photos/seed/advocate1/200/200',
     specialization: 'Corporate Law',
-    location: 'New York, NY',
+    location: 'Delhi',
     experience: 15,
     bio: "A seasoned corporate lawyer with over 15 years of experience in mergers, acquisitions, and corporate governance. Jessica is known for her sharp legal mind and dedication to her clients' success.",
     isVerified: true,
     contact: {
       email: 'jessica.miller@lawfirm.com',
-      phone: '123-456-7890',
+      phone: '+91 98765 11111',
       website: 'www.jmillerlaw.com'
     },
     reviews: []
@@ -110,13 +110,13 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
     name: 'Marcus Thorne',
     avatarUrl: 'https://picsum.photos/seed/advocate2/200/200',
     specialization: 'Criminal Law',
-    location: 'Los Angeles, CA',
+    location: 'Mumbai',
     experience: 20,
     bio: "Marcus Thorne is a highly respected criminal defense attorney with two decades of courtroom experience. He is a fierce advocate for his clients, handling cases from misdemeanors to serious felonies.",
     isVerified: true,
     contact: {
       email: 'm.thorne@defenselaw.com',
-      phone: '234-567-8901',
+      phone: '+91 98765 22222',
       website: 'www.thornedefense.com'
     },
     reviews: []
@@ -126,7 +126,7 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
     name: 'Priya Deshpande',
     avatarUrl: 'https://picsum.photos/seed/advocate3/200/200',
     specialization: 'Family Law',
-    location: 'Mumbai, MH',
+    location: 'Mumbai',
     experience: 12,
     bio: "Priya Deshpande specializes in family law, including divorce, child custody, and adoption. She is praised for her empathetic approach and her commitment to finding amicable solutions for families in India.",
     isVerified: false,
@@ -142,13 +142,13 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
     name: 'David Rodriguez',
     avatarUrl: 'https://picsum.photos/seed/advocate4/200/200',
     specialization: 'Real Estate Law',
-    location: 'Miami, FL',
+    location: 'Pune',
     experience: 8,
     bio: "David Rodriguez handles all aspects of real estate law, from residential closings to commercial leases. He is known for his meticulous work and ensuring smooth transactions for his clients.",
     isVerified: true,
     contact: {
       email: 'david.r@realestatelawfl.com',
-      phone: '456-789-0123',
+      phone: '+91 98765 33333',
       website: 'www.rodriguez.realty'
     },
     reviews: []
@@ -158,13 +158,13 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
     name: 'Alex Patel',
     avatarUrl: 'https://picsum.photos/seed/advocate5/200/200',
     specialization: 'Intellectual Property',
-    location: 'San Francisco, CA',
+    location: 'Delhi',
     experience: 10,
     bio: "Alex Patel is an intellectual property expert, helping innovators and businesses protect their creations. His expertise covers patents, trademarks, and copyrights in the tech industry.",
     isVerified: true,
     contact: {
       email: 'alex.patel@ip-pros.com',
-      phone: '567-890-1234',
+      phone: '+91 98765 44444',
       website: 'www.patel-ip.com'
     },
     reviews: []
@@ -174,7 +174,7 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
     name: 'Anjali Kulkarni',
     avatarUrl: 'https://picsum.photos/seed/advocate6/200/200',
     specialization: 'Immigration Law',
-    location: 'Pune, MH',
+    location: 'Pune',
     experience: 14,
     bio: "Anjali Kulkarni is a passionate immigration lawyer dedicated to helping individuals and families navigate the complex Indian immigration system, with a focus on corporate and student visas.",
     isVerified: false,
@@ -190,9 +190,9 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
     name: 'Rohan Mehta',
     avatarUrl: 'https://picsum.photos/seed/advocate7/200/200',
     specialization: 'Tax Law',
-    location: 'Nagpur, MH',
+    location: 'Nashik',
     experience: 9,
-    bio: "Rohan Mehta is a sharp tax lawyer based in Nagpur, specializing in corporate tax advisory and GST compliance. He helps businesses optimize their tax strategies and navigate complex regulatory landscapes.",
+    bio: "Rohan Mehta is a sharp tax lawyer based in Nashik, specializing in corporate tax advisory and GST compliance. He helps businesses optimize their tax strategies and navigate complex regulatory landscapes.",
     isVerified: true,
     contact: {
       email: 'rohan.mehta@taxconsult.in',
