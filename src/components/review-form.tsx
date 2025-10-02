@@ -67,13 +67,20 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
         </Alert>
     );
   }
+  
+  // Ensure a valid user name is passed. Fallback to email prefix if displayName is null.
+  const getUserName = () => {
+    if (user.displayName) return user.displayName;
+    if (user.email) return user.email.split('@')[0];
+    return 'Anonymous User';
+  }
 
   return (
     <form ref={formRef} action={dispatch} className="space-y-6">
       <input type="hidden" name="advocateId" value={advocateId} />
       <input type="hidden" name="rating" value={rating} />
       <input type="hidden" name="userId" value={user.uid} />
-      <input type="hidden" name="userName" value={user.displayName || 'Anonymous User'} />
+      <input type="hidden" name="userName" value={getUserName()} />
       <input type="hidden" name="userAvatarUrl" value={user.photoURL || `https://picsum.photos/seed/${user.uid}/40/40`} />
       
       <div className="space-y-2">

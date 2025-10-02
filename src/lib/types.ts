@@ -34,9 +34,10 @@ export type AdvocateWithReviews = Advocate & {
 
 export interface UserProfile {
   id: string;
-  email: string;
+  email: string | null;
   firstName: string;
   lastName: string;
+  displayName: string | null;
   dateJoined: string;
   wishlistAdvocates: string[];
 }

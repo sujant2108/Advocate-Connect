@@ -22,7 +22,7 @@ import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Mail, KeyRound, User } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { getAuth, onAuthStateChanged } from "firebase/auth";
+import { getAuth, onAuthStateChanged, updateProfile } from "firebase/auth";
 import { doc } from "firebase/firestore";
 import { useEffect } from "react";
 
@@ -53,25 +53,38 @@ export default function SignupPage() {
   })
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user && !user.displayName) {
         const { firstName, lastName } = form.getValues();
-        const userDocRef = doc(firestore, 'users', user.uid);
-        const userData = {
-          id: user.uid,
-          email: user.email,
-          firstName,
-          lastName,
-          dateJoined: new Date().toISOString(),
-          wishlistAdvocates: [],
-        };
-        setDocumentNonBlocking(userDocRef, userData, { merge: true });
-        
-        toast({
-          title: "Account Created!",
-          description: "You have been successfully signed up.",
-        });
-        router.push('/');
+        const displayName = `${firstName} ${lastName}`;
+
+        try {
+            await updateProfile(user, { displayName });
+
+            const userDocRef = doc(firestore, 'users', user.uid);
+            const userData = {
+            id: user.uid,
+            email: user.email,
+            firstName,
+            lastName,
+            displayName,
+            dateJoined: new Date().toISOString(),
+            wishlistAdvocates: [],
+            };
+            setDocumentNonBlocking(userDocRef, userData, { merge: true });
+            
+            toast({
+            title: "Account Created!",
+            description: "You have been successfully signed up.",
+            });
+            router.push('/');
+        } catch (error) {
+             toast({
+                variant: "destructive",
+                title: "Update Failed",
+                description: "Could not set your display name.",
+            });
+        }
       }
     });
 
