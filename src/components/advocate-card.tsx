@@ -8,11 +8,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { StarRating } from '@/components/star-rating';
 import { MapPin, Briefcase, CheckCircle, Heart } from 'lucide-react';
-import { useUser, useFirestore } from '@/firebase';
+import { useUser, useFirestore, updateDocumentNonBlocking, useMemoFirebase } from '@/firebase';
 import { doc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import type { UserProfile } from '@/lib/types';
-import { useMemoFirebase } from '@/firebase/provider';
 import { cn } from "@/lib/utils";
 
 type AdvocateCardProps = {
@@ -32,17 +31,17 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
 
   const isFavorited = userProfile?.favoriteAdvocates?.includes(advocate.id);
 
-  const toggleFavorite = async (e: React.MouseEvent) => {
+  const toggleFavorite = (e: React.MouseEvent) => {
     e.preventDefault();
     if (!user || !firestore) return;
 
     const userDocRef = doc(firestore, 'users', user.uid);
     if (isFavorited) {
-      await updateDoc(userDocRef, {
+      updateDocumentNonBlocking(userDocRef, {
         favoriteAdvocates: arrayRemove(advocate.id),
       });
     } else {
-      await updateDoc(userDocRef, {
+      updateDocumentNonBlocking(userDocRef, {
         favoriteAdvocates: arrayUnion(advocate.id),
       });
     }
