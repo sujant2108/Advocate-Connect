@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "AdvocateProfile": {
@@ -129,6 +130,13 @@
           "type": "string",
           "description": "The date when the user joined the application.",
           "format": "date-time"
+        },
+        "favoriteAdvocates": {
+          "type": "array",
+          "description": "A list of advocate IDs that the user has favorited.",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [

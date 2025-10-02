@@ -1,3 +1,5 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Advocate } from '@/lib/types';
@@ -5,13 +7,48 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { StarRating } from '@/components/star-rating';
-import { MapPin, Briefcase, CheckCircle } from 'lucide-react';
+import { MapPin, Briefcase, CheckCircle, Heart } from 'lucide-react';
+import { useUser, useFirestore } from '@/firebase';
+import { doc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
+import { useDoc } from '@/firebase/firestore/use-doc';
+import type { UserProfile } from '@/lib/types';
+import { useMemoFirebase } from '@/firebase/provider';
+import { cn } from "@/lib/utils";
 
 type AdvocateCardProps = {
   advocate: Advocate;
 };
 
 export default function AdvocateCard({ advocate }: AdvocateCardProps) {
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const userProfileRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user]);
+
+  const { data: userProfile } = useDoc<UserProfile>(userProfileRef);
+
+  const isFavorited = userProfile?.favoriteAdvocates?.includes(advocate.id);
+
+  const toggleFavorite = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (!user || !firestore) return;
+
+    const userDocRef = doc(firestore, 'users', user.uid);
+    if (isFavorited) {
+      await updateDoc(userDocRef, {
+        favoriteAdvocates: arrayRemove(advocate.id),
+      });
+    } else {
+      await updateDoc(userDocRef, {
+        favoriteAdvocates: arrayUnion(advocate.id),
+      });
+    }
+  };
+
+
   return (
     <Card className="flex flex-col overflow-hidden transition-shadow hover:shadow-xl">
       <CardHeader className="flex flex-row items-start gap-4 p-4">
@@ -34,11 +71,16 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
             <span className="text-sm text-muted-foreground">({advocate.reviewCount} reviews)</span>
           </div>
         </div>
-        {advocate.isVerified && (
-            <Badge variant="secondary" className="items-center gap-1 bg-accent/10 text-accent border-accent/20">
-              <CheckCircle className="h-3 w-3" />
-              Verified
-            </Badge>
+        {user && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleFavorite}
+            className="rounded-full"
+          >
+            <Heart className={cn("h-5 w-5", isFavorited ? 'fill-red-500 text-red-500' : 'text-muted-foreground')} />
+            <span className="sr-only">Favorite</span>
+          </Button>
         )}
       </CardHeader>
       <CardContent className="flex-grow p-4 pt-0">
@@ -57,9 +99,15 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
         </CardDescription>
       </CardContent>
       <CardFooter className="p-4 pt-0">
-        <Button asChild className="w-full">
-          <Link href={`/advocates/${advocate.id}`}>View Profile</Link>
-        </Button>
+         <div className="flex items-center justify-between w-full">
+            <Link href={`/advocates/${advocate.id}`} className='text-sm font-semibold text-primary hover:underline'>View Profile</Link>
+             {advocate.isVerified && (
+                <Badge variant="secondary" className="items-center gap-1 bg-accent/10 text-accent border-accent/20">
+                <CheckCircle className="h-3 w-3" />
+                Verified
+                </Badge>
+            )}
+        </div>
       </CardFooter>
     </Card>
   );

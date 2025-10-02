@@ -1,3 +1,4 @@
+
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -94,6 +95,9 @@ export function Header() {
               <div className="h-10 w-24 animate-pulse rounded-md bg-muted" />
             ) : user ? (
               <>
+                <Button variant="ghost" asChild>
+                    <Link href="/profile">Profile</Link>
+                </Button>
                 <Button variant="ghost" onClick={handleSignOut}>Sign Out</Button>
                 <Button asChild>
                   <Link href="/advocates/create">Become an Advocate</Link>

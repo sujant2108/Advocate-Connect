@@ -1,3 +1,4 @@
+
 export type Review = {
   id: string;
   advocateId: string;
@@ -29,3 +30,12 @@ export type Advocate = {
 export type AdvocateWithReviews = Advocate & {
   reviews: Review[];
 };
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  dateJoined: string;
+  favoriteAdvocates: string[];
+}

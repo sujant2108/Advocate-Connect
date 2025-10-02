@@ -222,6 +222,10 @@ export const getAdvocateById = (id: string): AdvocateWithReviews | undefined => 
   return advocatesWithReviews.find(adv => adv.id === id);
 };
 
+export const getAdvocatesByIds = (ids: string[]): Advocate[] => {
+  return advocates.filter(adv => ids.includes(adv.id));
+};
+
 export const getReviewsByAdvocateId = (id: string): Review[] => {
   return reviews.filter(r => r.advocateId === id);
 }
