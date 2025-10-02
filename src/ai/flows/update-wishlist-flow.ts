@@ -9,8 +9,9 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { getFirestore, FieldValue } from 'firebase-admin/firestore';
-import { initializeApp, getApps } from 'firebase-admin/app';
+import { getFirestore, doc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
+import { initializeFirebase } from '@/firebase';
+
 
 const UpdateWishlistInputSchema = z.object({
   userId: z.string().describe('The ID of the user.'),
@@ -25,11 +26,8 @@ export async function updateWishlist(
   return updateWishlistFlow(input);
 }
 
-// Initialize Firebase Admin SDK if not already initialized
-if (!getApps().length) {
-  initializeApp();
-}
-const db = getFirestore();
+// Initialize Firebase client SDK
+const { firestore } = initializeFirebase();
 
 const updateWishlistFlow = ai.defineFlow(
   {
@@ -38,16 +36,16 @@ const updateWishlistFlow = ai.defineFlow(
     outputSchema: z.void(),
   },
   async ({ userId, advocateId, action }) => {
-    const userDocRef = db.collection('users').doc(userId);
+    const userDocRef = doc(firestore, 'users', userId);
 
     try {
       if (action === 'add') {
-        await userDocRef.update({
-          wishlistAdvocates: FieldValue.arrayUnion(advocateId),
+        await updateDoc(userDocRef, {
+          wishlistAdvocates: arrayUnion(advocateId),
         });
       } else {
-        await userDocRef.update({
-          wishlistAdvocates: FieldValue.arrayRemove(advocateId),
+        await updateDoc(userDocRef, {
+          wishlistAdvocates: arrayRemove(advocateId),
         });
       }
     } catch (e) {
