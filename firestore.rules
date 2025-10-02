@@ -4,100 +4,86 @@
  * Core Philosophy:
  * This ruleset enforces a user-ownership model for user profiles and reviews,
  * while allowing public read access to advocate profiles.  It prioritizes
- * security by strictly controlling write access and validating ownership.
+ * security by strictly controlling write access based on user authentication
+ * and document ownership.
  *
  * Data Structure:
  * - /advocates/{advocateId}: Public collection of advocate profiles.
- * - /advocates/{advocateId}/reviews/{reviewId}: Subcollection of reviews for each advocate, owned by the user who created them.
- * - /users/{userId}: Collection of user profiles, with each document owned by the corresponding user.
+ * - /advocates/{advocateId}/reviews/{reviewId}: Subcollection of reviews, owned by the user who created them.
+ * - /users/{userId}: Collection of user profiles, only accessible to the user themselves.
  *
  * Key Security Decisions:
- * - Public listing of advocates is allowed, but write access is restricted to prevent unauthorized modifications.
- * - User profiles are strictly private and only accessible to the owner.
- * - Reviews are owned by the user who created them, and this ownership is enforced in the rules.
- * - All write operations require authentication.
+ * - Public read access is granted to the /advocates collection to allow listing of advocate profiles.
+ * - Only the authenticated user can create, update, or delete their own user profile.
+ * - Only the authenticated user can create, update, or delete their own reviews under an advocate profile.
+ * - Listing users is disallowed.
  *
  * Denormalization for Authorization:
- * - The `Review` entity includes the `userId` to allow direct ownership checks in the security rules without requiring additional reads.
+ * - Reviews include the userId of the reviewer, enabling rules to verify the user is authenticated and matches the userId on the review document.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows public read access to advocate profiles, but restricts write access to prevent unauthorized modifications.
+     * @description Allows public read access to advocate profiles. Only allows verified admins to create/update/delete.
      * @path /advocates/{advocateId}
-     * @allow (get, list): Any user can read advocate profiles.
-     * @allow (create, update, delete): Only the owner of the advocate profile can modify it.  This functionality is not yet implemented, and all write access is denied.
-     * @deny (create, update, delete): Any unauthenticated user or a user who is not the owner attempting to modify an advocate profile.
-     * @principle Allows public listing while restricting write access.
+     * @allow (get, list): if true
+     * @deny (create, update, delete): if false
+     * @principle Public read, admin-only writes
      */
     match /advocates/{advocateId} {
       allow get, list: if true;
-      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow create, update, delete: if false; // TODO: Add admin role check for writes
     }
 
     /**
-     * @description Enforces user ownership for reviews, ensuring only the creator can modify or delete their own reviews.
+     * @description Allows authenticated users to manage their own reviews for an advocate.
      * @path /advocates/{advocateId}/reviews/{reviewId}
-     * @allow (create): Authenticated user can create a review if the userId field matches their own ID.
-     * @allow (get, list): Authenticated user can read a review.
-     * @allow (update, delete): Only the owner (identified by userId) can update or delete the review, and only if the document exists.
-     * @deny (create): Unauthenticated users or users attempting to create a review with a mismatched userId.
-     * @deny (update, delete): Non-owners attempting to update or delete the review.
-     * @principle Enforces document ownership for writes and ensures data consistency.
+     * @allow (create): Authenticated user can create a review with their userId.
+     * @allow (update, delete): Authenticated user can update/delete their own existing review.
+     * @allow (get): Any user can read a review.
+     * @allow (list): Any user can list reviews for an advocate.
+     * @deny (create): if request.auth == null
+     * @deny (update, delete): if request.auth == null || resource.data.userId != request.auth.uid
+     * @principle Enforces document ownership for writes, public read.
      */
     match /advocates/{advocateId}/reviews/{reviewId} {
-      allow get, list: if isSignedIn();
+      allow get, list: if true;
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isExistingOwner(request.auth.uid) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(request.auth.uid);
+      allow update: if isSignedIn() && isExistingOwner(resource.data.userId);
+      allow delete: if isSignedIn() && isExistingOwner(resource.data.userId);
     }
 
     /**
-     * @description Enforces strict user ownership for user profiles, ensuring only the authenticated user can access their own profile data.
+     * @description Allows authenticated users to manage their own user profile.
      * @path /users/{userId}
-     * @allow (create): Authenticated user can create their own profile if the userId matches their auth UID.
-     * @allow (get, list): Only the owner (identified by userId) can read their own profile.
-     * @allow (update, delete): Only the owner can update or delete their profile, and only if the document exists.
-     * @deny (create): Unauthenticated users or users attempting to create a profile with a mismatched userId.
-     * @deny (get, list, update, delete): Non-owners attempting to access or modify the profile.
-     * @principle Enforces document ownership and restricts access to a user's own data tree.
+     * @allow (create): Authenticated user can create their own profile if the userId matches their auth.uid.
+     * @allow (update, delete): Authenticated user can update/delete their own profile.
+     * @allow (get): Authenticated user can read their own profile.
+     * @deny (create): if request.auth == null || request.resource.data.id != request.auth.uid
+     * @deny (update, delete): if request.auth == null || resource.data.id != request.auth.uid
+     * @deny (list): Listing users is not allowed.
+     * @principle Enforces document ownership, restricts access to a user's own data tree.
      */
     match /users/{userId} {
       allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.id == request.auth.uid;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == request.auth.uid;
+      allow update: if isSignedIn() && isExistingOwner(userId) && resource.data.id == resource.data.id;
+      allow delete: if isSignedIn() && isExistingOwner(userId);
     }
 
-    // ---- Helper functions ----
-
-    /**
-     * @description Checks if the user is signed in.
-     * @return {bool} True if the user is authenticated, false otherwise.
-     */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /**
-     * @description Checks if the provided userId matches the authenticated user's UID.
-     * @param {string} userId The user ID to compare against the authenticated user's UID.
-     * @return {bool} True if the userId matches the authenticated user's UID, false otherwise.
-     */
     function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
+      return request.auth.uid == userId;
     }
 
-    /**
-     * @description Checks if the user is the owner of the existing document.
-     * @param {string} userId The user ID to compare against the authenticated user's UID.
-     * @return {bool} True if the userId matches the authenticated user's UID and the resource exists.
-     */
     function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
+      return isOwner(userId) && resource != null;
     }
   }
 }
