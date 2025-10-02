@@ -4,6 +4,7 @@ import { advocates, specializations } from '@/lib/data';
 import AdvocateCard from '@/components/advocate-card';
 import { ArrowRight, Gavel, Search, Sparkles } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import { ClientYear } from '@/components/client-year';
 
 export default function Home() {
   const featuredAdvocates = advocates
@@ -83,7 +84,7 @@ export default function Home() {
 
       <footer className="bg-secondary py-12 mt-12">
         <div className="container mx-auto px-4 text-center text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} LawyerLink. All rights reserved.</p>
+          <p>&copy; <ClientYear /> LawyerLink. All rights reserved.</p>
         </div>
       </footer>
     </div>

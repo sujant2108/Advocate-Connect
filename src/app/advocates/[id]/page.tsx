@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Mail, Phone, Globe, CheckCircle, Briefcase, MapPin, Calendar, MessageSquare } from 'lucide-react';
 import ReviewForm from '@/components/review-form';
+import { ClientDate } from '@/components/client-date';
 
 export default function AdvocateProfilePage({ params }: { params: { id: string } }) {
   const advocate = getAdvocateById(params.id);
@@ -112,7 +113,7 @@ export default function AdvocateProfilePage({ params }: { params: { id: string }
                                     <p className="font-semibold">{review.userName}</p>
                                     <div className="flex items-center gap-2">
                                         <StarRating rating={review.rating} />
-                                        <span className="text-xs text-muted-foreground">{new Date(review.date).toLocaleDateString()}</span>
+                                        <span className="text-xs text-muted-foreground"><ClientDate dateString={review.date} /></span>
                                     </div>
                                 </div>
                                 <p className="text-muted-foreground mt-1">{review.comment}</p>
