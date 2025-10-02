@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Menu, Gavel } from 'lucide-react';
+import { Menu, Scale } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Logo } from './logo';
 

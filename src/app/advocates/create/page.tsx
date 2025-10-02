@@ -65,7 +65,7 @@ export default function CreateProfilePage() {
         <CardHeader>
           <CardTitle className="font-headline text-3xl">Create Your Advocate Profile</CardTitle>
           <CardDescription>
-            Fill out the form below to get listed on LawyerLink. Your profile will be reviewed before publication.
+            Fill out the form below to get listed on Advocate Connect. Your profile will be reviewed before publication.
           </CardDescription>
         </CardHeader>
         <CardContent>

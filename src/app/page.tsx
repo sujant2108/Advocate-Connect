@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { advocates, specializations } from '@/lib/data';
 import AdvocateCard from '@/components/advocate-card';
-import { ArrowRight, Gavel, Search, Sparkles } from 'lucide-react';
+import { ArrowRight, Scale, Search, Sparkles } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { ClientYear } from '@/components/client-year';
 
@@ -15,7 +15,7 @@ export default function Home() {
     <div className="flex flex-col gap-16 md:gap-24">
       <section className="bg-card py-20 sm:py-32">
         <div className="container mx-auto px-4 text-center">
-          <Gavel className="mx-auto h-12 w-12 text-primary" />
+          <Scale className="mx-auto h-12 w-12 text-primary" />
           <h1 className="mt-4 font-headline text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
             Find Your Legal Advocate
           </h1>
@@ -84,7 +84,7 @@ export default function Home() {
 
       <footer className="bg-secondary py-12 mt-12">
         <div className="container mx-auto px-4 text-center text-muted-foreground">
-          <p>&copy; <ClientYear /> LawyerLink. All rights reserved.</p>
+          <p>&copy; <ClientYear /> Advocate Connect. All rights reserved.</p>
         </div>
       </footer>
     </div>

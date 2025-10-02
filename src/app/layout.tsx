@@ -5,7 +5,7 @@ import { Header } from '@/components/layout/header';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'LawyerLink',
+  title: 'Advocate Connect',
   description: 'Find, review, and connect with legal advocates.',
 };
 
