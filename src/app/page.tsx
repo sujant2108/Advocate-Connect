@@ -85,6 +85,7 @@ export default function Home() {
       <footer className="bg-secondary py-12 mt-12">
         <div className="container mx-auto px-4 text-center text-muted-foreground">
           <p>&copy; <ClientYear /> Advocate Connect. All rights reserved.</p>
+          <p className="mt-2 text-sm">Created by Sujan Tandale</p>
         </div>
       </footer>
     </div>
