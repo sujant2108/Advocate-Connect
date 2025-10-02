@@ -37,5 +37,5 @@ export interface UserProfile {
   firstName: string;
   lastName: string;
   dateJoined: string;
-  favoriteAdvocates: string[];
+  wishlistAdvocates: string[];
 }

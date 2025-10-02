@@ -63,7 +63,7 @@ export default function SignupPage() {
           firstName,
           lastName,
           dateJoined: new Date().toISOString(),
-          favoriteAdvocates: [],
+          wishlistAdvocates: [],
         };
         setDocumentNonBlocking(userDocRef, userData, { merge: true });
         

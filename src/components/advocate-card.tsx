@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from 'next/image';
@@ -7,7 +8,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { StarRating } from '@/components/star-rating';
-import { MapPin, Briefcase, CheckCircle, Heart } from 'lucide-react';
+import { MapPin, Briefcase, CheckCircle, ListPlus } from 'lucide-react';
 import { useUser, useFirestore, updateDocumentNonBlocking, useMemoFirebase } from '@/firebase';
 import { doc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
 import { useDoc } from '@/firebase/firestore/use-doc';
@@ -29,20 +30,20 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
 
   const { data: userProfile } = useDoc<UserProfile>(userProfileRef);
 
-  const isFavorited = userProfile?.favoriteAdvocates?.includes(advocate.id);
+  const isInWishlist = userProfile?.wishlistAdvocates?.includes(advocate.id);
 
-  const toggleFavorite = (e: React.MouseEvent) => {
+  const toggleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
     if (!user || !firestore) return;
 
     const userDocRef = doc(firestore, 'users', user.uid);
-    if (isFavorited) {
+    if (isInWishlist) {
       updateDocumentNonBlocking(userDocRef, {
-        favoriteAdvocates: arrayRemove(advocate.id),
+        wishlistAdvocates: arrayRemove(advocate.id),
       });
     } else {
       updateDocumentNonBlocking(userDocRef, {
-        favoriteAdvocates: arrayUnion(advocate.id),
+        wishlistAdvocates: arrayUnion(advocate.id),
       });
     }
   };
@@ -74,11 +75,11 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
           <Button
             variant="ghost"
             size="icon"
-            onClick={toggleFavorite}
+            onClick={toggleWishlist}
             className="rounded-full"
           >
-            <Heart className={cn("h-5 w-5", isFavorited ? 'fill-red-500 text-red-500' : 'text-muted-foreground')} />
-            <span className="sr-only">Favorite</span>
+            <ListPlus className={cn("h-6 w-6", isInWishlist ? 'text-primary' : 'text-muted-foreground')} />
+            <span className="sr-only">Add to Wishlist</span>
           </Button>
         )}
       </CardHeader>

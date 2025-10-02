@@ -11,7 +11,7 @@ import { getAdvocatesByIds } from '@/lib/data';
 import AdvocateCard from '@/components/advocate-card';
 import { useMemo } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Heart, User as UserIcon, Mail, Calendar } from 'lucide-react';
+import { ClipboardList, User as UserIcon, Mail, Calendar } from 'lucide-react';
 import { ClientDate } from '@/components/client-date';
 
 export default function ProfilePage() {
@@ -25,9 +25,9 @@ export default function ProfilePage() {
 
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
 
-  const favoriteAdvocates = useMemo(() => {
-    if (!userProfile?.favoriteAdvocates) return [];
-    return getAdvocatesByIds(userProfile.favoriteAdvocates);
+  const wishlistAdvocates = useMemo(() => {
+    if (!userProfile?.wishlistAdvocates) return [];
+    return getAdvocatesByIds(userProfile.wishlistAdvocates);
   }, [userProfile]);
 
   const isLoading = isUserLoading || isProfileLoading;
@@ -118,20 +118,20 @@ export default function ProfilePage() {
           <Card>
             <CardHeader>
               <CardTitle className="font-headline text-2xl flex items-center gap-2">
-                <Heart className="h-6 w-6 text-primary"/>
-                Favorite Advocates
+                <ClipboardList className="h-6 w-6 text-primary"/>
+                Your Wishlist
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {favoriteAdvocates.length > 0 ? (
+              {wishlistAdvocates.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {favoriteAdvocates.map((advocate) => (
+                  {wishlistAdvocates.map((advocate) => (
                     <AdvocateCard key={advocate.id} advocate={advocate} />
                   ))}
                 </div>
               ) : (
                 <p className="text-muted-foreground text-center py-8">
-                  You haven't favorited any advocates yet.
+                  You haven't added any advocates to your wishlist yet.
                 </p>
               )}
             </CardContent>
