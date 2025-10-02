@@ -1,82 +1,68 @@
 /**
- * @fileoverview Firestore Security Rules for LawyerLink application.
- *
- * Core Philosophy:
- * This ruleset enforces a user-ownership model for user profiles and reviews,
- * while allowing public read access to advocate profiles.
- *
- * Data Structure:
- * - /advocates/{advocateId}: Publicly readable advocate profiles.
- * - /advocates/{advocateId}/reviews/{reviewId}: Reviews associated with advocates, owned by users.
- * - /users/{userId}: User profiles, only accessible to the owning user.
- *
- * Key Security Decisions:
- * - Advocates are publicly readable.
- * - Users can only create, update, and delete their own profiles.
- * - Reviews can only be created by authenticated users and must be associated with their user ID.
- * - Reviews can only be updated and deleted by their author.
- * - User listing is disallowed.
+ * @description This ruleset enforces a strict user-ownership model for user profiles and advocate reviews, while allowing public read access to advocate profiles.
+ * @dataStructure
+ *   - /advocates/{advocateId}: Publicly readable advocate profiles.
+ *   - /advocates/{advocateId}/reviews/{reviewId}: Reviews for advocates, owned by the user who created them.
+ *   - /users/{userId}: User profiles, accessible only by the user themselves.
+ * @keySecurityDecisions
+ *   - Users can only create, update, and delete their own profiles and reviews.
+ *   - Advocate profiles are publicly readable but can only be created, updated, or deleted through other (non-client) means (e.g., a backend service).
+ *   - Listing of user documents is denied.
+ * @denormalizationForAuthorization
+ *   - Reviews contain a `userId` field to enable direct ownership checks without requiring additional reads.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows public read access to advocate profiles, while restricting writes.
+     * @description Allows anyone to read advocate profiles, but restricts modifications to a yet-to-be-implemented backend process.
      * @path /advocates/{advocateId}
-     * @allow (get, list): if true
-     * @allow (create, update, delete): if false // Owner validation requires an ownership field, which doesn't exist in the advocate's schema.
-     * @deny (create): An unauthenticated user cannot create an advocate profile
-     * @deny (update): An unauthenticated user cannot update an advocate profile
-     * @deny (delete): An unauthenticated user cannot delete an advocate profile
-     * @principle Public read, owner-only writes (missing ownership field in schema)
+     * @allow (get, list): if true (public read).
+     * @deny (create, update, delete): if false (only backend can modify).
+     * @principle Public read, owner-only writes (via backend - TODO).
      */
     match /advocates/{advocateId} {
       allow get, list: if true;
-      allow create, update, delete: if false; // CRITICAL: Cannot implement owner-only writes. The 'Advocate' entity is missing an 'ownerId' or 'authorId' field.
-      // TODO: Add owner validation once the schema is updated with an ownership field.
+      allow create, update, delete: if false; // TODO: Add owner validation once the schema is updated with an ownership field.
     }
 
     /**
-     * @description Restricts review creation, updates and deletes to the review owner.
+     * @description Allows users to manage their own reviews for advocates.
      * @path /advocates/{advocateId}/reviews/{reviewId}
-     * @allow (create): if isSignedIn() && request.resource.data.userId == request.auth.uid
-     * @allow (get): if true;
-     * @allow (list): if true;
-     * @allow (update): if isSignedIn() && isExistingOwner(resource.data.userId)
-     * @allow (delete): if isSignedIn() && isExistingOwner(resource.data.userId)
-     * @deny (create): if !isSignedIn()
-     * @deny (update): if !isSignedIn()
-     * @deny (delete): if !isSignedIn()
+     * @allow (create): if isSignedIn() && request.resource.data.userId == request.auth.uid.
+     * @allow (get, list): if isSignedIn().
+     * @allow (update, delete): if isSignedIn() && isExistingOwner(resource.data.userId).
+     * @deny (create): if request.resource.data.userId != request.auth.uid.
+     * @deny (update, delete): if !isSignedIn() || resource.data.userId != request.auth.uid.
      * @principle Enforces document ownership for writes.
      */
     match /advocates/{advocateId}/reviews/{reviewId} {
-      allow get, list: if true;
+      allow get, list: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       allow update: if isSignedIn() && isExistingOwner(resource.data.userId);
       allow delete: if isSignedIn() && isExistingOwner(resource.data.userId);
     }
 
     /**
-     * @description Restricts access to user profiles to the owning user.
+     * @description Allows users to manage their own user profiles.
      * @path /users/{userId}
-     * @allow (create): if isOwner(userId)
-     * @allow (get): if isOwner(userId)
-     * @allow (list): if false
-     * @allow (update): if isOwner(userId) && request.resource.data.id == resource.data.id
-     * @allow (delete): if isExistingOwner(userId)
-     * @deny (create): if !isOwner(userId)
-     * @deny (get): if !isOwner(userId)
-     * @deny (update): if !isOwner(userId)
-     * @deny (delete): if !isOwner(userId)
+     * @allow (create): if isSignedIn() && isOwner(userId).
+     * @allow (get): if isSignedIn() && isOwner(userId).
+     * @allow (update): if isSignedIn() && isExistingOwner(userId);
+     * @allow (delete): if isSignedIn() && isExistingOwner(userId);
+     * @deny (list): if true.
+     * @deny (create): if !isSignedIn() || !isOwner(userId).
+     * @deny (update): if !isSignedIn() || !isExistingOwner(userId);
+     * @deny (delete): if !isSignedIn() || !isExistingOwner(userId).
      * @principle Restricts access to a user's own data tree.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId);
+      allow get: if isSignedIn() && isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId);
-      allow update: if isOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId);
+      allow delete: if isSignedIn() && isExistingOwner(userId);
     }
 
     function isSignedIn() {
