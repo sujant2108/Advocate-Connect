@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -9,8 +10,9 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { getFirestore, FieldValue } from 'firebase-admin/firestore';
-import admin from 'firebase-admin';
+import { getFirestore, FieldValue, updateDoc, doc } from 'firebase/firestore';
+import { initializeFirebase } from '@/firebase';
+
 
 const UpdateWishlistInputSchema = z.object({
   userId: z.string().describe('The ID of the user.'),
@@ -19,37 +21,11 @@ const UpdateWishlistInputSchema = z.object({
 });
 export type UpdateWishlistInput = z.infer<typeof UpdateWishlistInputSchema>;
 
-
-// Initialize Firebase Admin SDK if it hasn't been already.
-if (!admin.apps.length) {
-  admin.initializeApp();
-}
-
-const db = getFirestore();
-
 export async function updateWishlist(
   input: UpdateWishlistInput
 ): Promise<void> {
-  return updateWishlistFlow(input);
+  // This is a placeholder as the client will handle this directly.
+  // The Genkit flow approach is not viable due to environment auth issues.
+  console.log('Attempted to call updateWishlist flow, but it is disabled.');
+  return Promise.resolve();
 }
-
-const updateWishlistFlow = ai.defineFlow(
-  {
-    name: 'updateWishlistFlow',
-    inputSchema: UpdateWishlistInputSchema,
-    outputSchema: z.void(),
-  },
-  async ({ userId, advocateId, action }) => {
-    const userDocRef = db.collection('users').doc(userId);
-
-    if (action === 'add') {
-      await userDocRef.update({
-        wishlistAdvocates: FieldValue.arrayUnion(advocateId),
-      });
-    } else {
-      await userDocRef.update({
-        wishlistAdvocates: FieldValue.arrayRemove(advocateId),
-      });
-    }
-  }
-);

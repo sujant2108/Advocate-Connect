@@ -9,12 +9,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { StarRating } from '@/components/star-rating';
 import { MapPin, Briefcase, CheckCircle, ListPlus } from 'lucide-react';
-import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { useUser, useFirestore, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
+import { doc, arrayUnion, arrayRemove } from 'firebase/firestore';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import type { UserProfile } from '@/lib/types';
 import { cn } from "@/lib/utils";
-import { updateWishlist } from '@/ai/flows/update-wishlist-flow';
 import { useToast } from '@/hooks/use-toast';
 
 type AdvocateCardProps = {
@@ -35,9 +34,9 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
 
   const isInWishlist = userProfile?.wishlistAdvocates?.includes(advocate.id);
 
-  const toggleWishlist = async (e: React.MouseEvent) => {
+  const toggleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
-    if (!user) {
+    if (!user || !userProfileRef) {
         toast({
             variant: "destructive",
             title: "Authentication Required",
@@ -47,25 +46,16 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
     }
 
     const action = isInWishlist ? 'remove' : 'add';
+    const updateData = {
+        wishlistAdvocates: action === 'add' ? arrayUnion(advocate.id) : arrayRemove(advocate.id)
+    };
 
-    try {
-        await updateWishlist({
-            userId: user.uid,
-            advocateId: advocate.id,
-            action: action
-        });
-         toast({
-            title: action === 'add' ? "Added to Wishlist" : "Removed from Wishlist",
-            description: `${advocate.name} has been ${action === 'add' ? 'added to' : 'removed from'} your wishlist.`,
-        });
-    } catch (error) {
-        console.error(error);
-        toast({
-            variant: "destructive",
-            title: "Update Failed",
-            description: "Could not update your wishlist. Please try again.",
-        });
-    }
+    updateDocumentNonBlocking(userProfileRef, updateData);
+
+    toast({
+        title: action === 'add' ? "Added to Wishlist" : "Removed from Wishlist",
+        description: `${advocate.name} has been ${action === 'add' ? 'added to' : 'removed from'} your wishlist.`,
+    });
   };
 
 
