@@ -18,8 +18,7 @@ import type { Review } from '@/lib/types';
 import EditableReview from '@/components/editable-review';
 import { useMemo } from 'react';
 
-export default function AdvocateProfilePage({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default function AdvocateProfilePage({ params: { id } }: { params: { id: string } }) {
   const { user } = useUser();
   const firestore = useFirestore();
 
