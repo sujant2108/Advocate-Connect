@@ -60,7 +60,7 @@ const updateReviewSchema = z.object({
   comment: z.string().min(10, "Comment must be at least 10 characters long."),
 });
 
-export async function updateReview(advocateId: string, reviewId: string, formData: FormData) {
+export async function updateReview(advocateId: string, reviewId: string, prevState: any, formData: FormData) {
   const validatedFields = updateReviewSchema.safeParse({
     rating: formData.get("rating"),
     comment: formData.get("comment"),

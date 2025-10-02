@@ -1,18 +1,19 @@
 
 'use client';
 
-import { useState, useRef, useEffect, useActionState, useTransition } from 'react';
+import { useState, useRef, useEffect, useTransition } from 'react';
 import type { Review } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { StarRating } from './star-rating';
 import { ClientDate } from './client-date';
 import { Button } from './ui/button';
-import { Pencil, Trash2, Star, Save } from 'lucide-react';
+import { Pencil, Trash2, Star, Save, Loader2 } from 'lucide-react';
 import { Textarea } from './ui/textarea';
 import { Label } from './ui/label';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { deleteReview, updateReview } from '@/lib/actions';
+import { useFormState } from 'react-dom';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -123,9 +124,10 @@ function EditReviewForm({ review, advocateId, onCancel }: EditReviewFormProps) {
     const [hoverRating, setHoverRating] = useState(0);
     const formRef = useRef<HTMLFormElement>(null);
     const { toast } = useToast();
+    const [isPending, startTransition] = useTransition();
 
-    const updateReviewWithIds = updateReview.bind(null, advocateId, review.id);
-    const [state, dispatch] = useActionState(updateReviewWithIds, { message: null, errors: {} });
+    const initialState = { message: null, errors: {} };
+    const [state, dispatch] = useFormState(updateReview.bind(null, advocateId, review.id), initialState);
     
     useEffect(() => {
         if (state?.message?.startsWith("Error")) {
@@ -142,9 +144,15 @@ function EditReviewForm({ review, advocateId, onCancel }: EditReviewFormProps) {
           onCancel(); // Close the form on success
         }
       }, [state, toast, onCancel]);
+      
+    const handleSubmit = (formData: FormData) => {
+        startTransition(() => {
+            dispatch(formData);
+        });
+    }
 
     return (
-        <form action={dispatch} ref={formRef} className="space-y-4 rounded-lg border bg-secondary/50 p-4">
+        <form action={handleSubmit} ref={formRef} className="space-y-4 rounded-lg border bg-secondary/50 p-4">
             <input type="hidden" name="rating" value={rating} />
             <div className="space-y-2">
                 <Label>Your Rating</Label>
@@ -185,8 +193,9 @@ function EditReviewForm({ review, advocateId, onCancel }: EditReviewFormProps) {
             </div>
             <div className="flex justify-end gap-2">
                 <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
-                <Button type="submit">
-                    <Save className="h-4 w-4 mr-2" /> Save Changes
+                <Button type="submit" disabled={isPending}>
+                    {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                    {isPending ? 'Saving...' : 'Save Changes'}
                 </Button>
             </div>
         </form>
