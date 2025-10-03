@@ -1,3 +1,5 @@
+
+'use client';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { advocates, specializations } from '@/lib/data';
@@ -5,11 +7,14 @@ import AdvocateCard from '@/components/advocate-card';
 import { ArrowRight, Scale, Search, Sparkles } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { ClientYear } from '@/components/client-year';
+import { useMemo } from 'react';
 
 export default function Home() {
-  const featuredAdvocates = advocates
-    .sort((a, b) => b.rating - a.rating)
-    .slice(0, 3);
+  const featuredAdvocates = useMemo(() => {
+    return advocates
+      .sort((a, b) => b.rating - a.rating)
+      .slice(0, 3);
+  }, []);
 
   return (
     <div className="flex flex-col gap-16 md:gap-24">
