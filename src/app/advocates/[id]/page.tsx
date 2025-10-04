@@ -1,41 +1,45 @@
-
 'use client';
 
+import React, { Suspense, useMemo } from 'react';
 import Image from 'next/image';
 import { notFound, useParams } from 'next/navigation';
 import { getAdvocateById, getReviewsByAdvocateId } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { StarRating } from '@/components/star-rating';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Mail, Phone, Globe, CheckCircle, Briefcase, MapPin, Calendar, MessageSquare } from 'lucide-react';
 import ReviewForm from '@/components/review-form';
-import { ClientDate } from '@/components/client-date';
 import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import type { Review, Advocate } from '@/lib/types';
 import EditableReview from '@/components/editable-review';
-import { useMemo } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 
+// ✅ Outer component wrapped in Suspense for Next.js hydration safety
 export default function AdvocateProfilePage() {
+  return (
+    <Suspense fallback={<div className="text-center py-10">Loading profile...</div>}>
+      <AdvocateProfileContent />
+    </Suspense>
+  );
+}
+
+// ✅ Actual content component (your original logic)
+function AdvocateProfileContent() {
   const params = useParams();
   const id = params.id as string;
   const { user } = useUser();
   const firestore = useFirestore();
 
-  // Fetch dynamic advocate data from Firestore
   const advocateRef = useMemoFirebase(() => {
     if (!firestore || !id) return null;
     return doc(firestore, 'advocates', id);
   }, [firestore, id]);
-  const { data: advocateData, isLoading: advocateLoading } = useDoc<Advocate>(advocateRef);
 
-  // Fallback to static data if Firestore data is not available
+  const { data: advocateData, isLoading: advocateLoading } = useDoc<Advocate>(advocateRef);
   const staticAdvocate = useMemo(() => getAdvocateById(id), [id]);
-  
   const advocate = advocateData || staticAdvocate;
 
   const reviewsRef = useMemoFirebase(() => {
@@ -52,8 +56,9 @@ export default function AdvocateProfilePage() {
     const reviewMap = new Map<string, Review>();
     staticReviews.forEach(r => reviewMap.set(r.id, r));
     firestoreReviews.forEach(r => reviewMap.set(r.id, r));
-
-    return Array.from(reviewMap.values()).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    return Array.from(reviewMap.values()).sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+    );
   }, [firestoreReviews, id]);
 
   const aggregateRating = useMemo(() => {
@@ -61,7 +66,6 @@ export default function AdvocateProfilePage() {
     const total = allReviews.reduce((acc, review) => acc + review.rating, 0);
     return total / allReviews.length;
   }, [allReviews, advocate]);
-
 
   if (advocateLoading) {
     return (
@@ -75,7 +79,7 @@ export default function AdvocateProfilePage() {
                 <Skeleton className="h-6 w-1/2 mx-auto" />
                 <Skeleton className="h-5 w-1/3 mx-auto" />
               </CardContent>
-              <hr/>
+              <hr />
               <CardContent className="p-6 space-y-4">
                 <Skeleton className="h-10 w-full" />
                 <Skeleton className="h-10 w-full" />
@@ -85,11 +89,17 @@ export default function AdvocateProfilePage() {
           </div>
           <div className="lg:col-span-2 space-y-8">
             <Card>
-              <CardHeader><Skeleton className="h-8 w-1/4" /></CardHeader>
-              <CardContent><Skeleton className="h-24 w-full" /></CardContent>
+              <CardHeader>
+                <Skeleton className="h-8 w-1/4" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-24 w-full" />
+              </CardContent>
             </Card>
             <Card>
-              <CardHeader><Skeleton className="h-8 w-1/3" /></CardHeader>
+              <CardHeader>
+                <Skeleton className="h-8 w-1/3" />
+              </CardHeader>
               <CardContent className="space-y-4">
                 <Skeleton className="h-16 w-full" />
                 <Skeleton className="h-16 w-full" />
@@ -101,23 +111,22 @@ export default function AdvocateProfilePage() {
     );
   }
 
-  if (advocateLoading) return <ProfileLoadingSkeleton />;
-
   if (!advocate) return notFound();
-  
-  
-  // Use a merged advocate object, prioritizing Firestore data
+
   const finalAdvocate = {
-      ...staticAdvocate,
-      ...advocateData,
-      id: id,
-      rating: aggregateRating,
-      contact: { // Ensure contact exists, merging properties
-        email: advocateData?.contact?.email || staticAdvocate?.contact?.email || '',
-        phone: advocateData?.contact?.phone || staticAdvocate?.contact?.phone || '',
-        website: advocateData?.contact?.website || staticAdvocate?.contact?.website || ''
-      },
-      avatarUrl: advocateData?.avatarUrl || staticAdvocate?.avatarUrl || 'https://picsum.photos/seed/placeholder/200/200'
+    ...staticAdvocate,
+    ...advocateData,
+    id: id,
+    rating: aggregateRating,
+    contact: {
+      email: advocateData?.contact?.email || staticAdvocate?.contact?.email || '',
+      phone: advocateData?.contact?.phone || staticAdvocate?.contact?.phone || '',
+      website: advocateData?.contact?.website || staticAdvocate?.contact?.website || '',
+    },
+    avatarUrl:
+      advocateData?.avatarUrl ||
+      staticAdvocate?.avatarUrl ||
+      'https://picsum.photos/seed/placeholder/200/200',
   };
 
   return (
@@ -132,7 +141,6 @@ export default function AdvocateProfilePage() {
                 width={150}
                 height={150}
                 className="rounded-full mx-auto border-4 border-primary/20 shadow-lg object-cover"
-                data-ai-hint="advocate portrait"
               />
               <h1 className="font-headline text-3xl font-bold mt-4">{finalAdvocate.name}</h1>
               {finalAdvocate.isVerified && (
@@ -146,95 +154,109 @@ export default function AdvocateProfilePage() {
                 <span className="text-md text-muted-foreground">({allReviews.length} reviews)</span>
               </div>
             </CardContent>
-            <hr/>
+            <hr />
             <CardContent className="p-6 space-y-4 text-sm">
-                <div className="flex items-start gap-3">
-                    <Briefcase className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                    <div>
-                        <p className="font-semibold">Specialization</p>
-                        <p className="text-muted-foreground">{finalAdvocate.specialization}</p>
-                    </div>
+              <div className="flex items-start gap-3">
+                <Briefcase className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold">Specialization</p>
+                  <p className="text-muted-foreground">{finalAdvocate.specialization}</p>
                 </div>
-                <div className="flex items-start gap-3">
-                    <MapPin className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                    <div>
-                        <p className="font-semibold">Location</p>
-                        <p className="text-muted-foreground">{finalAdvocate.location}</p>
-                    </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <MapPin className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold">Location</p>
+                  <p className="text-muted-foreground">{finalAdvocate.location}</p>
                 </div>
-                 <div className="flex items-start gap-3">
-                    <Calendar className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                    <div>
-                        <p className="font-semibold">Experience</p>
-                        <p className="text-muted-foreground">{finalAdvocate.experience} years</p>
-                    </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <Calendar className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold">Experience</p>
+                  <p className="text-muted-foreground">{finalAdvocate.experience} years</p>
                 </div>
+              </div>
             </CardContent>
-             <hr/>
+            <hr />
             <CardContent className="p-6 space-y-3 text-sm">
-                <h3 className="font-semibold text-md">Contact Information</h3>
-                <a href={`mailto:${finalAdvocate.contact.email}`} className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors">
-                    <Mail className="h-4 w-4" />
-                    <span>{finalAdvocate.contact.email}</span>
+              <h3 className="font-semibold text-md">Contact Information</h3>
+              <a
+                href={`mailto:${finalAdvocate.contact.email}`}
+                className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors"
+              >
+                <Mail className="h-4 w-4" />
+                <span>{finalAdvocate.contact.email}</span>
+              </a>
+              <a
+                href={`tel:${finalAdvocate.contact.phone}`}
+                className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors"
+              >
+                <Phone className="h-4 w-4" />
+                <span>{finalAdvocate.contact.phone}</span>
+              </a>
+              {finalAdvocate.contact.website && (
+                <a
+                  href={finalAdvocate.contact.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors"
+                >
+                  <Globe className="h-4 w-4" />
+                  <span>{finalAdvocate.contact.website}</span>
                 </a>
-                 <a href={`tel:${finalAdvocate.contact.phone}`} className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors">
-                    <Phone className="h-4 w-4" />
-                    <span>{finalAdvocate.contact.phone}</span>
-                </a>
-                {finalAdvocate.contact.website && (
-                  <a href={finalAdvocate.contact.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors">
-                      <Globe className="h-4 w-4" />
-                      <span>{finalAdvocate.contact.website}</span>
-                  </a>
-                )}
+              )}
             </CardContent>
           </Card>
         </div>
+
         <div className="lg:col-span-2 space-y-8">
-            <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline text-2xl">About {finalAdvocate.name.split(' ')[0]}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-muted-foreground whitespace-pre-line">{finalAdvocate.bio}</p>
-                </CardContent>
-            </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="font-headline text-2xl">About {finalAdvocate.name.split(' ')[0]}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground whitespace-pre-line">{finalAdvocate.bio}</p>
+            </CardContent>
+          </Card>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline text-2xl flex items-center gap-2">
-                        <MessageSquare className="h-6 w-6 text-primary"/>
-                        Client Reviews
-                    </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    {reviewsLoading ? (
-                         <p className="text-muted-foreground text-center py-4">Loading reviews...</p>
-                    ) : allReviews.length > 0 ? allReviews.map(review => (
-                        <EditableReview 
-                            key={review.id} 
-                            review={review} 
-                            isOwner={user?.uid === review.userId} 
-                            advocateId={finalAdvocate.id}
-                        />
-                    )) : (
-                        <p className="text-muted-foreground text-center py-4">No reviews yet for {finalAdvocate.name}.</p>
-                    )}
-                </CardContent>
-            </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="font-headline text-2xl flex items-center gap-2">
+                <MessageSquare className="h-6 w-6 text-primary" />
+                Client Reviews
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {reviewsLoading ? (
+                <p className="text-muted-foreground text-center py-4">Loading reviews...</p>
+              ) : allReviews.length > 0 ? (
+                allReviews.map(review => (
+                  <EditableReview
+                    key={review.id}
+                    review={review}
+                    isOwner={user?.uid === review.userId}
+                    advocateId={finalAdvocate.id}
+                  />
+                ))
+              ) : (
+                <p className="text-muted-foreground text-center py-4">
+                  No reviews yet for {finalAdvocate.name}.
+                </p>
+              )}
+            </CardContent>
+          </Card>
 
-             <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline text-2xl">Leave a Review</CardTitle>
-                </CardHeader>
-                <CardContent>
-                   <ReviewForm advocateId={finalAdvocate.id} />
-                </CardContent>
-            </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="font-headline text-2xl">Leave a Review</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ReviewForm advocateId={finalAdvocate.id} />
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>
   );
 }
-
-    

@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { advocates as staticAdvocates, specializations } from '@/lib/data';
 import type { Advocate } from '@/lib/types';
@@ -18,33 +17,33 @@ import { collection } from 'firebase/firestore';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { Skeleton } from '@/components/ui/skeleton';
 
-export default function AdvocatesPage() {
+// 👇 Inner component using useSearchParams()
+function AdvocatesContent() {
   const searchParams = useSearchParams();
   const [searchTerm, setSearchTerm] = useState('');
   const [specialization, setSpecialization] = useState(searchParams.get('specialization') || 'all');
   const [experience, setExperience] = useState([0, 20]);
   const [showVerified, setShowVerified] = useState(false);
   const [location, setLocation] = useState('all');
-  
+
   const firestore = useFirestore();
 
   const advocatesRef = useMemoFirebase(() => {
-      if (!firestore) return null;
-      return collection(firestore, 'advocates');
+    if (!firestore) return null;
+    return collection(firestore, 'advocates');
   }, [firestore]);
 
   const { data: firestoreAdvocates, isLoading: advocatesLoading } = useCollection<Advocate>(advocatesRef);
 
   const allAdvocates = useMemo(() => {
     const advocateMap = new Map<string, Advocate>();
-    staticAdvocates.forEach(adv => advocateMap.set(adv.id, adv));
-    firestoreAdvocates?.forEach(adv => advocateMap.set(adv.id, adv));
+    staticAdvocates.forEach((adv) => advocateMap.set(adv.id, adv));
+    firestoreAdvocates?.forEach((adv) => advocateMap.set(adv.id, adv));
     return Array.from(advocateMap.values());
   }, [firestoreAdvocates]);
 
-
   const locations = useMemo(() => {
-    const allLocations = allAdvocates.map(adv => adv.location);
+    const allLocations = allAdvocates.map((adv) => adv.location);
     return [...new Set(allLocations)].sort();
   }, [allAdvocates]);
 
@@ -65,9 +64,15 @@ export default function AdvocatesPage() {
     setExperience([0, 20]);
     setShowVerified(false);
     setLocation('all');
-  }
-  
-  const hasFilters = searchTerm || specialization !== 'all' || experience[0] !== 0 || experience[1] !== 20 || showVerified || location !== 'all';
+  };
+
+  const hasFilters =
+    searchTerm ||
+    specialization !== 'all' ||
+    experience[0] !== 0 ||
+    experience[1] !== 20 ||
+    showVerified ||
+    location !== 'all';
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -84,8 +89,8 @@ export default function AdvocatesPage() {
         <aside className="lg:col-span-1">
           <div className="sticky top-24 rounded-lg border bg-card p-6 shadow-sm">
             <h3 className="flex items-center font-headline text-xl font-semibold">
-                <SlidersHorizontal className="mr-2 h-5 w-5"/>
-                Filter Advocates
+              <SlidersHorizontal className="mr-2 h-5 w-5" />
+              Filter Advocates
             </h3>
             <div className="mt-6 space-y-6">
               <div className="space-y-2">
@@ -119,7 +124,7 @@ export default function AdvocatesPage() {
                 </Select>
               </div>
 
-               <div className="space-y-2">
+              <div className="space-y-2">
                 <Label htmlFor="location">Location</Label>
                 <Select value={location} onValueChange={setLocation}>
                   <SelectTrigger id="location">
@@ -137,44 +142,34 @@ export default function AdvocatesPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="experience">Years of Experience: {experience[0]} - {experience[1]}+</Label>
-                <Slider
-                  id="experience"
-                  min={0}
-                  max={20}
-                  step={1}
-                  value={experience}
-                  onValueChange={setExperience}
-                />
+                <Label htmlFor="experience">
+                  Years of Experience: {experience[0]} - {experience[1]}+
+                </Label>
+                <Slider id="experience" min={0} max={20} step={1} value={experience} onValueChange={setExperience} />
               </div>
 
               <div className="flex items-center justify-between">
                 <Label htmlFor="verified">Show Verified Only</Label>
-                <Switch
-                  id="verified"
-                  checked={showVerified}
-                  onCheckedChange={setShowVerified}
-                />
+                <Switch id="verified" checked={showVerified} onCheckedChange={setShowVerified} />
               </div>
-              
+
               {hasFilters && (
                 <Button variant="ghost" onClick={resetFilters} className="w-full">
-                  <X className="mr-2 h-4 w-4"/> Reset Filters
+                  <X className="mr-2 h-4 w-4" /> Reset Filters
                 </Button>
               )}
-
             </div>
           </div>
         </aside>
 
         <main className="lg:col-span-3">
           {advocatesLoading ? (
-             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                <Skeleton className="h-72 w-full" />
-                <Skeleton className="h-72 w-full" />
-                <Skeleton className="h-72 w-full" />
-                <Skeleton className="h-72 w-full" />
-             </div>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <Skeleton className="h-72 w-full" />
+              <Skeleton className="h-72 w-full" />
+              <Skeleton className="h-72 w-full" />
+              <Skeleton className="h-72 w-full" />
+            </div>
           ) : filteredAdvocates.length > 0 ? (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {filteredAdvocates.map((advocate) => (
@@ -184,16 +179,23 @@ export default function AdvocatesPage() {
           ) : (
             <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/30 bg-card p-12 text-center h-full">
               <p className="text-xl font-semibold">No Advocates Found</p>
-              <p className="mt-2 text-muted-foreground">
-                Try adjusting your search filters to find more results.
-              </p>
-               <Button variant="outline" onClick={resetFilters} className="mt-4">
-                  Clear All Filters
-                </Button>
+              <p className="mt-2 text-muted-foreground">Try adjusting your search filters to find more results.</p>
+              <Button variant="outline" onClick={resetFilters} className="mt-4">
+                Clear All Filters
+              </Button>
             </div>
           )}
         </main>
       </div>
     </div>
+  );
+}
+
+// 👇 Wrap useSearchParams() usage inside Suspense
+export default function AdvocatesPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-muted-foreground">Loading advocates...</div>}>
+      <AdvocatesContent />
+    </Suspense>
   );
 }
