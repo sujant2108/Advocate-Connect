@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -21,6 +22,10 @@ import { specializations } from "@/lib/data"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast";
 import { User, Briefcase, Phone, Mail, Globe, Landmark } from "lucide-react";
+import { useAuth, useFirestore, useUser } from "@/firebase";
+import { useRouter } from "next/navigation";
+import { addDoc, collection } from "firebase/firestore";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
 const profileFormSchema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters."),
@@ -37,6 +42,10 @@ type ProfileFormValues = z.infer<typeof profileFormSchema>
 
 export default function CreateProfilePage() {
   const { toast } = useToast();
+  const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
+  const router = useRouter();
+
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
     defaultValues: {
@@ -50,13 +59,69 @@ export default function CreateProfilePage() {
     },
   })
 
-  function onSubmit(data: ProfileFormValues) {
-    console.log(data);
-    toast({
-      title: "Profile Submitted!",
-      description: "Your advocate profile has been submitted for verification.",
-    })
-    form.reset();
+  async function onSubmit(data: ProfileFormValues) {
+    if (!firestore || !user) {
+        toast({
+            title: "Error",
+            description: "You must be logged in to create a profile.",
+            variant: "destructive",
+        });
+        return;
+    }
+
+    try {
+        const advocatesCollection = collection(firestore, 'advocates');
+        await addDoc(advocatesCollection, {
+            name: data.fullName,
+            location: data.location,
+            experience: data.experience,
+            specialization: data.specialization,
+            bio: data.bio,
+            contact: {
+                phone: data.phone,
+                email: data.email,
+                website: data.website || '',
+            },
+            userId: user.uid, // Link the profile to the user
+            isVerified: false, // Default to not verified
+            verificationStatus: 'Pending',
+            rating: 0,
+            reviewCount: 0,
+            avatarUrl: `https://picsum.photos/seed/${user.uid}/200/200`, // Placeholder avatar
+            createdAt: new Date().toISOString(),
+        });
+
+        toast({
+          title: "Profile Submitted!",
+          description: "Your advocate profile has been submitted for verification.",
+        })
+        form.reset();
+        router.push('/profile'); // Redirect to user's profile page
+    } catch (error: any) {
+        console.error("Error creating advocate profile:", error);
+        toast({
+            title: "Submission Error",
+            description: error.message || "An unexpected error occurred.",
+            variant: "destructive",
+        });
+    }
+  }
+
+  if (isUserLoading) {
+    return <div className="container mx-auto px-4 py-12 text-center">Loading...</div>;
+  }
+
+  if (!user) {
+    return (
+        <div className="container mx-auto max-w-md px-4 py-12">
+             <Alert>
+                <AlertTitle>Authentication Required</AlertTitle>
+                <AlertDescription>
+                You must be logged in to create an advocate profile.
+                </AlertDescription>
+            </Alert>
+        </div>
+    )
   }
 
   return (
@@ -222,7 +287,9 @@ export default function CreateProfilePage() {
                     />
               </div>
 
-              <Button type="submit" size="lg">Create Profile</Button>
+              <Button type="submit" size="lg" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting ? "Submitting..." : "Create Profile"}
+              </Button>
             </form>
           </Form>
         </CardContent>
@@ -230,3 +297,5 @@ export default function CreateProfilePage() {
     </div>
   )
 }
+
+    
