@@ -63,7 +63,7 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
     bio: "Mayur Gosami is a seasoned tax lawyer with 8 years of experience, known for his meticulous approach and deep understanding of tax regulations. He provides expert guidance on tax planning, compliance, and dispute resolution for individuals and businesses in Nashik.",
     isVerified: false,
     contact: {
-      email: 'mayurgosavi6565@gmail.com',
+      email: 'mayur@gmail.com',
       phone: '+91 99999 88888',
       website: ''
     },
