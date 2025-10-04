@@ -37,6 +37,18 @@
       "imageHint": "man library"
     },
     {
+      "id": "advocate-7",
+      "description": "Portrait of Rohan Mehta",
+      "imageUrl": "https://images.unsplash.com/photo-1715029005043-e88d219a3c48?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bWFuJTIwcG9ydHJhaXR8ZW58MHx8fHwxNzU5NTgwMTIzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man portrait"
+    },
+    {
+      "id": "advocate-8",
+      "description": "Portrait of Navnath Jadhav",
+      "imageUrl": "https://storage.googleapis.com/res-a-cloud-run-app-in-min-c003a25/user/62b88135-263a-484b-a78b-59c086d148e6/VwbzLz6m/v4S-gq89l.png",
+      "imageHint": "man advocate"
+    },
+    {
       "id": "user-1",
       "description": "Avatar for a user",
       "imageUrl": "https://images.unsplash.com/photo-1599566150163-29194dcaad36?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwZXJzb24lMjBhdmF0YXJ8ZW58MHx8fHwxNzU5MzYyMzc5fDA&ixlib=rb-4.1.0&q=80&w=1080",

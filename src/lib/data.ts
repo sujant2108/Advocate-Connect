@@ -1,5 +1,6 @@
 
 import type { AdvocateWithReviews, Review, Advocate } from './types';
+import { PlaceHolderImages } from './placeholder-images';
 
 export const specializations: string[] = [
   "Corporate Law",
@@ -15,11 +16,15 @@ export const specializations: string[] = [
 
 const reviews: Review[] = [];
 
+const getImage = (id: string) => {
+    return PlaceHolderImages.find(img => img.id === id)?.imageUrl || `https://picsum.photos/seed/${id}/200/200`;
+}
+
 const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
   {
     id: 'adv-1',
     name: 'Jessica Miller',
-    avatarUrl: 'https://picsum.photos/seed/advocate1/200/200',
+    avatarUrl: getImage('advocate-1'),
     specialization: 'Corporate Law',
     location: 'Delhi',
     experience: 15,
@@ -35,7 +40,7 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
   {
     id: 'adv-2',
     name: 'Marcus Thorne',
-    avatarUrl: 'https://picsum.photos/seed/advocate2/200/200',
+    avatarUrl: getImage('advocate-2'),
     specialization: 'Criminal Law',
     location: 'Mumbai',
     experience: 20,
@@ -51,7 +56,7 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
   {
     id: 'adv-3',
     name: 'Priya Deshpande',
-    avatarUrl: 'https://picsum.photos/seed/advocate3/200/200',
+    avatarUrl: getImage('advocate-3'),
     specialization: 'Family Law',
     location: 'Mumbai',
     experience: 12,
@@ -67,7 +72,7 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
   {
     id: 'adv-4',
     name: 'David Rodriguez',
-    avatarUrl: 'https://picsum.photos/seed/advocate4/200/200',
+    avatarUrl: getImage('advocate-4'),
     specialization: 'Real Estate Law',
     location: 'Pune',
     experience: 8,
@@ -83,7 +88,7 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
   {
     id: 'adv-5',
     name: 'Alex Patel',
-    avatarUrl: 'https://picsum.photos/seed/advocate5/200/200',
+    avatarUrl: getImage('advocate-5'),
     specialization: 'Intellectual Property',
     location: 'Delhi',
     experience: 10,
@@ -99,7 +104,7 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
   {
     id: 'adv-6',
     name: 'Anjali Kulkarni',
-    avatarUrl: 'https://picsum.photos/seed/advocate6/200/200',
+    avatarUrl: getImage('advocate-6'),
     specialization: 'Immigration Law',
     location: 'Pune',
     experience: 14,
@@ -115,7 +120,7 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
   {
     id: 'adv-7',
     name: 'Rohan Mehta',
-    avatarUrl: 'https://picsum.photos/seed/advocate7/200/200',
+    avatarUrl: getImage('advocate-7'),
     specialization: 'Tax Law',
     location: 'Nashik',
     experience: 9,
@@ -131,7 +136,7 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
   {
     id: 'adv-8',
     name: 'Navnath Jadhav',
-    avatarUrl: 'https://storage.googleapis.com/res-a-cloud-run-app-in-min-c003a25/user/62b88135-263a-484b-a78b-59c086d148e6/VwbzLz6m/v4S-gq89l.png',
+    avatarUrl: getImage('advocate-8'),
     specialization: 'Family Law',
     location: 'Nashik',
     experience: 2,
