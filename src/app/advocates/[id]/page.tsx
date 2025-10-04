@@ -180,10 +180,12 @@ export default function AdvocateProfilePage() {
                     <Phone className="h-4 w-4" />
                     <span>{finalAdvocate.contact.phone}</span>
                 </a>
-                <a href={finalAdvocate.contact.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors">
-                    <Globe className="h-4 w-4" />
-                    <span>{finalAdvocate.contact.website}</span>
-                </a>
+                {finalAdvocate.contact.website && (
+                  <a href={finalAdvocate.contact.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors">
+                      <Globe className="h-4 w-4" />
+                      <span>{finalAdvocate.contact.website}</span>
+                  </a>
+                )}
             </CardContent>
           </Card>
         </div>

@@ -134,13 +134,13 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
     avatarUrl: 'https://storage.googleapis.com/res-a-cloud-run-app-in-min-c003a25/user/62b88135-263a-484b-a78b-59c086d148e6/VwbzLz6m/v4S-gq89l.png',
     specialization: 'Family Law',
     location: 'Nashik',
-    experience: 5,
-    bio: "Navnath Jadhav is a dedicated family lawyer practicing at the Nashik District Court. With a B.Com LLB background, he brings a sharp, detail-oriented approach to cases of divorce, child custody, and domestic disputes, always striving for outcomes that protect his clients' best interests.",
+    experience: 2,
+    bio: "With a B.Com LLB, Navnath Jadhav is a dedicated family lawyer at the Nashik District Court. He brings a sharp, detail-oriented approach to divorce, child custody, and domestic disputes, always striving for outcomes that protect his clients' best interests.",
     isVerified: false,
     contact: {
-      email: 'navnath.jadhav@advocate.com',
-      phone: '+91 98765 88888',
-      website: 'www.navnathjadhav.law'
+      email: 'navnathjadhav123@gmail.com',
+      phone: '8380928231',
+      website: ''
     },
     reviews: []
   },
