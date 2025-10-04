@@ -34,6 +34,12 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'colourful-tan-qlc1je64wp.edgeone.app',
+        port: '',
+        pathname: '/**',
+      },
     ],
   },
 };
