@@ -58,9 +58,9 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
     name: 'Mayur Gosavi',
     avatarUrl: getImage('advocate-9'),
     specialization: 'Tax Law',
-    location: 'KTHM College, Nashik',
+    location: 'Nashik',
     experience: 8,
-    bio: "Mayur Gosavi is a seasoned tax lawyer with 8 years of experience, known for his meticulous approach and deep understanding of tax regulations. Operating from KTHM College in Nashik, he provides expert guidance on tax planning, compliance, and dispute resolution for individuals and businesses.",
+    bio: "Mayur Gosavi is a seasoned tax lawyer with 8 years of experience, known for his meticulous approach and deep understanding of tax regulations. He provides expert guidance on tax planning, compliance, and dispute resolution for individuals and businesses in Nashik.",
     isVerified: false,
     contact: {
       email: 'mayurgosavi6565@gmail.com',
