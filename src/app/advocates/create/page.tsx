@@ -82,8 +82,8 @@ export default function CreateProfilePage() {
             website: data.website || '',
         },
         userId: user.uid, // Link the profile to the user
-        isVerified: false, // Default to not verified
-        verificationStatus: 'Pending',
+        isVerified: true, 
+        verificationStatus: 'Verified',
         rating: 0,
         reviewCount: 0,
         avatarUrl: `https://picsum.photos/seed/${user.uid}/200/200`, // Placeholder avatar
@@ -93,8 +93,8 @@ export default function CreateProfilePage() {
     addDocumentNonBlocking(advocatesCollection, newAdvocateData);
 
     toast({
-      title: "Profile Submitted!",
-      description: "Your advocate profile is being processed.",
+      title: "Profile Created!",
+      description: "Your advocate profile is now live.",
     });
 
     form.reset();
@@ -124,7 +124,7 @@ export default function CreateProfilePage() {
         <CardHeader>
           <CardTitle className="font-headline text-3xl">Create Your Advocate Profile</CardTitle>
           <CardDescription>
-            Fill out the form below to get listed on Advocate Connect. Your profile will be reviewed before publication.
+            Fill out the form below to get listed on Advocate Connect.
           </CardDescription>
         </CardHeader>
         <CardContent>
