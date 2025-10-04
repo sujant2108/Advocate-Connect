@@ -59,6 +59,12 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'flaky-lime-4vmtho0rzz.edgeone.app',
+        port: '',
+        pathname: '/**',
+      }
     ],
   },
 };
