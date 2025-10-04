@@ -29,7 +29,7 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
     location: 'Nashik',
     experience: 5,
     bio: "Priya Deshpande is a divorce lawyer specializing in family law, including divorce, child custody, and adoption. She is praised for her empathetic approach and her commitment to finding amicable solutions for families in Nashik.",
-    isVerified: false,
+    isVerified: true,
     contact: {
       email: 'priya.d@familyfirst.in',
       phone: '+91 98765 43210',
@@ -45,7 +45,7 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
     location: 'Nashik',
     experience: 2,
     bio: "With a B.Com LLB, Navnath Jadhav is a dedicated divorce lawyer at the Nashik District Court in Nashik. He brings a sharp, detail-oriented approach to divorce, child custody, and other family law disputes, always striving for outcomes that protect his clients' best interests.",
-    isVerified: false,
+    isVerified: true,
     contact: {
       email: 'navnathjadhav123@gmail.com',
       phone: '8380928231',
