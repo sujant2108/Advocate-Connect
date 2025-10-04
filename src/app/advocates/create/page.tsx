@@ -141,7 +141,7 @@ export default function CreateProfilePage() {
                         <FormControl>
                             <div className="relative">
                                 <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                <Input placeholder="e.g., John M. Doe" {...field} className="pl-10" />
+                                <Input placeholder="e.g., Allu Arjun" {...field} className="pl-10" />
                             </div>
                         </FormControl>
                         <FormMessage />
@@ -157,7 +157,7 @@ export default function CreateProfilePage() {
                         <FormControl>
                             <div className="relative">
                                 <Landmark className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                <Input placeholder="e.g., New York, NY" {...field} className="pl-10" />
+                                <Input placeholder="e.g., Nashik" {...field} className="pl-10" />
                             </div>
                         </FormControl>
                          <FormDescription>Your primary city and state of practice.</FormDescription>
