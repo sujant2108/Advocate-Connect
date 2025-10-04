@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: 'images.unsplash.com',
         port: '',
-        pathname: '/**',
+pathname: '/**',
       },
       {
         protocol: 'https',
@@ -62,6 +62,12 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'flaky-lime-4vmtho0rzz.edgeone.app',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'broken-sapphire-pdadt1ankj.edgeone.app',
         port: '',
         pathname: '/**',
       }
