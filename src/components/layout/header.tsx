@@ -29,16 +29,61 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-14 items-center justify-between">
+      <div className="container flex h-14 items-center">
         {/* Left Side: Logo */}
-        <div className="flex items-center">
+        <div className="mr-4 flex items-center">
           <Link href="/" className="flex items-center space-x-2">
             <Logo />
           </Link>
         </div>
 
+        {/* Right Side: Navigation and Auth (Desktop) */}
+        <div className="hidden flex-1 items-center justify-end space-x-6 md:flex">
+          <nav className="flex items-center space-x-6 text-sm font-medium">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={cn(
+                  'transition-colors hover:text-foreground/80',
+                  pathname === link.href
+                    ? 'text-foreground'
+                    : 'text-foreground/60'
+                )}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="flex items-center space-x-2 border-l pl-6">
+            {isUserLoading ? (
+              <div className="h-10 w-48 animate-pulse rounded-md bg-muted" />
+            ) : user ? (
+              <>
+                <Button variant="ghost" asChild>
+                    <Link href="/profile">Profile</Link>
+                </Button>
+                <Button variant="ghost" onClick={handleSignOut}>Sign Out</Button>
+                <Button asChild>
+                  <Link href="/advocates/create">Become an Advocate</Link>
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="ghost" asChild>
+                  <Link href="/login">Log In</Link>
+                </Button>
+                <Button asChild>
+                  <Link href="/signup">Sign Up</Link>
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+        
         {/* Mobile Menu Trigger (moves to the right) */}
-        <div className="flex items-center md:hidden">
+        <div className="ml-auto flex items-center md:hidden">
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon">
@@ -85,50 +130,6 @@ export function Header() {
           </Sheet>
         </div>
 
-        {/* Right Side: Navigation and Auth (Desktop) */}
-        <div className="hidden md:flex items-center space-x-6">
-          <nav className="flex items-center space-x-6 text-sm font-medium">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  'transition-colors hover:text-foreground/80',
-                  pathname === link.href
-                    ? 'text-foreground'
-                    : 'text-foreground/60'
-                )}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-
-          <nav className="flex items-center space-x-2 border-l pl-6">
-            {isUserLoading ? (
-              <div className="h-10 w-48 animate-pulse rounded-md bg-muted" />
-            ) : user ? (
-              <>
-                <Button variant="ghost" asChild>
-                    <Link href="/profile">Profile</Link>
-                </Button>
-                <Button variant="ghost" onClick={handleSignOut}>Sign Out</Button>
-                <Button asChild>
-                  <Link href="/advocates/create">Become an Advocate</Link>
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button variant="ghost" asChild>
-                  <Link href="/login">Log In</Link>
-                </Button>
-                <Button asChild>
-                  <Link href="/signup">Sign Up</Link>
-                </Button>
-              </>
-            )}
-          </nav>
-        </div>
       </div>
     </header>
   );
