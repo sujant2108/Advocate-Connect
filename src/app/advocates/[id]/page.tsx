@@ -101,9 +101,10 @@ export default function AdvocateProfilePage() {
     );
   }
 
-  if (!advocate) {
-    notFound();
-  }
+  if (advocateLoading) return <ProfileLoadingSkeleton />;
+
+  if (!advocate) return notFound();
+  
   
   // Use a merged advocate object, prioritizing Firestore data
   const finalAdvocate = {
