@@ -64,7 +64,7 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
     isVerified: false,
     contact: {
       email: 'mayurgosavi6565@gmail.com',
-      phone: '7243232571',
+      phone: '+91 99999 88888',
       website: ''
     },
     reviews: []
@@ -80,7 +80,7 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
     isVerified: false,
     contact: {
       email: 'sahiltidake23@gmail.com',
-      phone: '8208235397',
+      phone: '+91 77777 66666',
       website: ''
     },
     reviews: []
