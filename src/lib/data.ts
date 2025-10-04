@@ -71,15 +71,15 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
   },
   {
     id: 'adv-10',
-    name: 'Sahil Tidake',
+    name: 'Sahil Yadav',
     avatarUrl: getImage('advocate-10'),
     specialization: 'Criminal Law',
     location: 'Nashik',
     experience: 2,
-    bio: "Sahil Tidake is a promising criminal lawyer with 2 years of dedicated practice at the Nashik Court. He is known for his passionate advocacy and commitment to defending his clients' rights, handling a range of criminal cases with vigor and a sharp legal mind.",
+    bio: "Sahil Yadav is a promising criminal lawyer with 2 years of dedicated practice at the Nashik Court. He is known for his passionate advocacy and commitment to defending his clients' rights, handling a range of criminal cases with vigor and a sharp legal mind.",
     isVerified: false,
     contact: {
-      email: 'sahiltidake23@gmail.com',
+      email: 'sahilyadav@gmail.com',
       phone: '+91 77777 66666',
       website: ''
     },
