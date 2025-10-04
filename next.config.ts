@@ -46,6 +46,12 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'sensible-silver-7niisj2odu.edgeone.app',
+        port: '',
+        pathname: '/**',
+      },
     ],
   },
 };
