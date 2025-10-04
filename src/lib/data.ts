@@ -38,22 +38,6 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
     reviews: []
   },
   {
-    id: 'adv-7',
-    name: 'Rohan Mehta',
-    avatarUrl: getImage('advocate-7'),
-    specialization: 'Tax Law',
-    location: 'Nashik',
-    experience: 9,
-    bio: "Rohan Mehta is a sharp tax lawyer based in Nashik, specializing in corporate tax advisory and GST compliance. He helps businesses optimize their tax strategies and navigate complex regulatory landscapes.",
-    isVerified: true,
-    contact: {
-      email: 'rohan.mehta@taxconsult.in',
-      phone: '+91 99887 76655',
-      website: 'www.mehtatax.in'
-    },
-    reviews: []
-  },
-  {
     id: 'adv-8',
     name: 'Navnath Jadhav',
     avatarUrl: getImage('advocate-8'),
