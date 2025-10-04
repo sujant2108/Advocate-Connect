@@ -1,8 +1,9 @@
+
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { advocates, specializations } from '@/lib/data';
+import { advocates as staticAdvocates, specializations } from '@/lib/data';
 import type { Advocate } from '@/lib/types';
 import AdvocateCard from '@/components/advocate-card';
 import { Input } from '@/components/ui/input';
@@ -12,6 +13,10 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { useCollection } from '@/firebase/firestore/use-collection';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AdvocatesPage() {
   const searchParams = useSearchParams();
@@ -20,14 +25,31 @@ export default function AdvocatesPage() {
   const [experience, setExperience] = useState([0, 20]);
   const [showVerified, setShowVerified] = useState(false);
   const [location, setLocation] = useState('all');
+  
+  const firestore = useFirestore();
+
+  const advocatesRef = useMemoFirebase(() => {
+      if (!firestore) return null;
+      return collection(firestore, 'advocates');
+  }, [firestore]);
+
+  const { data: firestoreAdvocates, isLoading: advocatesLoading } = useCollection<Advocate>(advocatesRef);
+
+  const allAdvocates = useMemo(() => {
+    const advocateMap = new Map<string, Advocate>();
+    staticAdvocates.forEach(adv => advocateMap.set(adv.id, adv));
+    firestoreAdvocates?.forEach(adv => advocateMap.set(adv.id, adv));
+    return Array.from(advocateMap.values());
+  }, [firestoreAdvocates]);
+
 
   const locations = useMemo(() => {
-    const allLocations = advocates.map(adv => adv.location);
+    const allLocations = allAdvocates.map(adv => adv.location);
     return [...new Set(allLocations)].sort();
-  }, []);
+  }, [allAdvocates]);
 
   const filteredAdvocates = useMemo(() => {
-    return advocates.filter((advocate: Advocate) => {
+    return allAdvocates.filter((advocate: Advocate) => {
       const nameMatch = advocate.name.toLowerCase().includes(searchTerm.toLowerCase());
       const specMatch = specialization === 'all' || advocate.specialization === specialization;
       const expMatch = advocate.experience >= experience[0] && advocate.experience <= experience[1];
@@ -35,7 +57,7 @@ export default function AdvocatesPage() {
       const locationMatch = location === 'all' || advocate.location === location;
       return nameMatch && specMatch && expMatch && verifiedMatch && locationMatch;
     });
-  }, [searchTerm, specialization, experience, showVerified, location]);
+  }, [searchTerm, specialization, experience, showVerified, location, allAdvocates]);
 
   const resetFilters = () => {
     setSearchTerm('');
@@ -146,7 +168,14 @@ export default function AdvocatesPage() {
         </aside>
 
         <main className="lg:col-span-3">
-          {filteredAdvocates.length > 0 ? (
+          {advocatesLoading ? (
+             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <Skeleton className="h-72 w-full" />
+                <Skeleton className="h-72 w-full" />
+                <Skeleton className="h-72 w-full" />
+                <Skeleton className="h-72 w-full" />
+             </div>
+          ) : filteredAdvocates.length > 0 ? (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {filteredAdvocates.map((advocate) => (
                 <AdvocateCard key={advocate.id} advocate={advocate} />
