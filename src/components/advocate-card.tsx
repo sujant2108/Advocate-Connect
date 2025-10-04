@@ -44,12 +44,16 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
       });
       return;
     }
-    
-    // This feature is currently disabled due to persistent environment issues.
+
+    const updateData = {
+      wishlistAdvocates: isInWishlist ? arrayRemove(advocate.id) : arrayUnion(advocate.id),
+    };
+
+    updateDocumentNonBlocking(userProfileRef, updateData);
+
     toast({
-        variant: 'destructive',
-        title: 'Feature Disabled',
-        description: 'The wishlist feature is temporarily unavailable.',
+      title: isInWishlist ? 'Removed from Wishlist' : 'Added to Wishlist',
+      description: `${advocate.name} has been ${isInWishlist ? 'removed from' : 'added to'} your wishlist.`,
     });
   };
 
@@ -85,7 +89,7 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
             className="rounded-full"
             aria-label="Toggle Wishlist"
           >
-            <ListPlus className={cn("h-6 w-6", isInWishlist ? 'text-primary' : 'text-muted-foreground')} />
+            <ListPlus className={cn("h-6 w-6", isInWishlist ? 'text-primary fill-primary/20' : 'text-muted-foreground')} />
             <span className="sr-only">Add to Wishlist</span>
           </Button>
         )}
