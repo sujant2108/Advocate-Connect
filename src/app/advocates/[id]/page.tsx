@@ -130,7 +130,7 @@ export default function AdvocateProfilePage() {
                 alt={`Portrait of ${finalAdvocate.name}`}
                 width={150}
                 height={150}
-                className="rounded-full mx-auto border-4 border-primary/20 shadow-lg"
+                className="rounded-full mx-auto border-4 border-primary/20 shadow-lg object-cover"
                 data-ai-hint="advocate portrait"
               />
               <h1 className="font-headline text-3xl font-bold mt-4">{finalAdvocate.name}</h1>
@@ -235,3 +235,5 @@ export default function AdvocateProfilePage() {
     </div>
   );
 }
+
+    
