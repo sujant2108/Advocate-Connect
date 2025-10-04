@@ -53,6 +53,22 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
     },
     reviews: []
   },
+  {
+    id: 'adv-9',
+    name: 'Mayur Gosavi',
+    avatarUrl: getImage('advocate-9'),
+    specialization: 'Tax Law',
+    location: 'KTHM College, Nashik',
+    experience: 8,
+    bio: "Mayur Gosavi is a seasoned tax lawyer with 8 years of experience, known for his meticulous approach and deep understanding of tax regulations. Operating from KTHM College in Nashik, he provides expert guidance on tax planning, compliance, and dispute resolution for individuals and businesses.",
+    isVerified: false,
+    contact: {
+      email: 'mayurgosavi6565@gmail.com',
+      phone: '7243232571',
+      website: ''
+    },
+    reviews: []
+  }
 ];
 
 // Populate reviews and calculate ratings
@@ -85,4 +101,3 @@ export const getReviewsByAdvocateId = (id: string): Review[] => {
 export const getAllReviewsAsString = (): string => {
   return reviews.map(r => `Review for Advocate ${r.advocateId}: ${r.rating} stars - "${r.comment}" by ${r.userName}.`).join('\n');
 }
-

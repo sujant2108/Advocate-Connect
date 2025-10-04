@@ -1,3 +1,4 @@
+
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
@@ -49,6 +50,12 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'sensible-silver-7niisj2odu.edgeone.app',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'ultimate-orange-vxmbxb3cla.edgeone.app',
         port: '',
         pathname: '/**',
       },
