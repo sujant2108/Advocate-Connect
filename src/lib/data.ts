@@ -26,9 +26,9 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
     name: 'Priya Deshpande',
     avatarUrl: getImage('advocate-3'),
     specialization: 'Family Law',
-    location: 'Mumbai',
-    experience: 12,
-    bio: "Priya Deshpande specializes in family law, including divorce, child custody, and adoption. She is praised for her empathetic approach and her commitment to finding amicable solutions for families in India.",
+    location: 'Nashik',
+    experience: 5,
+    bio: "Priya Deshpande is a divorce lawyer specializing in family law, including divorce, child custody, and adoption. She is praised for her empathetic approach and her commitment to finding amicable solutions for families in Nashik.",
     isVerified: false,
     contact: {
       email: 'priya.d@familyfirst.in',
@@ -43,7 +43,7 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
     avatarUrl: getImage('advocate-8'),
     specialization: 'Family Law',
     location: 'Nashik',
-    experience: 4,
+    experience: 2,
     bio: "With a B.Com LLB, Navnath Jadhav is a dedicated divorce lawyer at the Nashik District Court in Nashik. He brings a sharp, detail-oriented approach to divorce, child custody, and other family law disputes, always striving for outcomes that protect his clients' best interests.",
     isVerified: false,
     contact: {
@@ -85,3 +85,4 @@ export const getReviewsByAdvocateId = (id: string): Review[] => {
 export const getAllReviewsAsString = (): string => {
   return reviews.map(r => `Review for Advocate ${r.advocateId}: ${r.rating} stars - "${r.comment}" by ${r.userName}.`).join('\n');
 }
+
