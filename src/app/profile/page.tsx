@@ -2,21 +2,41 @@
 'use client';
 
 import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { doc, collection, query, where, getDocs, deleteDoc } from 'firebase/firestore';
 import { useDoc } from '@/firebase/firestore/use-doc';
-import type { UserProfile } from '@/lib/types';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import type { UserProfile, Advocate } from '@/lib/types';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { getAdvocatesByIds } from '@/lib/data';
 import AdvocateCard from '@/components/advocate-card';
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ClipboardList, User as UserIcon, Mail, Calendar } from 'lucide-react';
+import { ClipboardList, User as UserIcon, Mail, Calendar, Edit, Trash2, Briefcase, PlusCircle } from 'lucide-react';
 import { ClientDate } from '@/components/client-date';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
+  const { toast } = useToast();
+  const router = useRouter();
+
+  const [advocateProfile, setAdvocateProfile] = useState<Advocate | null>(null);
+  const [isAdvocateProfileLoading, setIsAdvocateProfileLoading] = useState(true);
 
   const userProfileRef = useMemoFirebase(() => {
     if (!user) return null;
@@ -24,13 +44,57 @@ export default function ProfilePage() {
   }, [firestore, user]);
 
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
+  
+  useEffect(() => {
+    if (user && firestore) {
+      const fetchAdvocateProfile = async () => {
+        setIsAdvocateProfileLoading(true);
+        const advocatesRef = collection(firestore, 'advocates');
+        const q = query(advocatesRef, where('userId', '==', user.uid));
+        const querySnapshot = await getDocs(q);
+        if (!querySnapshot.empty) {
+          const advocateDoc = querySnapshot.docs[0];
+          setAdvocateProfile({ id: advocateDoc.id, ...advocateDoc.data() } as Advocate);
+        } else {
+          setAdvocateProfile(null);
+        }
+        setIsAdvocateProfileLoading(false);
+      };
+
+      fetchAdvocateProfile();
+    } else {
+      setIsAdvocateProfileLoading(false);
+    }
+  }, [user, firestore]);
+
 
   const wishlistAdvocates = useMemo(() => {
     if (!userProfile?.wishlistAdvocates) return [];
     return getAdvocatesByIds(userProfile.wishlistAdvocates);
   }, [userProfile]);
+  
+  const handleDeleteAdvocateProfile = async () => {
+    if (!firestore || !advocateProfile) return;
 
-  const isLoading = isUserLoading || isProfileLoading;
+    try {
+      const advocateDocRef = doc(firestore, 'advocates', advocateProfile.id);
+      await deleteDoc(advocateDocRef);
+      toast({
+        title: "Success",
+        description: "Your advocate profile has been deleted.",
+      });
+      setAdvocateProfile(null); // Refresh state to remove the card
+    } catch (error: any) {
+       toast({
+        title: "Error",
+        description: "Could not delete your advocate profile. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
+
+  const isLoading = isUserLoading || isProfileLoading || isAdvocateProfileLoading;
 
   if (isLoading) {
     return (
@@ -85,7 +149,7 @@ export default function ProfilePage() {
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-1">
+        <div className="lg:col-span-1 space-y-8">
           <Card className="sticky top-24">
             <CardHeader>
               <CardTitle className="font-headline text-2xl">Your Profile</CardTitle>
@@ -114,7 +178,61 @@ export default function ProfilePage() {
             </CardContent>
           </Card>
         </div>
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-2 space-y-8">
+           <Card>
+            <CardHeader>
+              <CardTitle className="font-headline text-2xl flex items-center gap-2">
+                <Briefcase className="h-6 w-6 text-primary"/>
+                Your Advocate Profile
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {advocateProfile ? (
+                <AdvocateCard advocate={advocateProfile} />
+              ) : (
+                <div className="text-center text-muted-foreground py-8">
+                  <p>You have not created an advocate profile yet.</p>
+                   <Button asChild className="mt-4">
+                      <Link href="/advocates/create">
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Create Your Profile
+                      </Link>
+                    </Button>
+                </div>
+              )}
+            </CardContent>
+            {advocateProfile && (
+              <CardFooter className="border-t pt-4 flex justify-end gap-2">
+                <Button variant="outline" asChild>
+                  <Link href={`/profile/advocate/edit`}>
+                    <Edit className="mr-2 h-4 w-4" /> Edit Profile
+                  </Link>
+                </Button>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="destructive">
+                      <Trash2 className="mr-2 h-4 w-4" /> Delete Profile
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This action cannot be undone. This will permanently delete your advocate profile.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleDeleteAdvocateProfile}>
+                        Delete
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </CardFooter>
+            )}
+          </Card>
+
           <Card>
             <CardHeader>
               <CardTitle className="font-headline text-2xl flex items-center gap-2">
