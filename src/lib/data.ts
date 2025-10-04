@@ -54,6 +54,22 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
     reviews: []
   },
   {
+    id: 'adv-9',
+    name: 'Mayur Gosami',
+    avatarUrl: getImage('advocate-9'),
+    specialization: 'Tax Law',
+    location: 'Nashik',
+    experience: 8,
+    bio: "Mayur Gosami is a seasoned tax lawyer with 8 years of experience, known for his meticulous approach and deep understanding of tax regulations. He provides expert guidance on tax planning, compliance, and dispute resolution for individuals and businesses in Nashik.",
+    isVerified: false,
+    contact: {
+      email: 'mayur@gmail.com',
+      phone: '+91 99999 88888',
+      website: ''
+    },
+    reviews: []
+  },
+  {
     id: 'adv-10',
     name: 'Sahil Yadav',
     avatarUrl: getImage('advocate-10'),
