@@ -22,9 +22,9 @@ import { specializations } from "@/lib/data"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast";
 import { User, Briefcase, Phone, Mail, Globe, Landmark } from "lucide-react";
-import { useAuth, useFirestore, useUser } from "@/firebase";
+import { useAuth, useFirestore, useUser, addDocumentNonBlocking } from "@/firebase";
 import { useRouter } from "next/navigation";
-import { addDoc, collection } from "firebase/firestore";
+import { collection } from "firebase/firestore";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
 const profileFormSchema = z.object({
@@ -59,7 +59,7 @@ export default function CreateProfilePage() {
     },
   })
 
-  async function onSubmit(data: ProfileFormValues) {
+  function onSubmit(data: ProfileFormValues) {
     if (!firestore || !user) {
         toast({
             title: "Error",
@@ -69,42 +69,36 @@ export default function CreateProfilePage() {
         return;
     }
 
-    try {
-        const advocatesCollection = collection(firestore, 'advocates');
-        await addDoc(advocatesCollection, {
-            name: data.fullName,
-            location: data.location,
-            experience: data.experience,
-            specialization: data.specialization,
-            bio: data.bio,
-            contact: {
-                phone: data.phone,
-                email: data.email,
-                website: data.website || '',
-            },
-            userId: user.uid, // Link the profile to the user
-            isVerified: false, // Default to not verified
-            verificationStatus: 'Pending',
-            rating: 0,
-            reviewCount: 0,
-            avatarUrl: `https://picsum.photos/seed/${user.uid}/200/200`, // Placeholder avatar
-            createdAt: new Date().toISOString(),
-        });
+    const advocatesCollection = collection(firestore, 'advocates');
+    const newAdvocateData = {
+        name: data.fullName,
+        location: data.location,
+        experience: data.experience,
+        specialization: data.specialization,
+        bio: data.bio,
+        contact: {
+            phone: data.phone,
+            email: data.email,
+            website: data.website || '',
+        },
+        userId: user.uid, // Link the profile to the user
+        isVerified: false, // Default to not verified
+        verificationStatus: 'Pending',
+        rating: 0,
+        reviewCount: 0,
+        avatarUrl: `https://picsum.photos/seed/${user.uid}/200/200`, // Placeholder avatar
+        createdAt: new Date().toISOString(),
+    };
 
-        toast({
-          title: "Profile Submitted!",
-          description: "Your advocate profile has been submitted for verification.",
-        })
-        form.reset();
-        router.push('/profile'); // Redirect to user's profile page
-    } catch (error: any) {
-        console.error("Error creating advocate profile:", error);
-        toast({
-            title: "Submission Error",
-            description: error.message || "An unexpected error occurred.",
-            variant: "destructive",
-        });
-    }
+    addDocumentNonBlocking(advocatesCollection, newAdvocateData);
+
+    toast({
+      title: "Profile Submitted!",
+      description: "Your advocate profile is being processed.",
+    });
+
+    form.reset();
+    router.push('/profile');
   }
 
   if (isUserLoading) {
@@ -297,5 +291,3 @@ export default function CreateProfilePage() {
     </div>
   )
 }
-
-    
