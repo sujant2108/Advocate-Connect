@@ -5,9 +5,9 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import Link from "next/link";
-import { useAuth, useFirestore, setDocumentNonBlocking } from "@/firebase";
-import { initiateEmailSignUp } from "@/firebase/non-blocking-login";
+import { useAuth, useFirestore } from "@/firebase";
 import { useToast } from "@/hooks/use-toast";
+import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 
 import { Button } from "@/components/ui/button"
 import {
@@ -22,9 +22,7 @@ import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Mail, KeyRound, User } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { getAuth, onAuthStateChanged, updateProfile } from "firebase/auth";
-import { doc } from "firebase/firestore";
-import { useEffect } from "react";
+import { doc, setDoc } from "firebase/firestore";
 
 
 const signupFormSchema = z.object({
@@ -52,54 +50,56 @@ export default function SignupPage() {
     },
   })
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (user && !user.displayName) {
-        const { firstName, lastName } = form.getValues();
-        const displayName = `${firstName} ${lastName}`;
-
-        try {
-            await updateProfile(user, { displayName });
-
-            const userDocRef = doc(firestore, 'users', user.uid);
-            const userData = {
-            id: user.uid,
-            email: user.email,
-            firstName,
-            lastName,
-            displayName,
-            dateJoined: new Date().toISOString(),
-            wishlistAdvocates: [],
-            };
-            setDocumentNonBlocking(userDocRef, userData, { merge: true });
-            
-            toast({
-            title: "Account Created!",
-            description: "You have been successfully signed up.",
-            });
-            router.push('/');
-        } catch (error) {
-             toast({
-                variant: "destructive",
-                title: "Update Failed",
-                description: "Could not set your display name.",
-            });
-        }
-      }
-    });
-
-    return () => unsubscribe();
-  }, [auth, firestore, router, form, toast]);
-
   async function onSubmit(data: SignupFormValues) {
-    try {
-      initiateEmailSignUp(auth, data.email, data.password);
-    } catch (error: any) {
-       toast({
+    if (!auth || !firestore) {
+      toast({
         variant: "destructive",
         title: "Signup Failed",
-        description: error.message || "An unexpected error occurred.",
+        description: "Firebase is not configured correctly.",
       });
+      return;
+    }
+    
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
+      const user = userCredential.user;
+      
+      const displayName = `${data.firstName} ${data.lastName}`;
+      await updateProfile(user, { displayName });
+
+      const userDocRef = doc(firestore, 'users', user.uid);
+      const userData = {
+        id: user.uid,
+        email: user.email,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        displayName,
+        dateJoined: new Date().toISOString(),
+        wishlistAdvocates: [],
+      };
+      await setDoc(userDocRef, userData, { merge: true });
+
+      toast({
+        title: "Account Created!",
+        description: "You have been successfully signed up.",
+      });
+
+      router.push('/');
+
+    } catch (error: any) {
+       if (error.code === 'auth/email-already-in-use') {
+         toast({
+            variant: "destructive",
+            title: "Signup Failed",
+            description: "This email is already in use. Please try another email or log in.",
+          });
+       } else {
+         toast({
+            variant: "destructive",
+            title: "Signup Failed",
+            description: error.message || "An unexpected error occurred.",
+          });
+       }
     }
   }
 
