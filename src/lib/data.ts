@@ -22,38 +22,6 @@ const getImage = (id: string) => {
 
 const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
   {
-    id: 'adv-1',
-    name: 'Jessica Miller',
-    avatarUrl: getImage('advocate-1'),
-    specialization: 'Corporate Law',
-    location: 'Delhi',
-    experience: 15,
-    bio: "A seasoned corporate lawyer with over 15 years of experience in mergers, acquisitions, and corporate governance. Jessica is known for her sharp legal mind and dedication to her clients' success.",
-    isVerified: true,
-    contact: {
-      email: 'jessica.miller@lawfirm.com',
-      phone: '+91 98765 11111',
-      website: 'www.jmillerlaw.com'
-    },
-    reviews: []
-  },
-  {
-    id: 'adv-2',
-    name: 'Marcus Thorne',
-    avatarUrl: getImage('advocate-2'),
-    specialization: 'Criminal Law',
-    location: 'Mumbai',
-    experience: 20,
-    bio: "Marcus Thorne is a highly respected criminal defense attorney with two decades of courtroom experience. He is a fierce advocate for his clients, handling cases from misdemeanors to serious felonies.",
-    isVerified: true,
-    contact: {
-      email: 'm.thorne@defenselaw.com',
-      phone: '+91 98765 22222',
-      website: 'www.thornedefense.com'
-    },
-    reviews: []
-  },
-  {
     id: 'adv-3',
     name: 'Priya Deshpande',
     avatarUrl: getImage('advocate-3'),
@@ -66,54 +34,6 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
       email: 'priya.d@familyfirst.in',
       phone: '+91 98765 43210',
       website: 'www.deshpandelaw.in'
-    },
-    reviews: []
-  },
-  {
-    id: 'adv-4',
-    name: 'David Rodriguez',
-    avatarUrl: getImage('advocate-4'),
-    specialization: 'Real Estate Law',
-    location: 'Pune',
-    experience: 8,
-    bio: "David Rodriguez handles all aspects of real estate law, from residential closings to commercial leases. He is known for his meticulous work and ensuring smooth transactions for his clients.",
-    isVerified: true,
-    contact: {
-      email: 'david.r@realestatelawfl.com',
-      phone: '+91 98765 33333',
-      website: 'www.rodriguez.realty'
-    },
-    reviews: []
-  },
-  {
-    id: 'adv-5',
-    name: 'Alex Patel',
-    avatarUrl: getImage('advocate-5'),
-    specialization: 'Intellectual Property',
-    location: 'Delhi',
-    experience: 10,
-    bio: "Alex Patel is an intellectual property expert, helping innovators and businesses protect their creations. His expertise covers patents, trademarks, and copyrights in the tech industry.",
-    isVerified: true,
-    contact: {
-      email: 'alex.patel@ip-pros.com',
-      phone: '+91 98765 44444',
-      website: 'www.patel-ip.com'
-    },
-    reviews: []
-  },
-  {
-    id: 'adv-6',
-    name: 'Anjali Kulkarni',
-    avatarUrl: getImage('advocate-6'),
-    specialization: 'Immigration Law',
-    location: 'Pune',
-    experience: 14,
-    bio: "Anjali Kulkarni is a passionate immigration lawyer dedicated to helping individuals and families navigate the complex Indian immigration system, with a focus on corporate and student visas.",
-    isVerified: false,
-    contact: {
-      email: 'anjali.k@immigrationsupport.in',
-      phone: '+91 91234 56789',
-      website: 'www.kulkarniimmigration.in'
     },
     reviews: []
   },

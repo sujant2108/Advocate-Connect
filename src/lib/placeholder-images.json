@@ -1,40 +1,10 @@
 {
   "placeholderImages": [
     {
-      "id": "advocate-1",
-      "description": "Portrait of a female advocate",
-      "imageUrl": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8d29tYW4lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NTkzOTY1NTF8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "woman portrait"
-    },
-    {
-      "id": "advocate-2",
-      "description": "Portrait of a male advocate",
-      "imageUrl": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtYW4lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NTkzNjQ5MDN8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "man portrait"
-    },
-    {
       "id": "advocate-3",
       "description": "Portrait of a female advocate in a suit",
       "imageUrl": "https://images.unsplash.com/photo-1736939681295-bb2e6759dddc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx3b21hbiUyMGxhd3llcnxlbnwwfHx8fDE3NTkzOTY1OTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "woman lawyer"
-    },
-    {
-      "id": "advocate-4",
-      "description": "Portrait of a male advocate smiling",
-      "imageUrl": "https://images.unsplash.com/photo-1656338997878-279d71d48f6e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxtYW4lMjBzbWlsaW5nfGVufDB8fHx8MTc1OTM2ODQxNnww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "man smiling"
-    },
-    {
-      "id": "advocate-5",
-      "description": "Professional headshot of an advocate",
-      "imageUrl": "https://images.unsplash.com/photo-1595211877493-41a4e5f236b3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxwcm9mZXNzaW9uYWwlMjBoZWFkc2hvdHxlbnwwfHx8fDE3NTkzNjQ0OTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "professional headshot"
-    },
-    {
-      "id": "advocate-6",
-      "description": "Advocate in a library",
-      "imageUrl": "https://images.unsplash.com/photo-1693246630706-5382f667ca80?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxtYW4lMjBsaWJyYXJ5fGVufDB8fHx8MTc1OTQwOTM5Nnww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "man library"
     },
     {
       "id": "advocate-7",
