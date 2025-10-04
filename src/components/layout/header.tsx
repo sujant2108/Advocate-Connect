@@ -38,7 +38,7 @@ export function Header() {
         </div>
 
         {/* Right Side: Navigation and Auth (Desktop) */}
-        <div className="hidden flex-1 items-center justify-end space-x-6 md:flex">
+        <div className="hidden items-center space-x-6 md:flex">
           <nav className="flex items-center space-x-6 text-sm font-medium">
             {navLinks.map((link) => (
               <Link
