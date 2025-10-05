@@ -30,7 +30,7 @@ import { Switch } from "@/components/ui/switch";
 
 const profileFormSchema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters."),
-  barCouncilId: z.string().min(5, "Please enter a valid Bar Council ID."),
+  barCouncilId: z.string().min(1, "Bar Council ID is required."),
   location: z.string().min(2, "Location is required."),
   experience: z.coerce.number().min(0, "Experience can't be negative."),
   specialization: z.string({required_error: "Please select a specialization."}),
@@ -336,3 +336,5 @@ export default function CreateProfilePage() {
     </div>
   )
 }
+
+    
