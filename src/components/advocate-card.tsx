@@ -66,7 +66,8 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
           alt={`Portrait of ${advocate.name}`}
           width={80}
           height={80}
-          className="rounded-full border-2 border-primary/20"
+          onContextMenu={(e) => e.preventDefault()}
+          className="rounded-full border-2 border-primary/20 pointer-events-none"
           data-ai-hint="advocate portrait"
         />
         <div className="flex-1">

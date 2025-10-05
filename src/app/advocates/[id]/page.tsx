@@ -140,7 +140,8 @@ function AdvocateProfileContent() {
                 alt={`Portrait of ${finalAdvocate.name}`}
                 width={150}
                 height={150}
-                className="rounded-full mx-auto border-4 border-primary/20 shadow-lg object-cover"
+                onContextMenu={(e) => e.preventDefault()}
+                className="rounded-full mx-auto border-4 border-primary/20 shadow-lg object-cover pointer-events-none"
               />
               <h1 className="font-headline text-3xl font-bold mt-4">{finalAdvocate.name}</h1>
               {finalAdvocate.isVerified ? (
