@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { StarRating } from '@/components/star-rating';
-import { MapPin, Briefcase, CheckCircle, ListPlus } from 'lucide-react';
+import { MapPin, Briefcase, CheckCircle, ListPlus, Heart } from 'lucide-react';
 import { useUser, useFirestore, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
 import { doc, arrayUnion, arrayRemove } from 'firebase/firestore';
 import { useDoc } from '@/firebase/firestore/use-doc';
@@ -32,28 +32,28 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
 
   const { data: userProfile } = useDoc<UserProfile>(userProfileRef);
 
-  const isInWishlist = userProfile?.wishlistAdvocates?.includes(advocate.id);
+  const isFavorite = userProfile?.favoriteAdvocates?.includes(advocate.id);
 
-  const handleToggleWishlist = async (e: React.MouseEvent) => {
+  const handleToggleFavorite = async (e: React.MouseEvent) => {
     e.preventDefault();
     if (!user || !userProfileRef) {
       toast({
         variant: 'destructive',
         title: 'Authentication Required',
-        description: 'You must be logged in to manage your wishlist.',
+        description: 'You must be logged in to manage your favorites.',
       });
       return;
     }
 
     const updateData = {
-      wishlistAdvocates: isInWishlist ? arrayRemove(advocate.id) : arrayUnion(advocate.id),
+      favoriteAdvocates: isFavorite ? arrayRemove(advocate.id) : arrayUnion(advocate.id),
     };
 
     updateDocumentNonBlocking(userProfileRef, updateData);
 
     toast({
-      title: isInWishlist ? 'Removed from Wishlist' : 'Added to Wishlist',
-      description: `${advocate.name} has been ${isInWishlist ? 'removed from' : 'added to'} your wishlist.`,
+      title: isFavorite ? 'Removed from Favorites' : 'Added to Favorites',
+      description: `${advocate.name} has been ${isFavorite ? 'removed from' : 'added to'} your favorites.`,
     });
   };
 
@@ -85,12 +85,12 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
           <Button
             variant="ghost"
             size="icon"
-            onClick={handleToggleWishlist}
+            onClick={handleToggleFavorite}
             className="rounded-full"
-            aria-label="Toggle Wishlist"
+            aria-label="Toggle Favorite"
           >
-            <ListPlus className={cn("h-6 w-6", isInWishlist ? 'text-primary fill-primary/20' : 'text-muted-foreground')} />
-            <span className="sr-only">Add to Wishlist</span>
+            <Heart className={cn("h-6 w-6", isFavorite ? 'text-red-500 fill-red-500' : 'text-muted-foreground')} />
+            <span className="sr-only">Add to Favorites</span>
           </Button>
         )}
       </CardHeader>

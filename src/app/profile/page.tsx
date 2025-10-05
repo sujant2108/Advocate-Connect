@@ -11,7 +11,7 @@ import { getAdvocatesByIds } from '@/lib/data';
 import AdvocateCard from '@/components/advocate-card';
 import { useMemo, useState, useEffect } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ClipboardList, User as UserIcon, Mail, Calendar, Edit, Trash2, Briefcase, PlusCircle } from 'lucide-react';
+import { ClipboardList, User as UserIcon, Mail, Calendar, Edit, Trash2, Briefcase, PlusCircle, Heart } from 'lucide-react';
 import { ClientDate } from '@/components/client-date';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -68,9 +68,9 @@ export default function ProfilePage() {
   }, [user, firestore]);
 
 
-  const wishlistAdvocates = useMemo(() => {
-    if (!userProfile?.wishlistAdvocates) return [];
-    return getAdvocatesByIds(userProfile.wishlistAdvocates);
+  const favoriteAdvocates = useMemo(() => {
+    if (!userProfile?.favoriteAdvocates) return [];
+    return getAdvocatesByIds(userProfile.favoriteAdvocates);
   }, [userProfile]);
   
   const handleDeleteAdvocateProfile = async () => {
@@ -236,20 +236,20 @@ export default function ProfilePage() {
           <Card>
             <CardHeader>
               <CardTitle className="font-headline text-2xl flex items-center gap-2">
-                <ClipboardList className="h-6 w-6 text-primary"/>
-                Your Wishlist
+                <Heart className="h-6 w-6 text-primary"/>
+                Your Favorites
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {wishlistAdvocates.length > 0 ? (
+              {favoriteAdvocates.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {wishlistAdvocates.map((advocate) => (
+                  {favoriteAdvocates.map((advocate) => (
                     <AdvocateCard key={advocate.id} advocate={advocate} />
                   ))}
                 </div>
               ) : (
                 <p className="text-muted-foreground text-center py-8">
-                  You haven't added any advocates to your wishlist yet.
+                  You haven't added any advocates to your favorites yet.
                 </p>
               )}
             </CardContent>
