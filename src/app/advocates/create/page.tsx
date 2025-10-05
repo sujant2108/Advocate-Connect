@@ -181,7 +181,7 @@ export default function CreateProfilePage() {
                             </div>
                         </FormControl>
                         <FormDescription>
-                          Click the image to upload a professional headshot.
+                          Add profile image
                         </FormDescription>
                         <FormMessage />
                       </FormItem>

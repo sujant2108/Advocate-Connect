@@ -251,7 +251,7 @@ export default function EditAdvocateProfilePage() {
                             </div>
                         </FormControl>
                         <FormDescription>
-                          Click the image to upload a new headshot.
+                          Add profile image
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
