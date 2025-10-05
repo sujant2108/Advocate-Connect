@@ -23,7 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { specializations } from "@/lib/data"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast";
-import { User, Briefcase, Phone, Mail, Globe, Landmark, ShieldCheck, Image as ImageIcon } from "lucide-react";
+import { User, Briefcase, Phone, Mail, Globe, Landmark, ShieldCheck, Image as ImageIcon, Camera } from "lucide-react";
 import { useAuth, useFirestore, useUser, addDocumentNonBlocking } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { collection } from "firebase/firestore";
@@ -149,29 +149,39 @@ export default function CreateProfilePage() {
                       <FormItem>
                         <FormLabel>Profile Picture</FormLabel>
                         <FormControl>
-                          <div className="flex items-center gap-4">
-                            <Image
-                              src={avatarPreview || 'https://picsum.photos/seed/placeholder/200/200'}
-                              alt="Avatar Preview"
-                              width={80}
-                              height={80}
-                              className="rounded-full object-cover"
-                            />
-                            <Input
-                              type="file"
-                              accept="image/*"
-                              onChange={(e) => {
-                                const file = e.target.files?.[0];
-                                if (file) {
-                                  setAvatarPreview(URL.createObjectURL(file));
-                                  field.onChange(file);
-                                }
-                              }}
-                            />
-                          </div>
+                            <div className="flex items-center gap-4">
+                                <label
+                                htmlFor="avatar-upload"
+                                className="relative cursor-pointer group"
+                                >
+                                <Image
+                                    src={avatarPreview || 'https://picsum.photos/seed/placeholder/96/96'}
+                                    alt="Avatar Preview"
+                                    width={96}
+                                    height={96}
+                                    className="rounded-full object-cover transition-opacity group-hover:opacity-70"
+                                />
+                                <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <Camera className="h-8 w-8 text-white" />
+                                </div>
+                                </label>
+                                <Input
+                                id="avatar-upload"
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) {
+                                    setAvatarPreview(URL.createObjectURL(file));
+                                    field.onChange(file);
+                                    }
+                                }}
+                                />
+                            </div>
                         </FormControl>
                         <FormDescription>
-                          Upload a professional headshot.
+                          Click the image to upload a professional headshot.
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
