@@ -4,6 +4,8 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
+import { useState } from "react";
+import Image from "next/image";
 
 import { Button } from "@/components/ui/button"
 import {
@@ -21,7 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { specializations } from "@/lib/data"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast";
-import { User, Briefcase, Phone, Mail, Globe, Landmark, ShieldCheck } from "lucide-react";
+import { User, Briefcase, Phone, Mail, Globe, Landmark, ShieldCheck, Image as ImageIcon } from "lucide-react";
 import { useAuth, useFirestore, useUser, addDocumentNonBlocking } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { collection } from "firebase/firestore";
@@ -39,6 +41,7 @@ const profileFormSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
   website: z.string().url("Please enter a valid URL.").optional().or(z.literal('')),
   isExperienced: z.boolean().default(false),
+  avatar: z.any().optional(),
 })
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>
@@ -48,6 +51,7 @@ export default function CreateProfilePage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
@@ -92,7 +96,7 @@ export default function CreateProfilePage() {
         verificationStatus: data.isExperienced ? 'Verified' : 'Pending',
         rating: 0,
         reviewCount: 0,
-        avatarUrl: `https://picsum.photos/seed/${user.uid}/200/200`, // Placeholder avatar
+        avatarUrl: avatarPreview || `https://picsum.photos/seed/${user.uid}/200/200`,
         createdAt: new Date().toISOString(),
     };
 
@@ -138,6 +142,41 @@ export default function CreateProfilePage() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="space-y-4">
                  <h3 className="font-headline text-xl font-semibold border-b pb-2">Personal & Verification</h3>
+                  <FormField
+                    control={form.control}
+                    name="avatar"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Profile Picture</FormLabel>
+                        <FormControl>
+                          <div className="flex items-center gap-4">
+                            <Image
+                              src={avatarPreview || 'https://picsum.photos/seed/placeholder/200/200'}
+                              alt="Avatar Preview"
+                              width={80}
+                              height={80}
+                              className="rounded-full object-cover"
+                            />
+                            <Input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) {
+                                  setAvatarPreview(URL.createObjectURL(file));
+                                  field.onChange(file);
+                                }
+                              }}
+                            />
+                          </div>
+                        </FormControl>
+                        <FormDescription>
+                          Upload a professional headshot.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                  <FormField
                     control={form.control}
                     name="fullName"

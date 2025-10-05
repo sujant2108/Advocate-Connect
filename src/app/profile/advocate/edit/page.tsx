@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { useEffect, useState } from "react";
+import Image from "next/image";
 
 import { Button } from "@/components/ui/button"
 import {
@@ -41,6 +42,7 @@ const profileFormSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
   website: z.string().url("Please enter a valid URL.").optional().or(z.literal('')),
   isExperienced: z.boolean().default(false),
+  avatar: z.any().optional(),
 })
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>
@@ -54,6 +56,7 @@ export default function EditAdvocateProfilePage() {
   const [advocateProfile, setAdvocateProfile] = useState<Advocate | null>(null);
   const [advocateDocId, setAdvocateDocId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
@@ -82,6 +85,7 @@ export default function EditAdvocateProfilePage() {
           const data = advocateDoc.data() as Advocate;
           setAdvocateProfile(data);
           setAdvocateDocId(advocateDoc.id);
+          setAvatarPreview(data.avatarUrl);
 
           // Populate the form with existing data
           form.reset({
@@ -126,7 +130,7 @@ export default function EditAdvocateProfilePage() {
 
     const advocateDocRef = doc(firestore, 'advocates', advocateDocId);
     
-    const updatedAdvocateData = {
+    const updatedAdvocateData: Partial<Advocate> = {
         name: data.fullName,
         barCouncilId: data.barCouncilId,
         location: data.location,
@@ -140,6 +144,7 @@ export default function EditAdvocateProfilePage() {
         },
         isVerified: data.isExperienced,
         verificationStatus: data.isExperienced ? 'Verified' : 'Pending',
+        avatarUrl: avatarPreview || advocateProfile?.avatarUrl,
     };
 
     try {
@@ -207,6 +212,41 @@ export default function EditAdvocateProfilePage() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="space-y-4">
                  <h3 className="font-headline text-xl font-semibold border-b pb-2">Personal & Verification</h3>
+                 <FormField
+                    control={form.control}
+                    name="avatar"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Profile Picture</FormLabel>
+                        <FormControl>
+                          <div className="flex items-center gap-4">
+                            <Image
+                              src={avatarPreview || 'https://picsum.photos/seed/placeholder/200/200'}
+                              alt="Avatar Preview"
+                              width={80}
+                              height={80}
+                              className="rounded-full object-cover"
+                            />
+                            <Input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) {
+                                  setAvatarPreview(URL.createObjectURL(file));
+                                  field.onChange(file);
+                                }
+                              }}
+                            />
+                          </div>
+                        </FormControl>
+                        <FormDescription>
+                          Upload a professional headshot.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                  <FormField
                     control={form.control}
                     name="fullName"
