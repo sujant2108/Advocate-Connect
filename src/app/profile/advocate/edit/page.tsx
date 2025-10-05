@@ -22,7 +22,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { specializations } from "@/lib/data"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast";
-import { User, Briefcase, Phone, Mail, Globe, Landmark, Loader2 } from "lucide-react";
+import { User, Briefcase, Phone, Mail, Globe, Landmark, Loader2, ShieldCheck } from "lucide-react";
 import { useFirestore, useUser } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { collection, query, where, getDocs, doc, updateDoc } from "firebase/firestore";
@@ -32,6 +32,7 @@ import { Switch } from "@/components/ui/switch";
 
 const profileFormSchema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters."),
+  barCouncilId: z.string().min(5, "Please enter a valid Bar Council ID."),
   location: z.string().min(2, "Location is required."),
   experience: z.coerce.number().min(0, "Experience can't be negative."),
   specialization: z.string({required_error: "Please select a specialization."}),
@@ -58,6 +59,7 @@ export default function EditAdvocateProfilePage() {
     resolver: zodResolver(profileFormSchema),
     defaultValues: {
         fullName: "",
+        barCouncilId: "",
         location: "",
         experience: 0,
         bio: "",
@@ -84,6 +86,7 @@ export default function EditAdvocateProfilePage() {
           // Populate the form with existing data
           form.reset({
             fullName: data.name,
+            barCouncilId: data.barCouncilId,
             location: data.location,
             experience: data.experience,
             specialization: data.specialization,
@@ -125,6 +128,7 @@ export default function EditAdvocateProfilePage() {
     
     const updatedAdvocateData = {
         name: data.fullName,
+        barCouncilId: data.barCouncilId,
         location: data.location,
         experience: data.experience,
         specialization: data.specialization,
@@ -202,7 +206,7 @@ export default function EditAdvocateProfilePage() {
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="space-y-4">
-                 <h3 className="font-headline text-xl font-semibold border-b pb-2">Personal Information</h3>
+                 <h3 className="font-headline text-xl font-semibold border-b pb-2">Personal & Verification</h3>
                  <FormField
                     control={form.control}
                     name="fullName"
@@ -221,6 +225,27 @@ export default function EditAdvocateProfilePage() {
                     />
                 <FormField
                     control={form.control}
+                    name="barCouncilId"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Bar Council ID</FormLabel>
+                        <FormControl>
+                            <div className="relative">
+                                <ShieldCheck className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input placeholder="e.g., MAHA/1234/2024" {...field} className="pl-10" />
+                            </div>
+                        </FormControl>
+                        <FormDescription>Your official ID from the state bar council for verification.</FormDescription>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+              </div>
+
+               <div className="space-y-4">
+                 <h3 className="font-headline text-xl font-semibold border-b pb-2">Professional Details</h3>
+                 <FormField
+                    control={form.control}
                     name="location"
                     render={({ field }) => (
                         <FormItem>
@@ -236,10 +261,6 @@ export default function EditAdvocateProfilePage() {
                         </FormItem>
                     )}
                     />
-              </div>
-
-               <div className="space-y-4">
-                 <h3 className="font-headline text-xl font-semibold border-b pb-2">Professional Details</h3>
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <FormField
                         control={form.control}

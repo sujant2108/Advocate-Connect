@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Advocate": {
@@ -17,6 +18,10 @@
         "name": {
           "type": "string",
           "description": "The full name of the advocate."
+        },
+        "barCouncilId": {
+            "type": "string",
+            "description": "The advocate's unique Bar Council ID for verification."
         },
         "location": {
           "type": "string",
@@ -68,6 +73,7 @@
         "id",
         "userId",
         "name",
+        "barCouncilId",
         "location",
         "experience",
         "specialization",

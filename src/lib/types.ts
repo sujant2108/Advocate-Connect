@@ -14,6 +14,7 @@ export type Advocate = {
   id: string;
   name: string;
   avatarUrl: string;
+  barCouncilId: string;
   specialization: string;
   location: string;
   experience: number; // in years
