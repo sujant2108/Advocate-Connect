@@ -28,6 +28,7 @@ import { useRouter } from "next/navigation";
 import { collection, query, where, getDocs, doc, updateDoc } from "firebase/firestore";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import type { Advocate } from "@/lib/types";
+import { Switch } from "@/components/ui/switch";
 
 const profileFormSchema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters."),
@@ -38,6 +39,7 @@ const profileFormSchema = z.object({
   phone: z.string().min(10, "Please enter a valid phone number."),
   email: z.string().email("Please enter a valid email address."),
   website: z.string().url("Please enter a valid URL.").optional().or(z.literal('')),
+  isExperienced: z.boolean().default(false),
 })
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>
@@ -62,6 +64,7 @@ export default function EditAdvocateProfilePage() {
         phone: "",
         email: "",
         website: "",
+        isExperienced: false,
     },
   });
 
@@ -88,6 +91,7 @@ export default function EditAdvocateProfilePage() {
             phone: data.contact.phone,
             email: data.contact.email,
             website: data.contact.website || '',
+            isExperienced: data.isVerified,
           });
 
         } else {
@@ -130,6 +134,8 @@ export default function EditAdvocateProfilePage() {
             email: data.email,
             website: data.website || '',
         },
+        isVerified: data.isExperienced,
+        verificationStatus: data.isExperienced ? 'Verified' : 'Pending',
     };
 
     try {
@@ -290,6 +296,29 @@ export default function EditAdvocateProfilePage() {
                         </FormItem>
                     )}
                     />
+                <FormField
+                  control={form.control}
+                  name="isExperienced"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                      <div className="space-y-0.5">
+                        <FormLabel className="text-base">
+                          Mark as Experienced
+                        </FormLabel>
+                        <FormDescription>
+                          Select if you are an experienced advocate. This will mark your profile as 'Verified'.
+                        </FormDescription>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                          aria-readonly
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
               </div>
 
               <div className="space-y-4">
