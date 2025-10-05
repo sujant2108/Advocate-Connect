@@ -112,12 +112,17 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
       <CardFooter className="p-4 pt-0">
          <div className="flex items-center justify-between w-full">
             <Link href={`/advocates/${advocate.id}`} className='text-sm font-semibold text-primary hover:underline'>View Profile</Link>
-             {advocate.isVerified && (
+             {advocate.isVerified ? (
                 <Badge variant="secondary" className="items-center gap-1 bg-accent/10 text-accent border-accent/20">
-                <CheckCircle className="h-3 w-3" />
-                Verified
+                    <CheckCircle className="h-3 w-3" />
+                    Verified
                 </Badge>
-            )}
+             ) : (
+                <Badge variant="secondary" className="items-center gap-1 bg-primary/10 text-primary border-primary/20">
+                    <Briefcase className="h-3 w-3" />
+                    In Practice
+                </Badge>
+             )}
         </div>
       </CardFooter>
     </Card>

@@ -7,7 +7,7 @@ import { getAdvocateById, getReviewsByAdvocateId } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { StarRating } from '@/components/star-rating';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mail, Phone, Globe, CheckCircle, Briefcase, MapPin, Calendar, MessageSquare } from 'lucide-react';
+import { Mail, Phone, Globe, CheckCircle, Briefcase, MapPin, Calendar, MessageSquare, ShieldBan } from 'lucide-react';
 import ReviewForm from '@/components/review-form';
 import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
@@ -143,10 +143,15 @@ function AdvocateProfileContent() {
                 className="rounded-full mx-auto border-4 border-primary/20 shadow-lg object-cover"
               />
               <h1 className="font-headline text-3xl font-bold mt-4">{finalAdvocate.name}</h1>
-              {finalAdvocate.isVerified && (
+              {finalAdvocate.isVerified ? (
                 <Badge variant="secondary" className="mt-2 inline-flex items-center gap-1 bg-accent/10 text-accent border-accent/20">
                   <CheckCircle className="h-4 w-4" />
                   Verified Professional
+                </Badge>
+              ) : (
+                 <Badge variant="secondary" className="mt-2 inline-flex items-center gap-1 bg-primary/10 text-primary border-primary/20">
+                  <Briefcase className="h-4 w-4" />
+                  In Practice
                 </Badge>
               )}
               <div className="flex justify-center items-center gap-2 mt-2">
