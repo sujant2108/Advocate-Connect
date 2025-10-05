@@ -16,6 +16,39 @@ type ReviewFormProps = {
   advocateId: string;
 };
 
+// --- Validation Helpers ---
+
+/**
+ * Checks for URLs in a string.
+ */
+const containsUrl = (text: string): boolean => {
+  const urlRegex = /(https?:\/\/[^\s]+)/g;
+  return urlRegex.test(text);
+};
+
+/**
+ * Checks for phone numbers.
+ */
+const containsPhoneNumber = (text: string): boolean => {
+  const phoneRegex = /(\+?\d{1,4}?[-.\s]?\(?\d{1,3}?\)?[-.\s]?\d{1,4}[-.\s]?\d{1,4}[-.\s]?\d{1,9})/g;
+  return phoneRegex.test(text);
+};
+
+/**
+ * Checks for excessive repetition of characters, a sign of spam.
+ * e.g., "aaaaaaa" or "abcabcabcabc"
+ */
+const isRepetitive = (text: string): boolean => {
+    if (text.length < 15) return false;
+    // Check for single character repetition (e.g., "aaaaaa")
+    if (/(\w)\1{5,}/.test(text)) return true;
+    // Check for short sequence repetition (e.g., "abcabcabc")
+    const sub = text.substring(0, 5);
+    if (text.split(sub).length - 1 > 2) return true;
+    return false;
+}
+
+
 export default function ReviewForm({ advocateId }: ReviewFormProps) {
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
@@ -43,16 +76,41 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
     );
   }
 
+  if (!user.emailVerified) {
+    return (
+       <Alert variant="destructive">
+        <AlertTitle>Email Verification Required</AlertTitle>
+        <AlertDescription>
+          You must verify your email address before you can submit a review. Please check your inbox for a verification link.
+        </AlertDescription>
+      </Alert>
+    )
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    const trimmedComment = comment.trim();
 
+    // --- Validation Logic ---
     if (rating === 0) {
       setError("Please provide a rating.");
       return;
     }
-    if (comment.trim().length < 10) {
-      setError("Comment must be at least 10 characters long.");
+    if (trimmedComment.length < 20) {
+      setError("Review must be at least 20 characters long.");
+      return;
+    }
+     if (containsUrl(trimmedComment)) {
+      setError("Reviews cannot contain website links or URLs.");
+      return;
+    }
+    if (containsPhoneNumber(trimmedComment)) {
+      setError("Reviews cannot contain phone numbers.");
+      return;
+    }
+    if (isRepetitive(trimmedComment)) {
+      setError("Review appears to be repetitive or spam. Please write a genuine comment.");
       return;
     }
     if (!firestore || !user) {
@@ -67,18 +125,14 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
       
       const newReview = {
         rating: rating,
-        comment: comment,
+        comment: trimmedComment,
         date: new Date().toISOString(),
         userId: user.uid,
         userName: user.displayName || user.email?.split('@')[0] || 'Anonymous',
         userAvatarUrl: user.photoURL || `https://picsum.photos/seed/${user.uid}/40/40`,
       };
       
-      const docRef = await addDoc(reviewsColRef, newReview);
-      
-      // Since `addDoc` does not include the ID, we can update it if needed,
-      // but most of the time we can rely on the ID from the `useCollection` hook.
-      // For now, we will assume the hook will catch the new document.
+      await addDoc(reviewsColRef, newReview);
 
       toast({
         title: "Success!",
