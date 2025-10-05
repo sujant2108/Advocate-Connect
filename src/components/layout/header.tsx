@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { Logo } from './logo';
 import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
+import { ThemeToggle } from '../theme-toggle';
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -57,6 +58,7 @@ export function Header() {
           </nav>
 
           <div className="flex items-center space-x-2 border-l pl-6">
+            <ThemeToggle />
             {isUserLoading ? (
               <div className="h-10 w-48 animate-pulse rounded-md bg-muted" />
             ) : user ? (
@@ -125,6 +127,9 @@ export function Header() {
                      <Link href="/signup" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">Sign Up</Link>
                   </>
                 )}
+                <div className="absolute bottom-4 right-4">
+                  <ThemeToggle />
+                </div>
               </nav>
             </SheetContent>
           </Sheet>
