@@ -7,7 +7,7 @@ import { getAdvocateById, getReviewsByAdvocateId } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { StarRating } from '@/components/star-rating';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mail, Phone, Globe, CheckCircle, Briefcase, MapPin, Calendar, MessageSquare, ShieldBan } from 'lucide-react';
+import { Mail, Phone, Globe, CheckCircle, Briefcase, MapPin, Calendar, MessageSquare, ShieldBan, Lock } from 'lucide-react';
 import ReviewForm from '@/components/review-form';
 import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
@@ -16,6 +16,9 @@ import { useDoc } from '@/firebase/firestore/use-doc';
 import type { Review, Advocate } from '@/lib/types';
 import EditableReview from '@/components/editable-review';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 // ✅ Outer component wrapped in Suspense for Next.js hydration safety
 export default function AdvocateProfilePage() {
@@ -30,7 +33,7 @@ export default function AdvocateProfilePage() {
 function AdvocateProfileContent() {
   const params = useParams();
   const id = params.id as string;
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
 
   const advocateRef = useMemoFirebase(() => {
@@ -67,7 +70,7 @@ function AdvocateProfileContent() {
     return total / allReviews.length;
   }, [allReviews, advocate]);
 
-  if (advocateLoading) {
+  if (advocateLoading || isUserLoading) {
     return (
       <div className="container mx-auto px-4 py-12">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -187,30 +190,40 @@ function AdvocateProfileContent() {
             <hr />
             <CardContent className="p-6 space-y-3 text-sm">
               <h3 className="font-semibold text-md">Contact Information</h3>
-              <a
-                href={`mailto:${finalAdvocate.contact.email}`}
-                className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors"
-              >
-                <Mail className="h-4 w-4" />
-                <span>{finalAdvocate.contact.email}</span>
-              </a>
-              <a
-                href={`tel:${finalAdvocate.contact.phone}`}
-                className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors"
-              >
-                <Phone className="h-4 w-4" />
-                <span>{finalAdvocate.contact.phone}</span>
-              </a>
-              {finalAdvocate.contact.website && (
-                <a
-                  href={finalAdvocate.contact.website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors"
-                >
-                  <Globe className="h-4 w-4" />
-                  <span>{finalAdvocate.contact.website}</span>
-                </a>
+              {user ? (
+                <>
+                    <a
+                    href={`mailto:${finalAdvocate.contact.email}`}
+                    className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    <Mail className="h-4 w-4" />
+                    <span>{finalAdvocate.contact.email}</span>
+                  </a>
+                  <a
+                    href={`tel:${finalAdvocate.contact.phone}`}
+                    className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    <Phone className="h-4 w-4" />
+                    <span>{finalAdvocate.contact.phone}</span>
+                  </a>
+                  {finalAdvocate.contact.website && (
+                    <a
+                      href={finalAdvocate.contact.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-3 text-muted-foreground hover:text-primary transition-colors"
+                    >
+                      <Globe className="h-4 w-4" />
+                      <span>{finalAdvocate.contact.website}</span>
+                    </a>
+                  )}
+                </>
+              ) : (
+                <div className="text-center bg-secondary/50 rounded-lg p-4">
+                  <Lock className="h-6 w-6 text-primary mx-auto mb-2" />
+                  <p className="font-semibold text-foreground">Log in to view</p>
+                  <p className="text-xs text-muted-foreground">Full contact details are available to members only.</p>
+                </div>
               )}
             </CardContent>
           </Card>
@@ -222,7 +235,27 @@ function AdvocateProfileContent() {
               <CardTitle className="font-headline text-2xl">About {finalAdvocate.name.split(' ')[0]}</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-muted-foreground whitespace-pre-line">{finalAdvocate.bio}</p>
+               {user ? (
+                 <p className="text-muted-foreground whitespace-pre-line">{finalAdvocate.bio}</p>
+               ) : (
+                 <div className="relative">
+                   <p className="text-muted-foreground whitespace-pre-line blur-md select-none pointer-events-none">
+                     {finalAdvocate.bio}
+                   </p>
+                   <div className="absolute inset-0 flex items-center justify-center bg-background/80 rounded-lg">
+                      <Alert className="max-w-md text-center">
+                        <AlertTitle className="font-headline text-lg">Want to know more?</AlertTitle>
+                        <AlertDescription>
+                          Sign up or log in to view the full biography and contact information.
+                        </AlertDescription>
+                        <div className="flex gap-4 justify-center mt-4">
+                            <Button asChild><Link href="/login">Log In</Link></Button>
+                            <Button asChild variant="outline"><Link href="/signup">Sign Up</Link></Button>
+                        </div>
+                      </Alert>
+                   </div>
+                 </div>
+               )}
             </CardContent>
           </Card>
 
