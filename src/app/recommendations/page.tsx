@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useForm, SubmitHandler } from 'react-hook-form';
 import { getPersonalizedAdvocateRecommendations } from '@/ai/flows/personalized-advocate-recommendations';
-import { getAllReviewsAsString } from '@/lib/data';
+import { getAllReviewsAsString, advocates } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -32,9 +32,15 @@ export default function RecommendationsPage() {
       // For this demo, we're using all reviews as a proxy.
       const pastReviews = getAllReviewsAsString();
       
+      // Provide the list of available advocates to the AI flow
+      const availableAdvocates = advocates.map(adv => 
+        `Name: ${adv.name}, Specialization: ${adv.specialization}, Experience: ${adv.experience} years, Location: ${adv.location}, Bio: ${adv.bio}`
+      ).join('\n---\n');
+
       const result = await getPersonalizedAdvocateRecommendations({
         legalNeeds: data.legalNeeds,
         pastReviews: pastReviews,
+        availableAdvocates: availableAdvocates,
       });
 
       setRecommendation(result.advocateRecommendations);

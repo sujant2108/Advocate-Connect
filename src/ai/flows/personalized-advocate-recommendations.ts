@@ -18,6 +18,11 @@ const PersonalizedAdvocateRecommendationsInputSchema = z.object({
   pastReviews: z
     .string()
     .describe('The past reviews of advocates that the user has worked with before.'),
+  availableAdvocates: z
+    .string()
+    .describe(
+      'A list of all available advocates on the platform. The model should only recommend advocates from this list.'
+    ),
 });
 export type PersonalizedAdvocateRecommendationsInput = z.infer<
   typeof PersonalizedAdvocateRecommendationsInputSchema
@@ -44,7 +49,18 @@ const prompt = ai.definePrompt({
   name: 'personalizedAdvocateRecommendationsPrompt',
   input: {schema: PersonalizedAdvocateRecommendationsInputSchema},
   output: {schema: PersonalizedAdvocateRecommendationsOutputSchema},
-  prompt: `You are an AI assistant designed to provide personalized advocate recommendations based on the users legal needs and past reviews.\n\nLegal Needs: {{{legalNeeds}}}\nPast Reviews: {{{pastReviews}}}\n\nBased on the information above, provide a list of advocate recommendations that would be suitable for the user. Consider the users specific legal needs and the reviews of other users when making your recommendations.`,
+  prompt: `You are an AI assistant designed to provide personalized advocate recommendations. Your recommendations MUST be based *only* on the list of available advocates provided below. Do not invent advocates or details.
+
+Here is the list of available advocates:
+---
+{{{availableAdvocates}}}
+---
+
+Here is the user's information:
+Legal Needs: {{{legalNeeds}}}
+Past Reviews from other users (for context): {{{pastReviews}}}
+
+Based on all the information above, provide a list of advocate recommendations that would be suitable for the user. Consider the user's specific legal needs and match them to the specializations and bios of the advocates from the provided list.`,
 });
 
 const personalizedAdvocateRecommendationsFlow = ai.defineFlow(
