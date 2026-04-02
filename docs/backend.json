@@ -128,11 +128,11 @@
         "createdAt"
       ]
     },
-    "User": {
+    "UserProfile": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "User",
+      "title": "User Profile",
       "type": "object",
-      "description": "Represents a user of the application.",
+      "description": "Represents the profile of a registered user.",
       "properties": {
         "id": {
           "type": "string",
@@ -143,15 +143,38 @@
           "description": "The user's email address.",
           "format": "email"
         },
-        "name": {
+        "firstName": {
           "type": "string",
-          "description": "The user's display name."
+          "description": "The user's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The user's last name."
+        },
+        "displayName": {
+            "type": "string",
+            "description": "The user's full display name."
+        },
+        "dateJoined": {
+            "type": "string",
+            "description": "Timestamp indicating when the user profile was created.",
+            "format": "date-time"
+        },
+        "favoriteAdvocates": {
+            "type": "array",
+            "description": "A list of advocate IDs that the user has marked as favorites.",
+            "items": {
+                "type": "string"
+            }
         }
       },
       "required": [
         "id",
         "email",
-        "name"
+        "firstName",
+        "lastName",
+        "displayName",
+        "dateJoined"
       ]
     }
   },
@@ -167,9 +190,9 @@
       {
         "path": "/users/{userId}",
         "definition": {
-          "entityName": "User",
+          "entityName": "UserProfile",
           "schema": {
-            "$ref": "#/backend/entities/User"
+            "$ref": "#/backend/entities/UserProfile"
           },
           "description": "Stores user profiles. Accessible only by the user themselves.",
           "params": [
