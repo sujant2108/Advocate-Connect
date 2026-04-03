@@ -324,14 +324,14 @@ function AdvocateProfileContent() {
                         Book Appointment
                       </Button>
                     </DialogTrigger>
-                    <DialogContent className="sm:max-w-md">
-                      <DialogHeader>
+                    <DialogContent className="sm:max-w-md flex flex-col max-h-[90vh]">
+                      <DialogHeader className="p-6 pb-4">
                         <DialogTitle>Book an Appointment with {finalAdvocate.name}</DialogTitle>
                         <DialogDescription>
                           Select a date and time for your consultation.
                         </DialogDescription>
                       </DialogHeader>
-                      <div className="space-y-6 py-4">
+                      <div className="overflow-y-auto px-6 pb-4 space-y-6 flex-grow">
                         <div className="flex justify-center">
                           <Calendar
                             mode="single"
@@ -383,7 +383,7 @@ function AdvocateProfileContent() {
                             />
                         </div>
                       </div>
-                      <DialogFooter>
+                      <DialogFooter className="p-6 pt-4 border-t">
                         <DialogClose asChild>
                           <Button type="button" variant="outline">Cancel</Button>
                         </DialogClose>
