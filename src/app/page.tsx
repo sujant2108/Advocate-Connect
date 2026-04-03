@@ -28,7 +28,7 @@ export default function Home() {
             Connect with trusted, reviewed, and verified legal professionals
             across the country.
           </p>
-          <div className="mt-10 flex items-center justify-center gap-x-6">
+          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-x-6">
             <Button asChild size="lg">
               <Link href="/advocates">
                 <Search className="mr-2 h-5 w-5" />
