@@ -78,10 +78,16 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
             })
             .catch((error) => {
                 console.error("Email verification error:", error);
+                let description = 'Could not send verification email. Please try again in a few minutes.';
+                if (error.code === 'auth/too-many-requests') {
+                    description = 'You have sent too many verification requests. Please wait a moment before trying again.';
+                } else if (error.message) {
+                    description = error.message;
+                }
                 toast({
                     variant: 'destructive',
                     title: 'Error Sending Email',
-                    description: error.message || 'Could not send verification email. This can happen if requests are sent too frequently. Please try again later.',
+                    description: description,
                 });
             })
             .finally(() => {
@@ -253,3 +259,5 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
     </form>
   );
 }
+
+    
