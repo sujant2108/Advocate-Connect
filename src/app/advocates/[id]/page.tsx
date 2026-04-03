@@ -33,8 +33,6 @@ import { Calendar } from "@/components/ui/calendar";
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-
 
 // ✅ Outer component wrapped in Suspense for Next.js hydration safety
 export default function AdvocateProfilePage() {
@@ -318,43 +316,30 @@ function AdvocateProfileContent() {
                         
                         <div className="space-y-2">
                           <Label htmlFor="time-slot" className="text-sm font-medium">Select a Time</Label>
-                          <div id="time-slot" className="flex items-center justify-between rounded-md border p-2">
-                              <div className="flex-1 text-lg font-semibold text-center tabular-nums">
-                                  {selectedTime}
+                          <div id="time-slot" className="flex items-center justify-between rounded-md border p-1.5">
+                              <div className="flex-1 flex items-baseline justify-center gap-1">
+                                  <span className="text-xl font-semibold tabular-nums">
+                                      {selectedTime}
+                                  </span>
+                                  <button 
+                                      type="button"
+                                      className="text-lg font-semibold text-primary px-2 rounded-md hover:bg-accent"
+                                      onClick={() => setSelectedPeriod(p => p === 'AM' ? 'PM' : 'AM')}
+                                  >
+                                      {selectedPeriod}
+                                  </button>
                               </div>
                               <div className="flex flex-col">
-                                  <Button variant="ghost" size="icon" onClick={handlePrevTime} className="h-7 w-7">
+                                  <Button variant="ghost" size="icon" onClick={handlePrevTime} className="h-6 w-6">
                                       <ChevronUp className="h-4 w-4" />
                                       <span className="sr-only">Previous time</span>
                                   </Button>
-                                  <Button variant="ghost" size="icon" onClick={handleNextTime} className="h-7 w-7">
+                                  <Button variant="ghost" size="icon" onClick={handleNextTime} className="h-6 w-6">
                                       <ChevronDown className="h-4 w-4" />
                                       <span className="sr-only">Next time</span>
                                   </Button>
                               </div>
                           </div>
-                        </div>
-
-                        <div className="space-y-2">
-                            <Label className="text-sm font-medium">Period</Label>
-                            <RadioGroup
-                                value={selectedPeriod}
-                                onValueChange={(value) => setSelectedPeriod(value as 'AM' | 'PM')}
-                                className="grid grid-cols-2 gap-4"
-                            >
-                                <div>
-                                    <RadioGroupItem value="AM" id="am" className="peer sr-only" />
-                                    <Label htmlFor="am" className="flex items-center justify-center rounded-md border-2 border-muted bg-transparent p-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer">
-                                        AM
-                                    </Label>
-                                </div>
-                                <div>
-                                    <RadioGroupItem value="PM" id="pm" className="peer sr-only" />
-                                    <Label htmlFor="pm" className="flex items-center justify-center rounded-md border-2 border-muted bg-transparent p-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer">
-                                        PM
-                                    </Label>
-                                </div>
-                            </RadioGroup>
                         </div>
 
                         <div>
