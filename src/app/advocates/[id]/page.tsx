@@ -33,6 +33,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
+import { Textarea } from '@/components/ui/textarea';
 
 
 // ✅ Outer component wrapped in Suspense for Next.js hydration safety
@@ -54,6 +55,7 @@ function AdvocateProfileContent() {
 
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
+  const [note, setNote] = useState('');
 
   const advocateRef = useMemoFirebase(() => {
     if (!firestore || !id) return null;
@@ -161,13 +163,19 @@ function AdvocateProfileContent() {
         return;
     }
 
+    let description = `Your request for ${selectedDate.toLocaleDateString()} at ${selectedTime} has been sent to ${finalAdvocate.name}.`;
+    if (note) {
+      description += `\n\nYour note: "${note}"`;
+    }
+
     toast({
         title: 'Appointment Requested',
-        description: `Your request for ${selectedDate.toLocaleDateString()} at ${selectedTime} has been sent to ${finalAdvocate.name}.`,
+        description: description,
     });
     // In a real app, this would trigger a database write.
     setSelectedDate(new Date());
     setSelectedTime(null);
+    setNote('');
   };
 
 
@@ -286,7 +294,7 @@ function AdvocateProfileContent() {
                           </Label>
                           <Select onValueChange={setSelectedTime}>
                             <SelectTrigger id="time-slot" className="col-span-3">
-                              <SelectValue placeholder="Select a time slot" />
+                              <SelectValue placeholder="Select an available time" />
                             </SelectTrigger>
                             <SelectContent>
                               <SelectItem value="09:00 AM">09:00 AM</SelectItem>
@@ -297,6 +305,18 @@ function AdvocateProfileContent() {
                               <SelectItem value="04:00 PM">04:00 PM</SelectItem>
                             </SelectContent>
                           </Select>
+                        </div>
+                         <div className="grid grid-cols-4 items-start gap-4">
+                            <Label htmlFor="booking-note" className="text-right pt-2">
+                            Note
+                            </Label>
+                            <Textarea
+                            id="booking-note"
+                            className="col-span-3"
+                            placeholder="Briefly describe your legal issue (optional)"
+                            value={note}
+                            onChange={(e) => setNote(e.target.value)}
+                            />
                         </div>
                       </div>
                       <DialogFooter>
