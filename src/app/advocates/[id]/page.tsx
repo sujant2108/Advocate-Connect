@@ -1,13 +1,13 @@
 'use client';
 
-import React, { Suspense, useMemo } from 'react';
+import React, { Suspense, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { notFound, useParams } from 'next/navigation';
 import { getAdvocateById, getReviewsByAdvocateId } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { StarRating } from '@/components/star-rating';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mail, Phone, Globe, CheckCircle, Briefcase, MapPin, Calendar, MessageSquare, ShieldBan, Lock, CalendarPlus } from 'lucide-react';
+import { Mail, Phone, Globe, CheckCircle, Briefcase, MapPin, Calendar as CalendarIcon, MessageSquare, ShieldBan, Lock, CalendarPlus } from 'lucide-react';
 import ReviewForm from '@/components/review-form';
 import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
@@ -19,6 +19,21 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from "@/components/ui/dialog";
+import { Calendar } from "@/components/ui/calendar";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+
 
 // ✅ Outer component wrapped in Suspense for Next.js hydration safety
 export default function AdvocateProfilePage() {
@@ -35,6 +50,10 @@ function AdvocateProfileContent() {
   const id = params.id as string;
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
+  const { toast } = useToast();
+
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [selectedTime, setSelectedTime] = useState<string | null>(null);
 
   const advocateRef = useMemoFirebase(() => {
     if (!firestore || !id) return null;
@@ -132,6 +151,26 @@ function AdvocateProfileContent() {
       'https://picsum.photos/seed/placeholder/200/200',
   };
 
+  const handleBooking = () => {
+    if (!selectedDate || !selectedTime) {
+        toast({
+            variant: 'destructive',
+            title: 'Incomplete Selection',
+            description: 'Please select both a date and a time.'
+        });
+        return;
+    }
+
+    toast({
+        title: 'Appointment Requested',
+        description: `Your request for ${selectedDate.toLocaleDateString()} at ${selectedTime} has been sent to ${finalAdvocate.name}.`,
+    });
+    // In a real app, this would trigger a database write.
+    setSelectedDate(new Date());
+    setSelectedTime(null);
+  };
+
+
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -180,7 +219,7 @@ function AdvocateProfileContent() {
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Calendar className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                <CalendarIcon className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold">Experience</p>
                   <p className="text-muted-foreground">{finalAdvocate.experience} years</p>
@@ -217,12 +256,61 @@ function AdvocateProfileContent() {
                       <span>{finalAdvocate.contact.website}</span>
                     </a>
                   )}
-                   <Button asChild className="w-full !mt-6">
-                    <a href={`mailto:${finalAdvocate.contact.email}?subject=Appointment%20Request%20with%20${finalAdvocate.name}`}>
-                      <CalendarPlus className="h-4 w-4" />
-                      Book Appointment
-                    </a>
-                  </Button>
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button className="w-full !mt-6">
+                        <CalendarPlus className="h-4 w-4" />
+                        Book Appointment
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-md">
+                      <DialogHeader>
+                        <DialogTitle>Book an Appointment with {finalAdvocate.name}</DialogTitle>
+                        <DialogDescription>
+                          Select an available date and time for your consultation.
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="grid gap-4 py-4">
+                        <div className="flex justify-center">
+                          <Calendar
+                            mode="single"
+                            selected={selectedDate}
+                            onSelect={setSelectedDate}
+                            className="rounded-md border"
+                            disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                          />
+                        </div>
+                        <div className="grid grid-cols-4 items-center gap-4">
+                          <Label htmlFor="time-slot" className="text-right">
+                            Time
+                          </Label>
+                          <Select onValueChange={setSelectedTime}>
+                            <SelectTrigger id="time-slot" className="col-span-3">
+                              <SelectValue placeholder="Select a time slot" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="09:00 AM">09:00 AM</SelectItem>
+                              <SelectItem value="10:00 AM">10:00 AM</SelectItem>
+                              <SelectItem value="11:00 AM">11:00 AM</SelectItem>
+                              <SelectItem value="02:00 PM">02:00 PM</SelectItem>
+                              <SelectItem value="03:00 PM">03:00 PM</SelectItem>
+                              <SelectItem value="04:00 PM">04:00 PM</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                      <DialogFooter>
+                        <DialogClose asChild>
+                          <Button type="button" variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <DialogClose asChild>
+                          <Button type="button" onClick={handleBooking}>
+                            Confirm Appointment
+                          </Button>
+                        </DialogClose>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
                 </>
               ) : (
                 <div className="text-center bg-secondary/50 rounded-lg p-4">
