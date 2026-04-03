@@ -195,6 +195,10 @@
           "type": "string",
           "description": "Reference to the User entity."
         },
+        "advocateUserId": {
+          "type": "string",
+          "description": "Denormalized user ID of the advocate for security rules."
+        },
         "advocateName": {
             "type": "string",
             "description": "Denormalized name of the advocate for display purposes."
@@ -226,6 +230,7 @@
       "required": [
         "advocateId",
         "userId",
+        "advocateUserId",
         "advocateName",
         "userName",
         "appointmentDate",

@@ -12,6 +12,7 @@ export type Review = {
 
 export type Advocate = {
   id: string;
+  userId: string;
   name: string;
   avatarUrl: string;
   barCouncilId: string;
@@ -49,6 +50,7 @@ export interface Appointment {
   userName: string;
   advocateId: string;
   advocateName: string;
+  advocateUserId: string;
   appointmentDate: string;
   note: string;
   status: 'Pending' | 'Accepted' | 'Rejected';

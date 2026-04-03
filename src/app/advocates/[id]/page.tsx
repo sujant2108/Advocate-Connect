@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { Suspense, useMemo, useState } from 'react';
@@ -193,6 +194,15 @@ function AdvocateProfileContent() {
       });
       return;
     }
+    
+    if (!finalAdvocate.userId) {
+      toast({
+        variant: "destructive",
+        title: "Booking Unavailable",
+        description: "This advocate cannot be booked through the platform at this time.",
+      });
+      return;
+    }
 
     const [hour, minute] = selectedTime.split(':').map(Number);
     const fullDate = new Date(selectedDate);
@@ -211,6 +221,7 @@ function AdvocateProfileContent() {
         userName: user.displayName || user.email,
         advocateId: finalAdvocate.id,
         advocateName: finalAdvocate.name,
+        advocateUserId: finalAdvocate.userId,
         appointmentDate: fullDate.toISOString(),
         note: note,
         status: 'Pending',

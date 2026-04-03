@@ -80,27 +80,24 @@ service cloud.firestore {
      * @description Controls access to appointment requests.
      * @path /appointments/{appointmentId}
      * @allow (create) - A signed-in user can create their own appointment request.
-     * @allow (get) - The user who booked or the advocate can read the appointment.
+     * @allow (read) - A user can read an appointment if they are the client or the advocate. This allows for secure list queries.
      * @allow (update) - The advocate can update the status of the appointment.
      * @allow (delete) - The user who booked can cancel (delete) their appointment.
-     * @deny (list) - General listing is denied to prevent data leakage.
-     * @principle Enforces ownership for reads and writes, allowing status updates only by the advocate.
+     * @principle Enforces ownership for all operations and allows secure, constrained list queries.
      */
     match /appointments/{appointmentId} {
-      function isClientOwner() {
-        return request.auth.uid == resource.data.userId;
-      }
-      function isAdvocateOwner() {
-        // The advocate's user ID is the one associated with the advocate profile document.
-        return request.auth.uid == get(/databases/$(database)/documents/advocates/$(resource.data.advocateId)).data.userId;
-      }
+      // A user can read an appointment if they are the client who booked it, or the advocate it is for.
+      // This rule allows secure list queries (e.g., `where('userId', '==', uid)` or `where('advocateUserId', '==', uid)`).
+      allow read: if isSignedIn() && (request.auth.uid == resource.data.userId || request.auth.uid == resource.data.advocateUserId);
 
+      // Only the client can create their own appointment.
       allow create: if isSignedIn() && request.auth.uid == request.resource.data.userId;
-      allow get: if isSignedIn() && (isClientOwner() || isAdvocateOwner());
-      // An advocate can update the status. A client can update nothing.
-      allow update: if isSignedIn() && isAdvocateOwner();
-      allow delete: if isSignedIn() && isClientOwner();
-      allow list: if false; // Deny general list queries.
+
+      // Only the advocate can update the appointment (e.g., change status).
+      allow update: if isSignedIn() && request.auth.uid == resource.data.advocateUserId;
+
+      // Only the client who booked the appointment can cancel (delete) it.
+      allow delete: if isSignedIn() && request.auth.uid == resource.data.userId;
     }
 
 
