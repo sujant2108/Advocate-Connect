@@ -302,7 +302,7 @@ export default function ProfilePage() {
                     {sortedAdvocateAppointments.map((appointment) => (
                       <div key={appointment.id} className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 rounded-lg border p-4">
                         <div className="flex-grow">
-                          <p className="font-semibold text-lg">w/ {appointment.userName}</p>
+                          <p className="font-semibold text-lg">with {appointment.userName}</p>
                           <p className="text-sm text-muted-foreground">
                             <ClientDate dateString={appointment.appointmentDate} /> at <ClientTime dateString={appointment.appointmentDate} />
                           </p>
