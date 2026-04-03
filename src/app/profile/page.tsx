@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
@@ -12,7 +11,7 @@ import { getAdvocatesByIds } from '@/lib/data';
 import AdvocateCard from '@/components/advocate-card';
 import { useMemo, useState, useEffect } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ClipboardList, User as UserIcon, Mail, Calendar, Edit, Trash2, Briefcase, PlusCircle, Heart, CalendarCheck, Check, X, Loader2 } from 'lucide-react';
+import { ClipboardList, User as UserIcon, Mail, Calendar, Edit, Trash2, Briefcase, PlusCircle, Heart, CalendarCheck, Check, X, Loader2, Recycle } from 'lucide-react';
 import { ClientDate } from '@/components/client-date';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -92,7 +91,6 @@ export default function ProfilePage() {
 
   useEffect(() => {
     // Set time on mount to avoid hydration mismatch and start timer.
-    setCurrentTime(new Date());
     const timer = setInterval(() => {
       setCurrentTime(new Date());
     }, 60000); // 60 seconds
@@ -124,18 +122,23 @@ export default function ProfilePage() {
   const handleSendVerification = () => {
     if (user && !isSendingVerification) {
         setIsSendingVerification(true);
-        sendEmailVerification(user)
+        const actionCodeSettings = {
+            url: `${window.location.origin}/profile`,
+            handleCodeInApp: true,
+        };
+        sendEmailVerification(user, actionCodeSettings)
             .then(() => {
                 toast({
                     title: 'Verification Email Sent',
-                    description: 'A new verification link has been sent to your email address.',
+                    description: 'A new verification link has been sent to your email address. Please check your inbox (and spam folder).',
                 });
             })
             .catch((error) => {
+                console.error("Email verification error:", error);
                 toast({
                     variant: 'destructive',
                     title: 'Error Sending Email',
-                    description: error.message || 'Could not send verification email. Please try again later.',
+                    description: error.message || 'Could not send verification email. This can happen if requests are sent too frequently. Please try again later.',
                 });
             })
             .finally(() => {
@@ -442,20 +445,20 @@ export default function ProfilePage() {
                     const isCancellable = appointment.status === 'Pending' && timeDiff < 10 * 60 * 1000; // 10 minutes
 
                     return (
-                      <div key={appointment.id} className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 rounded-lg border p-4">
+                      <div key={appointment.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-lg border p-4">
                         <div>
                           <p className="font-semibold text-lg">{appointment.advocateName}</p>
                           <p className="text-sm text-muted-foreground">
-                            <ClientDate dateString={appointment.appointmentDate} /> at <ClientTime dateString={appointment.appointmentDate} />
+                             <ClientDate dateString={appointment.appointmentDate} /> at <ClientTime dateString={appointment.appointmentDate} />
                           </p>
                           {appointment.note && <p className="text-sm mt-2 italic text-muted-foreground border-l-2 pl-2">"{appointment.note}"</p>}
                         </div>
-                        <div className="flex flex-col items-center gap-2 self-end sm:self-center">
+                        <div className="flex flex-col items-center gap-2">
                           <Badge variant={
                               appointment.status === 'Accepted' ? 'secondary' :
                               appointment.status === 'Rejected' ? 'destructive' :
                               'default'
-                          } className={cn({
+                          } className={cn('w-24 justify-center', {
                               'bg-accent/10 text-accent border-accent/20': appointment.status === 'Accepted',
                               'bg-primary/10 text-primary border-primary/20': appointment.status === 'Pending',
                           })}>
@@ -464,8 +467,9 @@ export default function ProfilePage() {
                           {isCancellable && (
                              <AlertDialog>
                               <AlertDialogTrigger asChild>
-                                <Button variant="outline" size="sm" className="text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30 mt-2">
-                                  Cancel Request
+                                 <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive h-8 w-8">
+                                    <Recycle className="h-4 w-4" />
+                                    <span className="sr-only">Cancel Request</span>
                                 </Button>
                               </AlertDialogTrigger>
                               <AlertDialogContent>

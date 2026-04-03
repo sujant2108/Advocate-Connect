@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useRef } from "react";
@@ -66,18 +65,23 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
   const handleSendVerification = () => {
     if (user && !isSendingVerification) {
         setIsSendingVerification(true);
-        sendEmailVerification(user)
+        const actionCodeSettings = {
+            url: `${window.location.origin}/profile`,
+            handleCodeInApp: true,
+        };
+        sendEmailVerification(user, actionCodeSettings)
             .then(() => {
                 toast({
                     title: 'Verification Email Sent',
-                    description: 'A new verification link has been sent to your email address.',
+                    description: 'A new verification link has been sent to your email address. Please check your inbox (and spam folder).',
                 });
             })
             .catch((error) => {
+                console.error("Email verification error:", error);
                 toast({
                     variant: 'destructive',
                     title: 'Error Sending Email',
-                    description: error.message || 'Could not send verification email. Please try again later.',
+                    description: error.message || 'Could not send verification email. This can happen if requests are sent too frequently. Please try again later.',
                 });
             })
             .finally(() => {
