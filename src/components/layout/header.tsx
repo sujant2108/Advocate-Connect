@@ -131,10 +131,10 @@ export function Header() {
                 <Button variant="ghost" asChild>
                     <Link href="/profile">Profile</Link>
                 </Button>
+                <Button variant="ghost" onClick={handleSignOut}>Log Out</Button>
                 <Button asChild>
                   <Link href="/advocates/create">Become an Advocate</Link>
                 </Button>
-                <Button variant="ghost" onClick={handleSignOut}>Log Out</Button>
               </>
             ) : (
               <>
