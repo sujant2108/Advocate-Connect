@@ -42,15 +42,7 @@ export default function ProfilePage() {
 
   const [advocateProfile, setAdvocateProfile] = useState<Advocate | null>(null);
   const [isAdvocateProfileLoading, setIsAdvocateProfileLoading] = useState(true);
-  const [currentTime, setCurrentTime] = useState(() => new Date());
-
-  useEffect(() => {
-    // This timer updates the current time every minute to re-evaluate if the cancel button should be shown.
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 60000); // 60 seconds
-    return () => clearInterval(timer);
-  }, []);
+  const [currentTime, setCurrentTime] = useState(new Date());
 
   // All hooks are now at the top level
   const userProfileRef = useMemoFirebase(() => {
@@ -95,6 +87,15 @@ export default function ProfilePage() {
     });
   }, [advocateAppointments]);
 
+
+  useEffect(() => {
+    // Set time on mount to avoid hydration mismatch and start timer.
+    setCurrentTime(new Date());
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 60000); // 60 seconds
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (user && firestore) {
