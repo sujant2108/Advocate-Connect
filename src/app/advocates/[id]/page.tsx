@@ -33,6 +33,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 
 // ✅ Outer component wrapped in Suspense for Next.js hydration safety
@@ -55,12 +56,18 @@ function AdvocateProfileContent() {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [note, setNote] = useState('');
 
-  const timeSlots = [
-    '09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00',
-    '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00'
-  ];
+  const timeSlots = React.useMemo(() => {
+    const slots = [];
+    for (let i = 1; i <= 12; i++) {
+        const hour = i.toString().padStart(2, '0');
+        slots.push(`${hour}:00`);
+        slots.push(`${hour}:30`);
+    }
+    return slots;
+  }, []);
   
-  const [selectedTime, setSelectedTime] = useState<string>(timeSlots[0]);
+  const [selectedTime, setSelectedTime] = useState<string>('09:00');
+  const [selectedPeriod, setSelectedPeriod] = useState<'AM' | 'PM'>('AM');
 
   const advocateRef = useMemoFirebase(() => {
     if (!firestore || !id) return null;
@@ -95,15 +102,6 @@ function AdvocateProfileContent() {
     const total = allReviews.reduce((acc, review) => acc + review.rating, 0);
     return total / allReviews.length;
   }, [allReviews, advocate]);
-
-
-  const formatTimeForDisplay = (time24: string) => {
-    const [hourString, minute] = time24.split(':');
-    const hour = parseInt(hourString, 10);
-    const ampm = hour >= 12 ? 'PM' : 'AM';
-    const formattedHour = hour % 12 || 12;
-    return `${formattedHour}:${minute} ${ampm}`;
-  };
 
   const handlePrevTime = () => {
     const currentIndex = timeSlots.indexOf(selectedTime);
@@ -189,7 +187,7 @@ function AdvocateProfileContent() {
         return;
     }
 
-    const displayTime = formatTimeForDisplay(selectedTime);
+    const displayTime = `${selectedTime} ${selectedPeriod}`;
 
     let description = `Your request for ${selectedDate.toLocaleDateString()} at ${displayTime} has been sent to ${finalAdvocate.name}.`;
     if (note) {
@@ -202,7 +200,8 @@ function AdvocateProfileContent() {
     });
     // In a real app, this would trigger a database write.
     setSelectedDate(new Date());
-    setSelectedTime(timeSlots[0]);
+    setSelectedTime('09:00');
+    setSelectedPeriod('AM');
     setNote('');
   };
 
@@ -318,22 +317,44 @@ function AdvocateProfileContent() {
                         </div>
                         
                         <div className="space-y-2">
-                            <Label htmlFor="time-slot" className="text-sm font-medium">Select a Time</Label>
-                            <div id="time-slot" className="flex items-center justify-between rounded-md border p-2">
-                                <div className="flex-1 text-lg font-semibold text-center tabular-nums">
-                                    {formatTimeForDisplay(selectedTime)}
+                          <Label htmlFor="time-slot" className="text-sm font-medium">Select a Time</Label>
+                          <div id="time-slot" className="flex items-center justify-between rounded-md border p-2">
+                              <div className="flex-1 text-lg font-semibold text-center tabular-nums">
+                                  {selectedTime}
+                              </div>
+                              <div className="flex flex-col">
+                                  <Button variant="ghost" size="icon" onClick={handlePrevTime} className="h-7 w-7">
+                                      <ChevronUp className="h-4 w-4" />
+                                      <span className="sr-only">Previous time</span>
+                                  </Button>
+                                  <Button variant="ghost" size="icon" onClick={handleNextTime} className="h-7 w-7">
+                                      <ChevronDown className="h-4 w-4" />
+                                      <span className="sr-only">Next time</span>
+                                  </Button>
+                              </div>
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label className="text-sm font-medium">Period</Label>
+                            <RadioGroup
+                                value={selectedPeriod}
+                                onValueChange={(value) => setSelectedPeriod(value as 'AM' | 'PM')}
+                                className="grid grid-cols-2 gap-4"
+                            >
+                                <div>
+                                    <RadioGroupItem value="AM" id="am" className="peer sr-only" />
+                                    <Label htmlFor="am" className="flex items-center justify-center rounded-md border-2 border-muted bg-transparent p-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer">
+                                        AM
+                                    </Label>
                                 </div>
-                                <div className="flex flex-col">
-                                    <Button variant="ghost" size="icon" onClick={handlePrevTime} className="h-7 w-7">
-                                        <ChevronUp className="h-4 w-4" />
-                                        <span className="sr-only">Previous time</span>
-                                    </Button>
-                                    <Button variant="ghost" size="icon" onClick={handleNextTime} className="h-7 w-7">
-                                        <ChevronDown className="h-4 w-4" />
-                                        <span className="sr-only">Next time</span>
-                                    </Button>
+                                <div>
+                                    <RadioGroupItem value="PM" id="pm" className="peer sr-only" />
+                                    <Label htmlFor="pm" className="flex items-center justify-center rounded-md border-2 border-muted bg-transparent p-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer">
+                                        PM
+                                    </Label>
                                 </div>
-                            </div>
+                            </RadioGroup>
                         </div>
 
                         <div>
@@ -443,7 +464,3 @@ function AdvocateProfileContent() {
     </div>
   );
 }
-
-    
-
-    
