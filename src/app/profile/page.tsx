@@ -1,8 +1,7 @@
-
 'use client';
 
 import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
-import { doc, collection, query, where, getDocs, deleteDoc } from 'firebase/firestore';
+import { doc, collection, query, where, getDocs, deleteDoc, updateDoc } from 'firebase/firestore';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import type { UserProfile, Advocate, Appointment } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -11,7 +10,7 @@ import { getAdvocatesByIds } from '@/lib/data';
 import AdvocateCard from '@/components/advocate-card';
 import { useMemo, useState, useEffect } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ClipboardList, User as UserIcon, Mail, Calendar, Edit, Trash2, Briefcase, PlusCircle, Heart, CalendarCheck } from 'lucide-react';
+import { ClipboardList, User as UserIcon, Mail, Calendar, Edit, Trash2, Briefcase, PlusCircle, Heart, CalendarCheck, Check, X } from 'lucide-react';
 import { ClientDate } from '@/components/client-date';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -56,6 +55,13 @@ export default function ProfilePage() {
   }, [user, firestore]);
 
   const { data: appointments, isLoading: appointmentsLoading } = useCollection<Appointment>(appointmentsQuery);
+
+  const advocateAppointmentsQuery = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return query(collection(firestore, 'appointments'), where('advocateUserId', '==', user.uid));
+  }, [user, firestore]);
+
+  const { data: advocateAppointments, isLoading: advocateAppointmentsLoading } = useCollection<Appointment>(advocateAppointmentsQuery);
 
   useEffect(() => {
     if (user && firestore) {
@@ -104,9 +110,27 @@ export default function ProfilePage() {
       });
     }
   };
+  
+  const handleUpdateAppointmentStatus = async (appointmentId: string, status: 'Accepted' | 'Rejected') => {
+    if (!firestore) return;
+    const appointmentRef = doc(firestore, 'appointments', appointmentId);
+    try {
+      await updateDoc(appointmentRef, { status });
+      toast({
+        title: `Appointment ${status}`,
+        description: `The appointment request has been ${status.toLowerCase()}.`
+      });
+    } catch (error: any) {
+      toast({
+        title: "Update Failed",
+        description: "Could not update the appointment status.",
+        variant: "destructive"
+      });
+    }
+  };
 
 
-  const isLoading = isUserLoading || isProfileLoading || isAdvocateProfileLoading;
+  const isLoading = isUserLoading || isProfileLoading || isAdvocateProfileLoading || appointmentsLoading || advocateAppointmentsLoading;
 
   if (isLoading) {
     return (
@@ -168,6 +192,10 @@ export default function ProfilePage() {
   const sortedAppointments = useMemo(() => {
     return appointments?.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }, [appointments]);
+  
+  const sortedAdvocateAppointments = useMemo(() => {
+    return advocateAppointments?.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }, [advocateAppointments]);
 
 
   return (
@@ -256,12 +284,73 @@ export default function ProfilePage() {
               </CardFooter>
             )}
           </Card>
+
+           {advocateProfile && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-headline text-2xl flex items-center gap-2">
+                  <ClipboardList className="h-6 w-6 text-primary"/>
+                  Appointment Requests
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {advocateAppointmentsLoading ? (
+                  <div className="space-y-4">
+                      <Skeleton className="h-24 w-full" />
+                      <Skeleton className="h-24 w-full" />
+                  </div>
+                ) : sortedAdvocateAppointments && sortedAdvocateAppointments.length > 0 ? (
+                  <div className="space-y-4">
+                    {sortedAdvocateAppointments.map((appointment) => (
+                      <div key={appointment.id} className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 rounded-lg border p-4">
+                        <div className="flex-grow">
+                          <p className="font-semibold text-lg">w/ {appointment.userName}</p>
+                          <p className="text-sm text-muted-foreground">
+                            <ClientDate dateString={appointment.appointmentDate} /> at <ClientTime dateString={appointment.appointmentDate} />
+                          </p>
+                          {appointment.note && <p className="text-sm mt-2 italic text-muted-foreground border-l-2 pl-2">"{appointment.note}"</p>}
+                        </div>
+                        <div className='flex flex-col items-center gap-2 self-start'>
+                           <Badge variant={
+                              appointment.status === 'Accepted' ? 'secondary' :
+                              appointment.status === 'Rejected' ? 'destructive' :
+                              'default'
+                            } className={cn("w-full justify-center", {
+                                'bg-accent/10 text-accent border-accent/20': appointment.status === 'Accepted',
+                                'bg-primary/10 text-primary border-primary/20': appointment.status === 'Pending',
+                            })}>
+                              {appointment.status}
+                          </Badge>
+                          {appointment.status === 'Pending' && (
+                            <div className="flex gap-2 mt-2">
+                              <Button size="sm" variant="outline" className="text-accent hover:bg-accent/10 hover:text-accent border-accent/30" onClick={() => handleUpdateAppointmentStatus(appointment.id, 'Accepted')}>
+                                <Check className="h-4 w-4" />
+                                <span className="hidden sm:inline ml-2">Accept</span>
+                              </Button>
+                              <Button size="sm" variant="outline" className="text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30" onClick={() => handleUpdateAppointmentStatus(appointment.id, 'Rejected')}>
+                                <X className="h-4 w-4" />
+                                <span className="hidden sm:inline ml-2">Reject</span>
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground text-center py-8">
+                    You have no pending appointment requests.
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          )}
           
            <Card>
             <CardHeader>
               <CardTitle className="font-headline text-2xl flex items-center gap-2">
                 <CalendarCheck className="h-6 w-6 text-primary"/>
-                Your Appointments
+                Your Booked Appointments
               </CardTitle>
             </CardHeader>
             <CardContent>
