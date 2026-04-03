@@ -319,18 +319,20 @@ function AdvocateProfileContent() {
                         
                         <div className="space-y-2">
                             <Label htmlFor="time-slot" className="text-sm font-medium">Select a Time</Label>
-                            <div id="time-slot" className="flex items-center justify-between rounded-md border p-3">
-                                <Button variant="outline" size="icon" onClick={handlePrevTime} className="h-8 w-8">
-                                    <ChevronUp className="h-4 w-4" />
-                                    <span className="sr-only">Previous time</span>
-                                </Button>
-                                <div className="text-lg font-semibold text-center tabular-nums">
+                            <div id="time-slot" className="flex items-center justify-between rounded-md border p-2">
+                                <div className="flex-1 text-lg font-semibold text-center tabular-nums">
                                     {formatTimeForDisplay(selectedTime)}
                                 </div>
-                                <Button variant="outline" size="icon" onClick={handleNextTime} className="h-8 w-8">
-                                    <ChevronDown className="h-4 w-4" />
-                                    <span className="sr-only">Next time</span>
-                                </Button>
+                                <div className="flex flex-col">
+                                    <Button variant="ghost" size="icon" onClick={handlePrevTime} className="h-7 w-7">
+                                        <ChevronUp className="h-4 w-4" />
+                                        <span className="sr-only">Previous time</span>
+                                    </Button>
+                                    <Button variant="ghost" size="icon" onClick={handleNextTime} className="h-7 w-7">
+                                        <ChevronDown className="h-4 w-4" />
+                                        <span className="sr-only">Next time</span>
+                                    </Button>
+                                </div>
                             </div>
                         </div>
 
@@ -441,5 +443,7 @@ function AdvocateProfileContent() {
     </div>
   );
 }
+
+    
 
     
