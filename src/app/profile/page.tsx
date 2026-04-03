@@ -43,13 +43,14 @@ export default function ProfilePage() {
   const [advocateProfile, setAdvocateProfile] = useState<Advocate | null>(null);
   const [isAdvocateProfileLoading, setIsAdvocateProfileLoading] = useState(true);
 
+  // All hooks are now at the top level
   const userProfileRef = useMemoFirebase(() => {
     if (!user) return null;
     return doc(firestore, 'users', user.uid);
   }, [firestore, user]);
 
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
-  
+
   const appointmentsQuery = useMemoFirebase(() => {
     if (!user || !firestore) return null;
     return query(collection(firestore, 'appointments'), where('userId', '==', user.uid));
@@ -68,14 +69,15 @@ export default function ProfilePage() {
     if (!userProfile?.favoriteAdvocates) return [];
     return getAdvocatesByIds(userProfile.favoriteAdvocates);
   }, [userProfile]);
-
+  
   const sortedAppointments = useMemo(() => {
     return appointments?.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }, [appointments]);
-  
+
   const sortedAdvocateAppointments = useMemo(() => {
     return advocateAppointments?.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }, [advocateAppointments]);
+
 
   useEffect(() => {
     if (user && firestore) {
@@ -188,6 +190,9 @@ export default function ProfilePage() {
     return (
       <div className="container mx-auto px-4 py-12 text-center">
         <p>You must be logged in to view your profile.</p>
+         <Button asChild className="mt-4">
+          <Link href="/login">Log In</Link>
+        </Button>
       </div>
     );
   }
@@ -292,12 +297,7 @@ export default function ProfilePage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                {advocateAppointmentsLoading ? (
-                  <div className="space-y-4">
-                      <Skeleton className="h-24 w-full" />
-                      <Skeleton className="h-24 w-full" />
-                  </div>
-                ) : sortedAdvocateAppointments && sortedAdvocateAppointments.length > 0 ? (
+                {sortedAdvocateAppointments && sortedAdvocateAppointments.length > 0 ? (
                   <div className="space-y-4">
                     {sortedAdvocateAppointments.map((appointment) => (
                       <div key={appointment.id} className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 rounded-lg border p-4">
@@ -352,17 +352,12 @@ export default function ProfilePage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {appointmentsLoading ? (
-                 <div className="space-y-4">
-                    <Skeleton className="h-16 w-full" />
-                    <Skeleton className="h-16 w-full" />
-                 </div>
-              ) : sortedAppointments && sortedAppointments.length > 0 ? (
+              {sortedAppointments && sortedAppointments.length > 0 ? (
                 <div className="space-y-4">
                   {sortedAppointments.map((appointment) => (
                     <div key={appointment.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-lg border p-4">
                       <div>
-                        <p className="font-semibold text-lg">vs. {appointment.advocateName}</p>
+                        <p className="font-semibold text-lg">with {appointment.advocateName}</p>
                         <p className="text-sm text-muted-foreground">
                           <ClientDate dateString={appointment.appointmentDate} /> at <ClientTime dateString={appointment.appointmentDate} />
                         </p>
