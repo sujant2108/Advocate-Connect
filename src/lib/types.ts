@@ -42,3 +42,15 @@ export interface UserProfile {
   dateJoined: string;
   favoriteAdvocates: string[];
 }
+
+export interface Appointment {
+  id: string;
+  userId: string;
+  userName: string;
+  advocateId: string;
+  advocateName: string;
+  appointmentDate: string;
+  note: string;
+  status: 'Pending' | 'Accepted' | 'Rejected';
+  createdAt: string;
+}

@@ -9,7 +9,7 @@ import { StarRating } from '@/components/star-rating';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Mail, Phone, Globe, CheckCircle, Briefcase, MapPin, Calendar as CalendarIcon, MessageSquare, ShieldBan, Lock, CalendarPlus, ChevronUp, ChevronDown } from 'lucide-react';
 import ReviewForm from '@/components/review-form';
-import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
+import { useUser, useFirestore, useMemoFirebase, addDocumentNonBlocking } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { useDoc } from '@/firebase/firestore/use-doc';
@@ -184,19 +184,47 @@ function AdvocateProfileContent() {
         });
         return;
     }
-
-    const displayTime = `${selectedTime} ${selectedPeriod}`;
-
-    let description = `Your request for ${selectedDate.toLocaleDateString()} at ${displayTime} has been sent to ${finalAdvocate.name}.`;
-    if (note) {
-      description += `\n\nYour note: "${note}"`;
+    
+    if (!firestore || !user) {
+      toast({
+          variant: 'destructive',
+          title: 'Booking Failed',
+          description: 'You must be logged in to book an appointment.'
+      });
+      return;
     }
+
+    const [hour, minute] = selectedTime.split(':').map(Number);
+    const fullDate = new Date(selectedDate);
+    let hours = hour;
+    if (selectedPeriod === 'PM' && hours < 12) {
+        hours += 12;
+    }
+    if (selectedPeriod === 'AM' && hours === 12) { // Midnight case: 12:00 AM is 00:00
+        hours = 0;
+    }
+    fullDate.setHours(hours, minute, 0, 0); // set seconds and ms to 0
+
+    const appointmentsCollection = collection(firestore, 'appointments');
+    const newAppointmentData = {
+        userId: user.uid,
+        userName: user.displayName || user.email,
+        advocateId: finalAdvocate.id,
+        advocateName: finalAdvocate.name,
+        appointmentDate: fullDate.toISOString(),
+        note: note,
+        status: 'Pending',
+        createdAt: new Date().toISOString(),
+    };
+
+    addDocumentNonBlocking(appointmentsCollection, newAppointmentData);
 
     toast({
         title: 'Appointment Requested',
-        description: description,
+        description: `Your request has been sent to ${finalAdvocate.name}. You can check its status on your profile page.`,
     });
-    // In a real app, this would trigger a database write.
+    
+    // Reset form
     setSelectedDate(new Date());
     setSelectedTime('09:00');
     setSelectedPeriod('AM');

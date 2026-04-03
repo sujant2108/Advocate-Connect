@@ -4,14 +4,14 @@
 import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc, collection, query, where, getDocs, deleteDoc } from 'firebase/firestore';
 import { useDoc } from '@/firebase/firestore/use-doc';
-import type { UserProfile, Advocate } from '@/lib/types';
+import type { UserProfile, Advocate, Appointment } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { getAdvocatesByIds } from '@/lib/data';
 import AdvocateCard from '@/components/advocate-card';
 import { useMemo, useState, useEffect } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ClipboardList, User as UserIcon, Mail, Calendar, Edit, Trash2, Briefcase, PlusCircle, Heart } from 'lucide-react';
+import { ClipboardList, User as UserIcon, Mail, Calendar, Edit, Trash2, Briefcase, PlusCircle, Heart, CalendarCheck } from 'lucide-react';
 import { ClientDate } from '@/components/client-date';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -28,6 +28,11 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { useCollection } from '@/firebase';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
+import { ClientTime } from '@/components/client-time';
+
 
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
@@ -45,6 +50,13 @@ export default function ProfilePage() {
 
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
   
+  const appointmentsQuery = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return query(collection(firestore, 'appointments'), where('userId', '==', user.uid));
+  }, [user, firestore]);
+
+  const { data: appointments, isLoading: appointmentsLoading } = useCollection<Appointment>(appointmentsQuery);
+
   useEffect(() => {
     if (user && firestore) {
       const fetchAdvocateProfile = async () => {
@@ -100,7 +112,7 @@ export default function ProfilePage() {
     return (
         <div className="container mx-auto px-4 py-12">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-1">
+                <div className="lg:col-span-1 space-y-8">
                     <Card>
                         <CardHeader>
                             <Skeleton className="h-8 w-3/4" />
@@ -123,9 +135,16 @@ export default function ProfilePage() {
                          <CardHeader>
                              <Skeleton className="h-8 w-1/2" />
                          </CardHeader>
-                         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <Skeleton className="h-64 w-full rounded-lg" />
-                            <Skeleton className="h-64 w-full rounded-lg" />
+                         <CardContent>
+                            <Skeleton className="h-40 w-full" />
+                         </CardContent>
+                    </Card>
+                    <Card>
+                         <CardHeader>
+                             <Skeleton className="h-8 w-1/2" />
+                         </CardHeader>
+                         <CardContent>
+                            <Skeleton className="h-40 w-full" />
                          </CardContent>
                     </Card>
                  </div>
@@ -145,6 +164,11 @@ export default function ProfilePage() {
   const getInitials = (firstName: string, lastName: string) => {
     return `${firstName.charAt(0)}${lastName.charAt(0)}`;
   }
+  
+  const sortedAppointments = useMemo(() => {
+    return appointments?.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }, [appointments]);
+
 
   return (
     <div className="container mx-auto px-4 py-12">
@@ -231,6 +255,51 @@ export default function ProfilePage() {
                 </AlertDialog>
               </CardFooter>
             )}
+          </Card>
+          
+           <Card>
+            <CardHeader>
+              <CardTitle className="font-headline text-2xl flex items-center gap-2">
+                <CalendarCheck className="h-6 w-6 text-primary"/>
+                Your Appointments
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {appointmentsLoading ? (
+                 <div className="space-y-4">
+                    <Skeleton className="h-16 w-full" />
+                    <Skeleton className="h-16 w-full" />
+                 </div>
+              ) : sortedAppointments && sortedAppointments.length > 0 ? (
+                <div className="space-y-4">
+                  {sortedAppointments.map((appointment) => (
+                    <div key={appointment.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-lg border p-4">
+                      <div>
+                        <p className="font-semibold text-lg">vs. {appointment.advocateName}</p>
+                        <p className="text-sm text-muted-foreground">
+                          <ClientDate dateString={appointment.appointmentDate} /> at <ClientTime dateString={appointment.appointmentDate} />
+                        </p>
+                         {appointment.note && <p className="text-sm mt-2 italic text-muted-foreground border-l-2 pl-2">"{appointment.note}"</p>}
+                      </div>
+                      <Badge variant={
+                          appointment.status === 'Accepted' ? 'secondary' :
+                          appointment.status === 'Rejected' ? 'destructive' :
+                          'default'
+                      } className={cn("self-start sm:self-center", {
+                          'bg-accent/10 text-accent border-accent/20': appointment.status === 'Accepted',
+                          'bg-primary/10 text-primary border-primary/20': appointment.status === 'Pending',
+                      })}>
+                          {appointment.status}
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-muted-foreground text-center py-8">
+                  You haven't booked any appointments yet.
+                </p>
+              )}
+            </CardContent>
           </Card>
 
           <Card>

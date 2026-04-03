@@ -176,6 +176,62 @@
         "displayName",
         "dateJoined"
       ]
+    },
+    "Appointment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Appointment",
+      "type": "object",
+      "description": "Represents an appointment request from a user to an advocate.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Appointment entity."
+        },
+        "advocateId": {
+          "type": "string",
+          "description": "Reference to the Advocate entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User entity."
+        },
+        "advocateName": {
+            "type": "string",
+            "description": "Denormalized name of the advocate for display purposes."
+        },
+        "userName": {
+            "type": "string",
+            "description": "Denormalized name of the user who booked the appointment."
+        },
+        "appointmentDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The requested date and time for the appointment."
+        },
+        "note": {
+          "type": "string",
+          "description": "An optional note from the user to the advocate."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the appointment request ('Pending', 'Accepted', 'Rejected').",
+          "enum": ["Pending", "Accepted", "Rejected"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the appointment was requested."
+        }
+      },
+      "required": [
+        "advocateId",
+        "userId",
+        "advocateName",
+        "userName",
+        "appointmentDate",
+        "status",
+        "createdAt"
+      ]
     }
   },
   "auth": {
@@ -235,6 +291,22 @@
             {
               "name": "reviewId",
               "description": "The unique identifier for the review."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/appointments/{appointmentId}",
+        "definition": {
+          "entityName": "Appointment",
+          "schema": {
+            "$ref": "#/backend/entities/Appointment"
+          },
+          "description": "Stores appointment requests. Queried by both users and advocates.",
+          "params": [
+            {
+              "name": "appointmentId",
+              "description": "The unique identifier for the appointment."
             }
           ]
         }
