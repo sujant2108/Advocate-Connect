@@ -495,14 +495,16 @@ function AdvocateProfileContent() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="font-headline text-2xl">Leave a Review</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ReviewForm advocateId={finalAdvocate.id} />
-            </CardContent>
-          </Card>
+          {user?.uid !== finalAdvocate.userId && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="font-headline text-2xl">Leave a Review</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ReviewForm advocateId={finalAdvocate.id} />
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
     </div>
