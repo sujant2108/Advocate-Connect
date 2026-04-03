@@ -11,7 +11,7 @@ import { getAdvocatesByIds } from '@/lib/data';
 import AdvocateCard from '@/components/advocate-card';
 import { useMemo, useState, useEffect } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ClipboardList, User as UserIcon, Mail, Calendar, Edit, Trash2, Briefcase, PlusCircle, Heart, CalendarCheck, Check, X, Loader2, Recycle } from 'lucide-react';
+import { ClipboardList, User as UserIcon, Mail, Calendar, Edit, Trash2, Briefcase, PlusCircle, Heart, CalendarCheck, Check, X, Loader2 } from 'lucide-react';
 import { ClientDate } from '@/components/client-date';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -474,7 +474,7 @@ export default function ProfilePage() {
                              <AlertDialog>
                               <AlertDialogTrigger asChild>
                                  <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive h-8 w-8">
-                                    <Recycle className="h-4 w-4" />
+                                    <Trash2 className="h-4 w-4" />
                                     <span className="sr-only">Cancel Request</span>
                                 </Button>
                               </AlertDialogTrigger>
@@ -533,5 +533,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-
-    
