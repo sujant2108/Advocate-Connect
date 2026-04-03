@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
@@ -419,7 +418,7 @@ export default function ProfilePage() {
                           {isCancellable && (
                              <AlertDialog>
                               <AlertDialogTrigger asChild>
-                                <Button variant="destructive" size="sm">
+                                <Button variant="outline" size="sm" className="text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30">
                                   <Trash2 className="h-4 w-4 mr-2"/>
                                   Cancel Request
                                 </Button>
