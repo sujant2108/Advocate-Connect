@@ -23,6 +23,7 @@ const getImage = (id: string) => {
 const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
   {
     id: 'adv-3',
+    userId: 'static-user-priya-deshpande',
     name: 'Priya Deshpande',
     avatarUrl: getImage('advocate-3'),
     specialization: 'Family Law',
@@ -39,6 +40,7 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
   },
   {
     id: 'adv-8',
+    userId: 'static-user-navnath-jadhav',
     name: 'Navnath Jadhav',
     avatarUrl: getImage('advocate-8'),
     specialization: 'Family Law',
@@ -55,6 +57,7 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
   },
   {
     id: 'adv-9',
+    userId: 'static-user-mayur-gosami',
     name: 'Mayur Gosami',
     avatarUrl: getImage('advocate-9'),
     specialization: 'Tax Law',
@@ -71,6 +74,7 @@ const advocatesData: Omit<AdvocateWithReviews, 'rating' | 'reviewCount'>[] = [
   },
   {
     id: 'adv-10',
+    userId: 'static-user-sahil-yadav',
     name: 'Sahil Yadav',
     avatarUrl: getImage('advocate-10'),
     specialization: 'Criminal Law',
