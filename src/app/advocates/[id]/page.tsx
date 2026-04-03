@@ -7,7 +7,7 @@ import { getAdvocateById, getReviewsByAdvocateId } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { StarRating } from '@/components/star-rating';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mail, Phone, Globe, CheckCircle, Briefcase, MapPin, Calendar, MessageSquare, ShieldBan, Lock } from 'lucide-react';
+import { Mail, Phone, Globe, CheckCircle, Briefcase, MapPin, Calendar, MessageSquare, ShieldBan, Lock, CalendarPlus } from 'lucide-react';
 import ReviewForm from '@/components/review-form';
 import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
@@ -217,6 +217,12 @@ function AdvocateProfileContent() {
                       <span>{finalAdvocate.contact.website}</span>
                     </a>
                   )}
+                   <Button asChild className="w-full !mt-6">
+                    <a href={`mailto:${finalAdvocate.contact.email}?subject=Appointment%20Request%20with%20${finalAdvocate.name}`}>
+                      <CalendarPlus className="h-4 w-4" />
+                      Book Appointment
+                    </a>
+                  </Button>
                 </>
               ) : (
                 <div className="text-center bg-secondary/50 rounded-lg p-4">
