@@ -30,10 +30,10 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import { Calendar } from "@/components/ui/calendar";
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 
 // ✅ Outer component wrapped in Suspense for Next.js hydration safety
@@ -90,6 +90,19 @@ function AdvocateProfileContent() {
     const total = allReviews.reduce((acc, review) => acc + review.rating, 0);
     return total / allReviews.length;
   }, [allReviews, advocate]);
+
+  const timeSlots = [
+    '09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00',
+    '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00'
+  ];
+
+  const formatTimeForDisplay = (time24: string) => {
+    const [hourString, minute] = time24.split(':');
+    const hour = parseInt(hourString, 10);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const formattedHour = hour % 12 || 12;
+    return `${formattedHour}:${minute} ${ampm}`;
+  };
 
   if (advocateLoading || isUserLoading) {
     return (
@@ -163,12 +176,7 @@ function AdvocateProfileContent() {
         return;
     }
 
-    // Format 24-hour time to 12-hour time for the confirmation toast
-    const [hourString, minute] = selectedTime.split(':');
-    const hour = parseInt(hourString, 10);
-    const ampm = hour >= 12 ? 'PM' : 'AM';
-    const formattedHour = hour % 12 || 12; // Convert 0 to 12
-    const displayTime = `${formattedHour}:${minute} ${ampm}`;
+    const displayTime = formatTimeForDisplay(selectedTime);
 
     let description = `Your request for ${selectedDate.toLocaleDateString()} at ${displayTime} has been sent to ${finalAdvocate.name}.`;
     if (note) {
@@ -278,15 +286,15 @@ function AdvocateProfileContent() {
                         Book Appointment
                       </Button>
                     </DialogTrigger>
-                    <DialogContent className="sm:max-w-md">
+                    <DialogContent className="sm:max-w-lg">
                       <DialogHeader>
                         <DialogTitle>Book an Appointment with {finalAdvocate.name}</DialogTitle>
                         <DialogDescription>
-                          Select a date and time for your consultation.
+                          Select a date and available time for your consultation.
                         </DialogDescription>
                       </DialogHeader>
-                      <div className="grid gap-4 py-4">
-                        <div className="flex justify-center">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4">
+                        <div className="flex justify-center md:justify-start">
                           <Calendar
                             mode="single"
                             selected={selectedDate}
@@ -295,29 +303,38 @@ function AdvocateProfileContent() {
                             disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                           />
                         </div>
-                        <div className="grid grid-cols-4 items-center gap-4">
-                          <Label htmlFor="time-slot" className="text-right">
-                            Time
-                          </Label>
-                          <Input
-                            id="time-slot"
-                            type="time"
-                            className="col-span-3"
-                            value={selectedTime || ''}
-                            onChange={(e) => setSelectedTime(e.target.value)}
-                          />
-                        </div>
-                         <div className="grid grid-cols-4 items-start gap-4">
-                            <Label htmlFor="booking-note" className="text-right pt-2">
-                            Note
-                            </Label>
-                            <Textarea
-                            id="booking-note"
-                            className="col-span-3"
-                            placeholder="Briefly describe your legal issue (optional)"
-                            value={note}
-                            onChange={(e) => setNote(e.target.value)}
-                            />
+                        <div className="space-y-4">
+                            <div>
+                                <Label htmlFor="time-slot" className="text-sm font-medium">
+                                    Available Times
+                                </Label>
+                                <ScrollArea className="h-40 w-full rounded-md border mt-2">
+                                <div className="grid grid-cols-2 gap-2 p-4">
+                                  {timeSlots.map(time => (
+                                    <Button
+                                      key={time}
+                                      variant={selectedTime === time ? "default" : "outline"}
+                                      onClick={() => setSelectedTime(time)}
+                                      className="w-full"
+                                    >
+                                      {formatTimeForDisplay(time)}
+                                    </Button>
+                                  ))}
+                                </div>
+                                </ScrollArea>
+                            </div>
+                            <div>
+                               <Label htmlFor="booking-note" className="text-sm font-medium">
+                                    Note (Optional)
+                               </Label>
+                               <Textarea
+                                id="booking-note"
+                                className="mt-2"
+                                placeholder="Briefly describe your legal issue..."
+                                value={note}
+                                onChange={(e) => setNote(e.target.value)}
+                                />
+                            </div>
                         </div>
                       </div>
                       <DialogFooter>
@@ -326,7 +343,7 @@ function AdvocateProfileContent() {
                         </DialogClose>
                         <DialogClose asChild>
                           <Button type="button" onClick={handleBooking}>
-                            Confirm Appointment
+                            Request Appointment
                           </Button>
                         </DialogClose>
                       </DialogFooter>
