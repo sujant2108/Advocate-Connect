@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
@@ -63,6 +64,19 @@ export default function ProfilePage() {
 
   const { data: advocateAppointments, isLoading: advocateAppointmentsLoading } = useCollection<Appointment>(advocateAppointmentsQuery);
 
+  const favoriteAdvocates = useMemo(() => {
+    if (!userProfile?.favoriteAdvocates) return [];
+    return getAdvocatesByIds(userProfile.favoriteAdvocates);
+  }, [userProfile]);
+
+  const sortedAppointments = useMemo(() => {
+    return appointments?.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }, [appointments]);
+  
+  const sortedAdvocateAppointments = useMemo(() => {
+    return advocateAppointments?.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }, [advocateAppointments]);
+
   useEffect(() => {
     if (user && firestore) {
       const fetchAdvocateProfile = async () => {
@@ -85,12 +99,6 @@ export default function ProfilePage() {
     }
   }, [user, firestore]);
 
-
-  const favoriteAdvocates = useMemo(() => {
-    if (!userProfile?.favoriteAdvocates) return [];
-    return getAdvocatesByIds(userProfile.favoriteAdvocates);
-  }, [userProfile]);
-  
   const handleDeleteAdvocateProfile = async () => {
     if (!firestore || !advocateProfile) return;
 
@@ -128,7 +136,6 @@ export default function ProfilePage() {
       });
     }
   };
-
 
   const isLoading = isUserLoading || isProfileLoading || isAdvocateProfileLoading || appointmentsLoading || advocateAppointmentsLoading;
 
@@ -188,15 +195,6 @@ export default function ProfilePage() {
   const getInitials = (firstName: string, lastName: string) => {
     return `${firstName.charAt(0)}${lastName.charAt(0)}`;
   }
-  
-  const sortedAppointments = useMemo(() => {
-    return appointments?.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  }, [appointments]);
-  
-  const sortedAdvocateAppointments = useMemo(() => {
-    return advocateAppointments?.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  }, [advocateAppointments]);
-
 
   return (
     <div className="container mx-auto px-4 py-12">
