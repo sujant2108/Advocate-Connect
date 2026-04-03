@@ -80,8 +80,8 @@ export function Header() {
                   ) : user ? (
                     <>
                       <Link href="/profile" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>Profile</Link>
-                      <button onClick={handleSignOutAndCloseMenu} className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground text-left">Sign Out</button>
                       <Link href="/advocates/create" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>Become an Advocate</Link>
+                      <button onClick={handleSignOutAndCloseMenu} className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground text-left">Log Out</button>
                     </>
                   ) : (
                     <>
@@ -131,10 +131,10 @@ export function Header() {
                 <Button variant="ghost" asChild>
                     <Link href="/profile">Profile</Link>
                 </Button>
-                <Button variant="ghost" onClick={handleSignOut}>Sign Out</Button>
                 <Button asChild>
                   <Link href="/advocates/create">Become an Advocate</Link>
                 </Button>
+                <Button variant="ghost" onClick={handleSignOut}>Log Out</Button>
               </>
             ) : (
               <>
