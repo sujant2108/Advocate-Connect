@@ -115,7 +115,7 @@ export default function LoginPage() {
           lastName: lastName,
           displayName: user.displayName,
           dateJoined: new Date().toISOString(),
-          wishlistAdvocates: [],
+          favoriteAdvocates: [],
         };
         await setDoc(userDocRef, userData, { merge: true });
          toast({

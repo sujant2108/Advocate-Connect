@@ -101,7 +101,7 @@ export default function SignupPage() {
         lastName: data.lastName,
         displayName,
         dateJoined: new Date().toISOString(),
-        wishlistAdvocates: [],
+        favoriteAdvocates: [],
       };
       await setDoc(userDocRef, userData, { merge: true });
 
@@ -157,7 +157,7 @@ export default function SignupPage() {
           lastName: lastName,
           displayName: user.displayName,
           dateJoined: new Date().toISOString(),
-          wishlistAdvocates: [],
+          favoriteAdvocates: [],
         };
         await setDoc(userDocRef, userData, { merge: true });
          toast({
