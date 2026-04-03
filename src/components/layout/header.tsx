@@ -9,6 +9,7 @@ import { Logo } from './logo';
 import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { ThemeToggle } from '../theme-toggle';
+import { useState } from 'react';
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -20,11 +21,17 @@ export function Header() {
   const pathname = usePathname();
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
+  const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleSignOut = () => {
     if (auth) {
       signOut(auth);
     }
+  };
+
+  const handleSignOutAndCloseMenu = () => {
+    handleSignOut();
+    setMobileMenuOpen(false);
   };
 
   return (
@@ -34,7 +41,7 @@ export function Header() {
         <div className="flex items-center">
           {/* Mobile Menu Trigger */}
           <div className="md:hidden mr-2">
-            <Sheet>
+            <Sheet open={isMobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon">
                   <Menu className="h-5 w-5" />
@@ -48,7 +55,7 @@ export function Header() {
                     Main application menu. Contains navigation links, user authentication options, and theme settings.
                   </SheetDescription>
                 </SheetHeader>
-                <Link href="/" className="mb-8 flex items-center space-x-2">
+                <Link href="/" className="mb-8 flex items-center space-x-2" onClick={() => setMobileMenuOpen(false)}>
                   <Logo />
                 </Link>
                 <nav className="grid gap-6 text-lg font-medium">
@@ -62,6 +69,7 @@ export function Header() {
                           ? 'text-foreground'
                           : 'text-muted-foreground hover:text-foreground'
                       )}
+                      onClick={() => setMobileMenuOpen(false)}
                       >
                       {link.label}
                       </Link>
@@ -71,14 +79,14 @@ export function Header() {
                     <div className="h-10 w-full animate-pulse rounded-md bg-muted" />
                   ) : user ? (
                     <>
-                      <Link href="/profile" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">Profile</Link>
-                      <button onClick={handleSignOut} className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground text-left">Sign Out</button>
-                      <Link href="/advocates/create" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">Become an Advocate</Link>
+                      <Link href="/profile" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>Profile</Link>
+                      <button onClick={handleSignOutAndCloseMenu} className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground text-left">Sign Out</button>
+                      <Link href="/advocates/create" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>Become an Advocate</Link>
                     </>
                   ) : (
                     <>
-                      <Link href="/login" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">Log In</Link>
-                      <Link href="/signup" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">Sign Up</Link>
+                      <Link href="/login" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>Log In</Link>
+                      <Link href="/signup" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>Sign Up</Link>
                     </>
                   )}
                   <div className="absolute bottom-4 right-4">
