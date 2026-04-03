@@ -14,6 +14,7 @@ export type Advocate = {
   id: string;
   userId: string;
   name: string;
+  gender: 'Male' | 'Female';
   avatarUrl: string;
   barCouncilId: string;
   specialization: string;
@@ -40,6 +41,7 @@ export interface UserProfile {
   firstName: string;
   lastName: string;
   displayName: string | null;
+  gender?: 'Male' | 'Female';
   dateJoined: string;
   favoriteAdvocates: string[];
 }

@@ -23,6 +23,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Mail, KeyRound, User } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { doc, setDoc } from "firebase/firestore";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const GoogleIcon = () => (
     <svg className="h-5 w-5" viewBox="0 0 24 24">
@@ -50,6 +51,7 @@ const GoogleIcon = () => (
 const signupFormSchema = z.object({
   firstName: z.string().min(2, "First name must be at least 2 characters."),
   lastName: z.string().min(2, "Last name must be at least 2 characters."),
+  gender: z.string().optional(),
   email: z.string().email("Please enter a valid email address."),
   password: z.string()
     .min(6, "Password must be at least 6 characters.")
@@ -100,6 +102,7 @@ export default function SignupPage() {
         firstName: data.firstName,
         lastName: data.lastName,
         displayName,
+        gender: data.gender,
         dateJoined: new Date().toISOString(),
         favoriteAdvocates: [],
       };
@@ -229,6 +232,27 @@ export default function SignupPage() {
                       )}
                       />
                 </div>
+                 <FormField
+                  control={form.control}
+                  name="gender"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Gender (Optional)</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select your gender" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Male">Male</SelectItem>
+                          <SelectItem value="Female">Female</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                <FormField
                   control={form.control}
                   name="email"

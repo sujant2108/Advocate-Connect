@@ -19,6 +19,11 @@
           "type": "string",
           "description": "The full name of the advocate."
         },
+        "gender": {
+          "type": "string",
+          "description": "The gender of the advocate.",
+          "enum": ["Male", "Female"]
+        },
         "barCouncilId": {
             "type": "string",
             "description": "The advocate's unique Bar Council ID for verification."
@@ -73,6 +78,7 @@
         "id",
         "userId",
         "name",
+        "gender",
         "barCouncilId",
         "location",
         "experience",
@@ -154,6 +160,11 @@
         "displayName": {
             "type": "string",
             "description": "The user's full display name."
+        },
+        "gender": {
+          "type": "string",
+          "description": "The user's gender.",
+          "enum": ["Male", "Female"]
         },
         "dateJoined": {
             "type": "string",

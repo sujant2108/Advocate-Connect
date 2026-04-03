@@ -33,6 +33,7 @@ import { Switch } from "@/components/ui/switch";
 
 const profileFormSchema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters."),
+  gender: z.string({ required_error: "Please select a gender." }),
   barCouncilId: z.string().min(1, "Bar Council ID is required."),
   location: z.string().min(2, "Location is required."),
   experience: z.coerce.number().min(0, "Experience can't be negative."),
@@ -90,6 +91,7 @@ export default function EditAdvocateProfilePage() {
           // Populate the form with existing data
           form.reset({
             fullName: data.name,
+            gender: data.gender,
             barCouncilId: data.barCouncilId,
             location: data.location,
             experience: data.experience,
@@ -132,6 +134,7 @@ export default function EditAdvocateProfilePage() {
     
     const updatedAdvocateData: Partial<Advocate> = {
         name: data.fullName,
+        gender: data.gender as 'Male' | 'Female',
         barCouncilId: data.barCouncilId,
         location: data.location,
         experience: data.experience,
@@ -269,6 +272,27 @@ export default function EditAdvocateProfilePage() {
                                 <Input placeholder="e.g., John M. Doe" {...field} className="pl-10" />
                             </div>
                         </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                 <FormField
+                    control={form.control}
+                    name="gender"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Gender</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select your gender" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                <SelectItem value="Male">Male</SelectItem>
+                                <SelectItem value="Female">Female</SelectItem>
+                            </SelectContent>
+                        </Select>
                         <FormMessage />
                         </FormItem>
                     )}
@@ -456,5 +480,3 @@ export default function EditAdvocateProfilePage() {
     </div>
   )
 }
-
-    

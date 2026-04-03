@@ -32,6 +32,7 @@ import { Switch } from "@/components/ui/switch";
 
 const profileFormSchema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters."),
+  gender: z.string({ required_error: "Please select a gender." }),
   barCouncilId: z.string().min(1, "Bar Council ID is required."),
   location: z.string().min(2, "Location is required."),
   experience: z.coerce.number().min(0, "Experience can't be negative."),
@@ -81,6 +82,7 @@ export default function CreateProfilePage() {
     const advocatesCollection = collection(firestore, 'advocates');
     const newAdvocateData = {
         name: data.fullName,
+        gender: data.gender,
         barCouncilId: data.barCouncilId,
         location: data.location,
         experience: data.experience,
@@ -199,6 +201,27 @@ export default function CreateProfilePage() {
                                 <Input placeholder="e.g., Allu Arjun" {...field} className="pl-10" />
                             </div>
                         </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                 <FormField
+                    control={form.control}
+                    name="gender"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Gender</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select your gender" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                <SelectItem value="Male">Male</SelectItem>
+                                <SelectItem value="Female">Female</SelectItem>
+                            </SelectContent>
+                        </Select>
                         <FormMessage />
                         </FormItem>
                     )}
@@ -385,5 +408,3 @@ export default function CreateProfilePage() {
     </div>
   )
 }
-
-    

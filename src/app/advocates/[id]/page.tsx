@@ -14,7 +14,7 @@ import { useUser, useFirestore, useMemoFirebase, addDocumentNonBlocking } from '
 import { collection, doc } from 'firebase/firestore';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { useDoc } from '@/firebase/firestore/use-doc';
-import type { Review, Advocate } from '@/lib/types';
+import type { Review, Advocate, UserProfile } from '@/lib/types';
 import EditableReview from '@/components/editable-review';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -51,6 +51,12 @@ function AdvocateProfileContent() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
+
+  const userProfileRef = useMemoFirebase(() => {
+    if (!user || !firestore) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [user, firestore]);
+  const { data: userProfile } = useDoc<UserProfile>(userProfileRef);
 
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [note, setNote] = useState('');
@@ -215,12 +221,26 @@ function AdvocateProfileContent() {
     }
     fullDate.setHours(hours, minute, 0, 0); // set seconds and ms to 0
 
+    let prefixedAdvocateName = finalAdvocate.name;
+    if (finalAdvocate.gender === 'Male') {
+      prefixedAdvocateName = `Mr. ${finalAdvocate.name}`;
+    } else if (finalAdvocate.gender === 'Female') {
+      prefixedAdvocateName = `Ms. ${finalAdvocate.name}`;
+    }
+
+    let prefixedUserName = user.displayName || user.email || "Unknown User";
+    if (userProfile?.gender === 'Male' && user.displayName) {
+      prefixedUserName = `Mr. ${user.displayName}`;
+    } else if (userProfile?.gender === 'Female' && user.displayName) {
+      prefixedUserName = `Ms. ${user.displayName}`;
+    }
+
     const appointmentsCollection = collection(firestore, 'appointments');
     const newAppointmentData = {
         userId: user.uid,
-        userName: user.displayName || user.email,
+        userName: prefixedUserName,
         advocateId: finalAdvocate.id,
-        advocateName: finalAdvocate.name,
+        advocateName: prefixedAdvocateName,
         advocateUserId: finalAdvocate.userId,
         appointmentDate: fullDate.toISOString(),
         note: note,
