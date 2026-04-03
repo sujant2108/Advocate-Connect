@@ -3,6 +3,7 @@
 
 import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { doc, collection, query, where, getDocs, deleteDoc, updateDoc, Timestamp } from 'firebase/firestore';
+import { sendEmailVerification } from 'firebase/auth';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import type { UserProfile, Advocate, Appointment } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -11,7 +12,7 @@ import { getAdvocatesByIds } from '@/lib/data';
 import AdvocateCard from '@/components/advocate-card';
 import { useMemo, useState, useEffect } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ClipboardList, User as UserIcon, Mail, Calendar, Edit, Trash2, Briefcase, PlusCircle, Heart, CalendarCheck, Check, X } from 'lucide-react';
+import { ClipboardList, User as UserIcon, Mail, Calendar, Edit, Trash2, Briefcase, PlusCircle, Heart, CalendarCheck, Check, X, Loader2 } from 'lucide-react';
 import { ClientDate } from '@/components/client-date';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -43,6 +44,7 @@ export default function ProfilePage() {
   const [advocateProfile, setAdvocateProfile] = useState<Advocate | null>(null);
   const [isAdvocateProfileLoading, setIsAdvocateProfileLoading] = useState(true);
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [isSendingVerification, setIsSendingVerification] = useState(false);
 
   // All hooks are now at the top level
   const userProfileRef = useMemoFirebase(() => {
@@ -119,6 +121,29 @@ export default function ProfilePage() {
     }
   }, [user, firestore]);
 
+  const handleSendVerification = () => {
+    if (user && !isSendingVerification) {
+        setIsSendingVerification(true);
+        sendEmailVerification(user)
+            .then(() => {
+                toast({
+                    title: 'Verification Email Sent',
+                    description: 'A new verification link has been sent to your email address.',
+                });
+            })
+            .catch((error) => {
+                toast({
+                    variant: 'destructive',
+                    title: 'Error Sending Email',
+                    description: error.message || 'Could not send verification email. Please try again later.',
+                });
+            })
+            .finally(() => {
+                setIsSendingVerification(false);
+            });
+    }
+  };
+  
   const handleDeleteAdvocateProfile = async () => {
     if (!firestore || !advocateProfile) return;
 
@@ -260,6 +285,11 @@ export default function ProfilePage() {
                 <div className="flex items-center gap-3">
                     <Mail className="h-4 w-4 text-primary" />
                     <span>{userProfile.email}</span>
+                    {user.emailVerified ? (
+                        <Badge variant="secondary" className="bg-accent/10 text-accent border-accent/20">Verified</Badge>
+                    ) : (
+                        <Badge variant="destructive">Unverified</Badge>
+                    )}
                 </div>
                 <div className="flex items-center gap-3">
                     <Calendar className="h-4 w-4 text-primary" />
@@ -267,6 +297,20 @@ export default function ProfilePage() {
                 </div>
               </div>
             </CardContent>
+            {!user.emailVerified && (
+              <CardFooter className="flex-col items-start border-t pt-4">
+                <p className="text-sm text-muted-foreground mb-2">Your email is not verified.</p>
+                 <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleSendVerification}
+                    disabled={isSendingVerification}
+                  >
+                    {isSendingVerification ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                    Send Verification Email
+                  </Button>
+              </CardFooter>
+            )}
           </Card>
         </div>
         <div className="lg:col-span-2 space-y-8">
@@ -420,9 +464,8 @@ export default function ProfilePage() {
                           {isCancellable && (
                              <AlertDialog>
                               <AlertDialogTrigger asChild>
-                                <Button variant="outline" size="icon" className="text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30">
-                                  <Trash2 className="h-4 w-4"/>
-                                  <span className="sr-only">Cancel Request</span>
+                                <Button variant="outline" size="sm" className="text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30 mt-2">
+                                  Cancel Request
                                 </Button>
                               </AlertDialogTrigger>
                               <AlertDialogContent>
@@ -480,4 +523,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-

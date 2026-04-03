@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { Star, Loader2 } from "lucide-react";
+import { Star, Loader2, ShieldBan } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useUser, useFirestore } from "@/firebase";
 import { collection, addDoc } from "firebase/firestore";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { sendEmailVerification } from "firebase/auth";
 
 type ReviewFormProps = {
   advocateId: string;
@@ -55,11 +56,35 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
   const [comment, setComment] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isSendingVerification, setIsSendingVerification] = useState(false);
   
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
+
+  const handleSendVerification = () => {
+    if (user && !isSendingVerification) {
+        setIsSendingVerification(true);
+        sendEmailVerification(user)
+            .then(() => {
+                toast({
+                    title: 'Verification Email Sent',
+                    description: 'A new verification link has been sent to your email address.',
+                });
+            })
+            .catch((error) => {
+                toast({
+                    variant: 'destructive',
+                    title: 'Error Sending Email',
+                    description: error.message || 'Could not send verification email. Please try again later.',
+                });
+            })
+            .finally(() => {
+                setIsSendingVerification(false);
+            });
+    }
+  };
 
   if (isUserLoading) {
     return <p className="text-sm text-muted-foreground">Loading...</p>;
@@ -79,10 +104,21 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
   if (!user.emailVerified) {
     return (
        <Alert variant="destructive">
+        <ShieldBan className="h-4 w-4" />
         <AlertTitle>Email Verification Required</AlertTitle>
         <AlertDescription>
-          You must verify your email address before you can submit a review. Please check your inbox for a verification link.
+          You must verify your email address before you can submit a review.
         </AlertDescription>
+        <Button
+            variant="outline"
+            size="sm"
+            className="mt-2 text-destructive border-destructive hover:bg-destructive/10"
+            onClick={handleSendVerification}
+            disabled={isSendingVerification}
+            >
+            {isSendingVerification ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            Resend verification link
+        </Button>
       </Alert>
     )
   }

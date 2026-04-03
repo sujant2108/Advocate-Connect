@@ -8,10 +8,11 @@ import { getAdvocateById, getReviewsByAdvocateId } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { StarRating } from '@/components/star-rating';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mail, Phone, Globe, CheckCircle, Briefcase, MapPin, Calendar as CalendarIcon, MessageSquare, ShieldBan, Lock, CalendarPlus, ChevronUp, ChevronDown } from 'lucide-react';
+import { Mail, Phone, Globe, CheckCircle, Briefcase, MapPin, Calendar as CalendarIcon, MessageSquare, ShieldBan, Lock, CalendarPlus, ChevronUp, ChevronDown, Loader2 } from 'lucide-react';
 import ReviewForm from '@/components/review-form';
 import { useUser, useFirestore, useMemoFirebase, addDocumentNonBlocking } from '@/firebase';
 import { collection, doc, serverTimestamp } from 'firebase/firestore';
+import { sendEmailVerification } from 'firebase/auth';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import type { Review, Advocate, UserProfile } from '@/lib/types';
@@ -60,6 +61,7 @@ function AdvocateProfileContent() {
 
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [note, setNote] = useState('');
+  const [isSendingVerification, setIsSendingVerification] = useState(false);
 
   const timeSlots = React.useMemo(() => {
     const slots = [];
@@ -118,6 +120,29 @@ function AdvocateProfileContent() {
     const currentIndex = timeSlots.indexOf(selectedTime);
     const nextIndex = (currentIndex + 1) % timeSlots.length;
     setSelectedTime(timeSlots[nextIndex]);
+  };
+  
+  const handleSendVerification = () => {
+    if (user && !isSendingVerification) {
+        setIsSendingVerification(true);
+        sendEmailVerification(user)
+            .then(() => {
+                toast({
+                    title: 'Verification Email Sent',
+                    description: 'A new verification link has been sent to your email address.',
+                });
+            })
+            .catch((error) => {
+                toast({
+                    variant: 'destructive',
+                    title: 'Error Sending Email',
+                    description: error.message || 'Could not send verification email. Please try again later.',
+                });
+            })
+            .finally(() => {
+                setIsSendingVerification(false);
+            });
+    }
   };
 
   if (advocateLoading || isUserLoading) {
@@ -221,13 +246,6 @@ function AdvocateProfileContent() {
     }
     fullDate.setHours(hours, minute, 0, 0); // set seconds and ms to 0
 
-    let prefixedAdvocateName = finalAdvocate.name;
-    if (finalAdvocate.gender === 'Male') {
-      prefixedAdvocateName = `Mr. ${finalAdvocate.name}`;
-    } else if (finalAdvocate.gender === 'Female') {
-      prefixedAdvocateName = `Ms. ${finalAdvocate.name}`;
-    }
-
     const prefixedUserName = user.displayName || user.email || "Unknown User";
 
     const appointmentsCollection = collection(firestore, 'appointments');
@@ -235,7 +253,7 @@ function AdvocateProfileContent() {
         userId: user.uid,
         userName: prefixedUserName,
         advocateId: finalAdvocate.id,
-        advocateName: prefixedAdvocateName,
+        advocateName: finalAdvocate.name,
         advocateUserId: finalAdvocate.userId,
         appointmentDate: fullDate.toISOString(),
         note: note,
@@ -429,8 +447,18 @@ function AdvocateProfileContent() {
                             <ShieldBan className="h-4 w-4" />
                             <AlertTitle>Email Verification Required</AlertTitle>
                             <AlertDescription>
-                                You must verify your email to book an appointment. Please check your inbox for a verification link.
+                                You must verify your email to book an appointment.
                             </AlertDescription>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="mt-2 text-destructive border-destructive hover:bg-destructive/10"
+                              onClick={handleSendVerification}
+                              disabled={isSendingVerification}
+                            >
+                              {isSendingVerification ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                              Resend verification link
+                            </Button>
                         </Alert>
                       </div>
                     )
