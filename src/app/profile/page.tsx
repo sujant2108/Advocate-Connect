@@ -405,12 +405,12 @@ export default function ProfilePage() {
                           </p>
                           {appointment.note && <p className="text-sm mt-2 italic text-muted-foreground border-l-2 pl-2">"{appointment.note}"</p>}
                         </div>
-                        <div className="flex flex-col items-end gap-2 self-start sm:self-center">
+                        <div className="flex flex-col items-center gap-2 self-end sm:self-center">
                           <Badge variant={
                               appointment.status === 'Accepted' ? 'secondary' :
                               appointment.status === 'Rejected' ? 'destructive' :
                               'default'
-                          } className={cn("self-start sm:self-center", {
+                          } className={cn({
                               'bg-accent/10 text-accent border-accent/20': appointment.status === 'Accepted',
                               'bg-primary/10 text-primary border-primary/20': appointment.status === 'Pending',
                           })}>
@@ -479,3 +479,4 @@ export default function ProfilePage() {
     </div>
   );
 }
+
