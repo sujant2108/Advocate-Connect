@@ -228,12 +228,7 @@ function AdvocateProfileContent() {
       prefixedAdvocateName = `Ms. ${finalAdvocate.name}`;
     }
 
-    let prefixedUserName = user.displayName || user.email || "Unknown User";
-    if (userProfile?.gender === 'Male' && user.displayName) {
-      prefixedUserName = `Mr. ${user.displayName}`;
-    } else if (userProfile?.gender === 'Female' && user.displayName) {
-      prefixedUserName = `Ms. ${user.displayName}`;
-    }
+    const prefixedUserName = user.displayName || user.email || "Unknown User";
 
     const appointmentsCollection = collection(firestore, 'appointments');
     const newAppointmentData = {
@@ -349,84 +344,96 @@ function AdvocateProfileContent() {
                     </a>
                   )}
                   {user.uid !== finalAdvocate.userId && (
-                    <Dialog>
-                      <DialogTrigger asChild>
-                        <Button className="w-full !mt-6">
-                          <CalendarPlus className="h-4 w-4" />
-                          Book Appointment
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="sm:max-w-md flex flex-col max-h-[90vh]">
-                        <DialogHeader className="p-6 pb-4">
-                          <DialogTitle>Book an Appointment with {finalAdvocate.name}</DialogTitle>
-                          <DialogDescription>
-                            Select a date and time for your consultation.
-                          </DialogDescription>
-                        </DialogHeader>
-                        <div className="overflow-y-auto px-6 pb-4 space-y-6 flex-grow">
-                          <div className="flex justify-center">
-                            <Calendar
-                              mode="single"
-                              selected={selectedDate}
-                              onSelect={setSelectedDate}
-                              className="rounded-md border"
-                              disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
-                            />
-                          </div>
-                          
-                          <div className="space-y-2">
-                            <Label htmlFor="time-slot" className="text-sm font-medium">Select a Time</Label>
-                            <div id="time-slot" className="flex items-center justify-between rounded-md border p-1.5">
-                                <div className="flex-1 flex items-baseline justify-center gap-1">
-                                    <span className="text-xl font-semibold tabular-nums">
-                                        {selectedTime}
-                                    </span>
-                                    <button 
-                                        type="button"
-                                        className="text-lg font-semibold text-primary px-2 rounded-md hover:bg-accent"
-                                        onClick={() => setSelectedPeriod(p => p === 'AM' ? 'PM' : 'AM')}
-                                    >
-                                        {selectedPeriod}
-                                    </button>
-                                </div>
-                                <div className="flex flex-col">
-                                    <Button variant="ghost" size="icon" onClick={handlePrevTime} className="h-6 w-6">
-                                        <ChevronUp className="h-4 w-4" />
-                                        <span className="sr-only">Previous time</span>
-                                    </Button>
-                                    <Button variant="ghost" size="icon" onClick={handleNextTime} className="h-6 w-6">
-                                        <ChevronDown className="h-4 w-4" />
-                                        <span className="sr-only">Next time</span>
-                                    </Button>
-                                </div>
+                    user.emailVerified ? (
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <Button className="w-full !mt-6">
+                            <CalendarPlus className="h-4 w-4" />
+                            Book Appointment
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-md flex flex-col max-h-[90vh]">
+                          <DialogHeader className="p-6 pb-4">
+                            <DialogTitle>Book an Appointment with {finalAdvocate.name}</DialogTitle>
+                            <DialogDescription>
+                              Select a date and time for your consultation.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <div className="overflow-y-auto px-6 pb-4 space-y-6 flex-grow">
+                            <div className="flex justify-center">
+                              <Calendar
+                                mode="single"
+                                selected={selectedDate}
+                                onSelect={setSelectedDate}
+                                className="rounded-md border"
+                                disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
+                              />
+                            </div>
+                            
+                            <div className="space-y-2">
+                              <Label htmlFor="time-slot" className="text-sm font-medium">Select a Time</Label>
+                              <div id="time-slot" className="flex items-center justify-between rounded-md border p-1.5">
+                                  <div className="flex-1 flex items-baseline justify-center gap-1">
+                                      <span className="text-xl font-semibold tabular-nums">
+                                          {selectedTime}
+                                      </span>
+                                      <button 
+                                          type="button"
+                                          className="text-lg font-semibold text-primary px-2 rounded-md hover:bg-accent"
+                                          onClick={() => setSelectedPeriod(p => p === 'AM' ? 'PM' : 'AM')}
+                                      >
+                                          {selectedPeriod}
+                                      </button>
+                                  </div>
+                                  <div className="flex flex-col">
+                                      <Button variant="ghost" size="icon" onClick={handlePrevTime} className="h-6 w-6">
+                                          <ChevronUp className="h-4 w-4" />
+                                          <span className="sr-only">Previous time</span>
+                                      </Button>
+                                      <Button variant="ghost" size="icon" onClick={handleNextTime} className="h-6 w-6">
+                                          <ChevronDown className="h-4 w-4" />
+                                          <span className="sr-only">Next time</span>
+                                      </Button>
+                                  </div>
+                              </div>
+                            </div>
+
+                            <div>
+                              <Label htmlFor="booking-note" className="text-sm font-medium">
+                                    Note (Optional)
+                              </Label>
+                              <Textarea
+                                id="booking-note"
+                                className="mt-2"
+                                placeholder="Briefly describe your legal issue..."
+                                value={note}
+                                onChange={(e) => setNote(e.target.value)}
+                                />
                             </div>
                           </div>
-
-                          <div>
-                            <Label htmlFor="booking-note" className="text-sm font-medium">
-                                  Note (Optional)
-                            </Label>
-                            <Textarea
-                              id="booking-note"
-                              className="mt-2"
-                              placeholder="Briefly describe your legal issue..."
-                              value={note}
-                              onChange={(e) => setNote(e.target.value)}
-                              />
-                          </div>
-                        </div>
-                        <DialogFooter className="p-6 pt-4 border-t">
-                          <DialogClose asChild>
-                            <Button type="button" variant="outline">Cancel</Button>
-                          </DialogClose>
-                          <DialogClose asChild>
-                            <Button type="button" onClick={handleBooking}>
-                              Request Appointment
-                            </Button>
-                          </DialogClose>
-                        </DialogFooter>
-                      </DialogContent>
-                    </Dialog>
+                          <DialogFooter className="p-6 pt-4 border-t">
+                            <DialogClose asChild>
+                              <Button type="button" variant="outline">Cancel</Button>
+                            </DialogClose>
+                            <DialogClose asChild>
+                              <Button type="button" onClick={handleBooking}>
+                                Request Appointment
+                              </Button>
+                            </DialogClose>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
+                    ) : (
+                       <div className="!mt-6">
+                        <Alert variant="destructive">
+                            <ShieldBan className="h-4 w-4" />
+                            <AlertTitle>Email Verification Required</AlertTitle>
+                            <AlertDescription>
+                                You must verify your email to book an appointment. Please check your inbox for a verification link.
+                            </AlertDescription>
+                        </Alert>
+                      </div>
+                    )
                   )}
                 </>
               ) : (
