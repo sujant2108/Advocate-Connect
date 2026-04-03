@@ -30,8 +30,66 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto flex h-14 items-center justify-between px-4">
-        {/* Left Side: Logo */}
+        {/* Left Side: Logo and Mobile Menu */}
         <div className="flex items-center">
+          {/* Mobile Menu Trigger */}
+          <div className="md:hidden mr-2">
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  <Menu className="h-5 w-5" />
+                  <span className="sr-only">Toggle Menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left">
+                <SheetHeader className="sr-only">
+                  <SheetTitle>Menu</SheetTitle>
+                  <SheetDescription>
+                    Main application menu. Contains navigation links, user authentication options, and theme settings.
+                  </SheetDescription>
+                </SheetHeader>
+                <Link href="/" className="mb-8 flex items-center space-x-2">
+                  <Logo />
+                </Link>
+                <nav className="grid gap-6 text-lg font-medium">
+                  {navLinks.map((link) => (
+                      <Link
+                      key={link.href}
+                      href={link.href}
+                      className={cn(
+                          'flex items-center gap-4 px-2.5',
+                          pathname === link.href
+                          ? 'text-foreground'
+                          : 'text-muted-foreground hover:text-foreground'
+                      )}
+                      >
+                      {link.label}
+                      </Link>
+                  ))}
+                  <hr/>
+                  {isUserLoading ? (
+                    <div className="h-10 w-full animate-pulse rounded-md bg-muted" />
+                  ) : user ? (
+                    <>
+                      <Link href="/profile" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">Profile</Link>
+                      <button onClick={handleSignOut} className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground text-left">Sign Out</button>
+                      <Link href="/advocates/create" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">Become an Advocate</Link>
+                    </>
+                  ) : (
+                    <>
+                      <Link href="/login" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">Log In</Link>
+                      <Link href="/signup" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">Sign Up</Link>
+                    </>
+                  )}
+                  <div className="absolute bottom-4 right-4">
+                    <ThemeToggle />
+                  </div>
+                </nav>
+              </SheetContent>
+            </Sheet>
+          </div>
+          
+          {/* Logo */}
           <Link href="/" className="flex items-center space-x-2">
             <Logo />
           </Link>
@@ -81,63 +139,6 @@ export function Header() {
               </>
             )}
           </div>
-        </div>
-        
-        {/* Mobile Menu Trigger (moves to the right) */}
-        <div className="flex items-center md:hidden">
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <Menu className="h-5 w-5" />
-                <span className="sr-only">Toggle Menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left">
-              <SheetHeader className="sr-only">
-                <SheetTitle>Menu</SheetTitle>
-                <SheetDescription>
-                  Main application menu. Contains navigation links, user authentication options, and theme settings.
-                </SheetDescription>
-              </SheetHeader>
-              <Link href="/" className="mb-8 flex items-center space-x-2">
-                <Logo />
-              </Link>
-              <nav className="grid gap-6 text-lg font-medium">
-                {navLinks.map((link) => (
-                    <Link
-                    key={link.href}
-                    href={link.href}
-                    className={cn(
-                        'flex items-center gap-4 px-2.5',
-                        pathname === link.href
-                        ? 'text-foreground'
-                        : 'text-muted-foreground hover:text-foreground'
-                    )}
-                    >
-                    {link.label}
-                    </Link>
-                ))}
-                <hr/>
-                 {isUserLoading ? (
-                  <div className="h-10 w-full animate-pulse rounded-md bg-muted" />
-                ) : user ? (
-                  <>
-                     <Link href="/profile" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">Profile</Link>
-                     <button onClick={handleSignOut} className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground text-left">Sign Out</button>
-                     <Link href="/advocates/create" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">Become an Advocate</Link>
-                  </>
-                ) : (
-                  <>
-                     <Link href="/login" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">Log In</Link>
-                     <Link href="/signup" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground">Sign Up</Link>
-                  </>
-                )}
-                <div className="absolute bottom-4 right-4">
-                  <ThemeToggle />
-                </div>
-              </nav>
-            </SheetContent>
-          </Sheet>
         </div>
 
       </div>
