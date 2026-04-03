@@ -97,7 +97,7 @@ service cloud.firestore {
       allow update: if isSignedIn() && request.auth.uid == resource.data.advocateUserId;
 
       // The client who booked the appointment can cancel (delete) it, but only within 10 minutes of creation.
-      allow delete: if isSignedIn() && request.auth.uid == resource.data.userId && request.time < resource.data.createdAt + duration.value(600, 's');
+      allow delete: if isSignedIn() && request.auth.uid == resource.data.userId && request.time.toMillis() < resource.data.createdAt.toMillis() + (10 * 60 * 1000);
     }
 
 
