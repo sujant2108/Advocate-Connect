@@ -7,7 +7,7 @@ import { getAdvocateById, getReviewsByAdvocateId } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { StarRating } from '@/components/star-rating';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mail, Phone, Globe, CheckCircle, Briefcase, MapPin, Calendar as CalendarIcon, MessageSquare, ShieldBan, Lock, CalendarPlus } from 'lucide-react';
+import { Mail, Phone, Globe, CheckCircle, Briefcase, MapPin, Calendar as CalendarIcon, MessageSquare, ShieldBan, Lock, CalendarPlus, ChevronUp, ChevronDown } from 'lucide-react';
 import ReviewForm from '@/components/review-form';
 import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
@@ -33,7 +33,6 @@ import { Calendar } from "@/components/ui/calendar";
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
-import { ScrollArea } from '@/components/ui/scroll-area';
 
 
 // ✅ Outer component wrapped in Suspense for Next.js hydration safety
@@ -54,8 +53,14 @@ function AdvocateProfileContent() {
   const { toast } = useToast();
 
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
-  const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [note, setNote] = useState('');
+
+  const timeSlots = [
+    '09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00',
+    '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00'
+  ];
+  
+  const [selectedTime, setSelectedTime] = useState<string>(timeSlots[0]);
 
   const advocateRef = useMemoFirebase(() => {
     if (!firestore || !id) return null;
@@ -91,10 +96,6 @@ function AdvocateProfileContent() {
     return total / allReviews.length;
   }, [allReviews, advocate]);
 
-  const timeSlots = [
-    '09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00',
-    '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00'
-  ];
 
   const formatTimeForDisplay = (time24: string) => {
     const [hourString, minute] = time24.split(':');
@@ -102,6 +103,18 @@ function AdvocateProfileContent() {
     const ampm = hour >= 12 ? 'PM' : 'AM';
     const formattedHour = hour % 12 || 12;
     return `${formattedHour}:${minute} ${ampm}`;
+  };
+
+  const handlePrevTime = () => {
+    const currentIndex = timeSlots.indexOf(selectedTime);
+    const prevIndex = (currentIndex - 1 + timeSlots.length) % timeSlots.length;
+    setSelectedTime(timeSlots[prevIndex]);
+  };
+
+  const handleNextTime = () => {
+    const currentIndex = timeSlots.indexOf(selectedTime);
+    const nextIndex = (currentIndex + 1) % timeSlots.length;
+    setSelectedTime(timeSlots[nextIndex]);
   };
 
   if (advocateLoading || isUserLoading) {
@@ -189,7 +202,7 @@ function AdvocateProfileContent() {
     });
     // In a real app, this would trigger a database write.
     setSelectedDate(new Date());
-    setSelectedTime(null);
+    setSelectedTime(timeSlots[0]);
     setNote('');
   };
 
@@ -286,15 +299,15 @@ function AdvocateProfileContent() {
                         Book Appointment
                       </Button>
                     </DialogTrigger>
-                    <DialogContent className="sm:max-w-lg">
+                    <DialogContent className="sm:max-w-md">
                       <DialogHeader>
                         <DialogTitle>Book an Appointment with {finalAdvocate.name}</DialogTitle>
                         <DialogDescription>
-                          Select a date and available time for your consultation.
+                          Select a date and time for your consultation.
                         </DialogDescription>
                       </DialogHeader>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4">
-                        <div className="flex justify-center md:justify-start">
+                      <div className="space-y-6 py-4">
+                        <div className="flex justify-center">
                           <Calendar
                             mode="single"
                             selected={selectedDate}
@@ -303,38 +316,35 @@ function AdvocateProfileContent() {
                             disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                           />
                         </div>
-                        <div className="space-y-4">
-                            <div>
-                                <Label htmlFor="time-slot" className="text-sm font-medium">
-                                    Available Times
-                                </Label>
-                                <ScrollArea className="h-40 w-full rounded-md border mt-2">
-                                <div className="grid grid-cols-2 gap-2 p-4">
-                                  {timeSlots.map(time => (
-                                    <Button
-                                      key={time}
-                                      variant={selectedTime === time ? "default" : "outline"}
-                                      onClick={() => setSelectedTime(time)}
-                                      className="w-full"
-                                    >
-                                      {formatTimeForDisplay(time)}
-                                    </Button>
-                                  ))}
+                        
+                        <div className="space-y-2">
+                            <Label htmlFor="time-slot" className="text-sm font-medium">Select a Time</Label>
+                            <div id="time-slot" className="flex items-center justify-between rounded-md border p-3">
+                                <Button variant="outline" size="icon" onClick={handlePrevTime} className="h-8 w-8">
+                                    <ChevronUp className="h-4 w-4" />
+                                    <span className="sr-only">Previous time</span>
+                                </Button>
+                                <div className="text-lg font-semibold text-center tabular-nums">
+                                    {formatTimeForDisplay(selectedTime)}
                                 </div>
-                                </ScrollArea>
+                                <Button variant="outline" size="icon" onClick={handleNextTime} className="h-8 w-8">
+                                    <ChevronDown className="h-4 w-4" />
+                                    <span className="sr-only">Next time</span>
+                                </Button>
                             </div>
-                            <div>
-                               <Label htmlFor="booking-note" className="text-sm font-medium">
-                                    Note (Optional)
-                               </Label>
-                               <Textarea
-                                id="booking-note"
-                                className="mt-2"
-                                placeholder="Briefly describe your legal issue..."
-                                value={note}
-                                onChange={(e) => setNote(e.target.value)}
-                                />
-                            </div>
+                        </div>
+
+                        <div>
+                           <Label htmlFor="booking-note" className="text-sm font-medium">
+                                Note (Optional)
+                           </Label>
+                           <Textarea
+                            id="booking-note"
+                            className="mt-2"
+                            placeholder="Briefly describe your legal issue..."
+                            value={note}
+                            onChange={(e) => setNote(e.target.value)}
+                            />
                         </div>
                       </div>
                       <DialogFooter>
@@ -431,3 +441,5 @@ function AdvocateProfileContent() {
     </div>
   );
 }
+
+    
