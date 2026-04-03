@@ -30,7 +30,7 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import { Calendar } from "@/components/ui/calendar";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
@@ -163,7 +163,14 @@ function AdvocateProfileContent() {
         return;
     }
 
-    let description = `Your request for ${selectedDate.toLocaleDateString()} at ${selectedTime} has been sent to ${finalAdvocate.name}.`;
+    // Format 24-hour time to 12-hour time for the confirmation toast
+    const [hourString, minute] = selectedTime.split(':');
+    const hour = parseInt(hourString, 10);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const formattedHour = hour % 12 || 12; // Convert 0 to 12
+    const displayTime = `${formattedHour}:${minute} ${ampm}`;
+
+    let description = `Your request for ${selectedDate.toLocaleDateString()} at ${displayTime} has been sent to ${finalAdvocate.name}.`;
     if (note) {
       description += `\n\nYour note: "${note}"`;
     }
@@ -275,7 +282,7 @@ function AdvocateProfileContent() {
                       <DialogHeader>
                         <DialogTitle>Book an Appointment with {finalAdvocate.name}</DialogTitle>
                         <DialogDescription>
-                          Select an available date and time for your consultation.
+                          Select a date and time for your consultation.
                         </DialogDescription>
                       </DialogHeader>
                       <div className="grid gap-4 py-4">
@@ -292,19 +299,13 @@ function AdvocateProfileContent() {
                           <Label htmlFor="time-slot" className="text-right">
                             Time
                           </Label>
-                          <Select onValueChange={setSelectedTime}>
-                            <SelectTrigger id="time-slot" className="col-span-3">
-                              <SelectValue placeholder="Select an available time" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="09:00 AM">09:00 AM</SelectItem>
-                              <SelectItem value="10:00 AM">10:00 AM</SelectItem>
-                              <SelectItem value="11:00 AM">11:00 AM</SelectItem>
-                              <SelectItem value="02:00 PM">02:00 PM</SelectItem>
-                              <SelectItem value="03:00 PM">03:00 PM</SelectItem>
-                              <SelectItem value="04:00 PM">04:00 PM</SelectItem>
-                            </SelectContent>
-                          </Select>
+                          <Input
+                            id="time-slot"
+                            type="time"
+                            className="col-span-3"
+                            value={selectedTime || ''}
+                            onChange={(e) => setSelectedTime(e.target.value)}
+                          />
                         </div>
                          <div className="grid grid-cols-4 items-start gap-4">
                             <Label htmlFor="booking-note" className="text-right pt-2">
