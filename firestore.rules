@@ -82,7 +82,7 @@ service cloud.firestore {
      * @allow (create) - A signed-in user can create their own appointment request.
      * @allow (read) - A user can read an appointment if they are the client or the advocate. This allows for secure list queries.
      * @allow (update) - The advocate can update the status of the appointment.
-     * @allow (delete) - The user who booked can cancel (delete) their appointment.
+     * @allow (delete) - The user who booked can cancel (delete) their appointment within 10 minutes.
      * @principle Enforces ownership for all operations and allows secure, constrained list queries.
      */
     match /appointments/{appointmentId} {
@@ -96,8 +96,8 @@ service cloud.firestore {
       // Only the advocate can update the appointment (e.g., change status).
       allow update: if isSignedIn() && request.auth.uid == resource.data.advocateUserId;
 
-      // Only the client who booked the appointment can cancel (delete) it.
-      allow delete: if isSignedIn() && request.auth.uid == resource.data.userId;
+      // The client who booked the appointment can cancel (delete) it, but only within 10 minutes of creation.
+      allow delete: if isSignedIn() && request.auth.uid == resource.data.userId && request.time < resource.data.createdAt + duration.value(600, 's');
     }
 
 

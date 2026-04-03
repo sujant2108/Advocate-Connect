@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Mail, Phone, Globe, CheckCircle, Briefcase, MapPin, Calendar as CalendarIcon, MessageSquare, ShieldBan, Lock, CalendarPlus, ChevronUp, ChevronDown } from 'lucide-react';
 import ReviewForm from '@/components/review-form';
 import { useUser, useFirestore, useMemoFirebase, addDocumentNonBlocking } from '@/firebase';
-import { collection, doc } from 'firebase/firestore';
+import { collection, doc, serverTimestamp } from 'firebase/firestore';
 import { useCollection } from '@/firebase/firestore/use-collection';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import type { Review, Advocate, UserProfile } from '@/lib/types';
@@ -245,7 +245,7 @@ function AdvocateProfileContent() {
         appointmentDate: fullDate.toISOString(),
         note: note,
         status: 'Pending',
-        createdAt: new Date().toISOString(),
+        createdAt: serverTimestamp(),
     };
 
     addDocumentNonBlocking(appointmentsCollection, newAppointmentData);

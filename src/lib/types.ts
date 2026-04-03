@@ -56,5 +56,5 @@ export interface Appointment {
   appointmentDate: string;
   note: string;
   status: 'Pending' | 'Accepted' | 'Rejected';
-  createdAt: string;
+  createdAt: any; // Firestore Timestamp
 }

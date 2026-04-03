@@ -2,7 +2,7 @@
 'use client';
 
 import { useUser, useFirestore, useMemoFirebase } from '@/firebase';
-import { doc, collection, query, where, getDocs, deleteDoc, updateDoc } from 'firebase/firestore';
+import { doc, collection, query, where, getDocs, deleteDoc, updateDoc, Timestamp } from 'firebase/firestore';
 import { useDoc } from '@/firebase/firestore/use-doc';
 import type { UserProfile, Advocate, Appointment } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -42,6 +42,15 @@ export default function ProfilePage() {
 
   const [advocateProfile, setAdvocateProfile] = useState<Advocate | null>(null);
   const [isAdvocateProfileLoading, setIsAdvocateProfileLoading] = useState(true);
+  const [currentTime, setCurrentTime] = useState(() => new Date());
+
+  useEffect(() => {
+    // This timer updates the current time every minute to re-evaluate if the cancel button should be shown.
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 60000); // 60 seconds
+    return () => clearInterval(timer);
+  }, []);
 
   // All hooks are now at the top level
   const userProfileRef = useMemoFirebase(() => {
@@ -71,11 +80,19 @@ export default function ProfilePage() {
   }, [userProfile]);
   
   const sortedAppointments = useMemo(() => {
-    return appointments?.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return appointments?.sort((a, b) => {
+      const timeA = a.createdAt instanceof Timestamp ? a.createdAt.toMillis() : new Date(a.createdAt).getTime();
+      const timeB = b.createdAt instanceof Timestamp ? b.createdAt.toMillis() : new Date(b.createdAt).getTime();
+      return timeB - timeA;
+    });
   }, [appointments]);
 
   const sortedAdvocateAppointments = useMemo(() => {
-    return advocateAppointments?.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return advocateAppointments?.sort((a, b) => {
+      const timeA = a.createdAt instanceof Timestamp ? a.createdAt.toMillis() : new Date(a.createdAt).getTime();
+      const timeB = b.createdAt instanceof Timestamp ? b.createdAt.toMillis() : new Date(b.createdAt).getTime();
+      return timeB - timeA;
+    });
   }, [advocateAppointments]);
 
 
@@ -117,6 +134,24 @@ export default function ProfilePage() {
         title: "Error",
         description: "Could not delete your advocate profile. Please try again.",
         variant: "destructive"
+      });
+    }
+  };
+
+  const handleCancelAppointment = async (appointmentId: string) => {
+    if (!firestore) return;
+    const appointmentRef = doc(firestore, 'appointments', appointmentId);
+    try {
+      await deleteDoc(appointmentRef);
+      toast({
+        title: 'Appointment Cancelled',
+        description: 'Your appointment request has been successfully cancelled.',
+      });
+    } catch (error: any) {
+      toast({
+        title: 'Cancellation Failed',
+        description: 'Could not cancel the appointment. Please try again.',
+        variant: 'destructive',
       });
     }
   };
@@ -354,27 +389,61 @@ export default function ProfilePage() {
             <CardContent>
               {sortedAppointments && sortedAppointments.length > 0 ? (
                 <div className="space-y-4">
-                  {sortedAppointments.map((appointment) => (
-                    <div key={appointment.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-lg border p-4">
-                      <div>
-                        <p className="font-semibold text-lg">with {appointment.advocateName}</p>
-                        <p className="text-sm text-muted-foreground">
-                          <ClientDate dateString={appointment.appointmentDate} /> at <ClientTime dateString={appointment.appointmentDate} />
-                        </p>
-                         {appointment.note && <p className="text-sm mt-2 italic text-muted-foreground border-l-2 pl-2">"{appointment.note}"</p>}
+                  {sortedAppointments.map((appointment) => {
+                     const createdAtTime = appointment.createdAt instanceof Timestamp 
+                        ? appointment.createdAt.toMillis() 
+                        : new Date(appointment.createdAt).getTime();
+                    const timeDiff = currentTime.getTime() - createdAtTime;
+                    const isCancellable = appointment.status === 'Pending' && timeDiff < 10 * 60 * 1000; // 10 minutes
+
+                    return (
+                      <div key={appointment.id} className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 rounded-lg border p-4">
+                        <div>
+                          <p className="font-semibold text-lg">with {appointment.advocateName}</p>
+                          <p className="text-sm text-muted-foreground">
+                            <ClientDate dateString={appointment.appointmentDate} /> at <ClientTime dateString={appointment.appointmentDate} />
+                          </p>
+                          {appointment.note && <p className="text-sm mt-2 italic text-muted-foreground border-l-2 pl-2">"{appointment.note}"</p>}
+                        </div>
+                        <div className="flex flex-col items-end gap-2 self-start sm:self-center">
+                          <Badge variant={
+                              appointment.status === 'Accepted' ? 'secondary' :
+                              appointment.status === 'Rejected' ? 'destructive' :
+                              'default'
+                          } className={cn("self-start sm:self-center", {
+                              'bg-accent/10 text-accent border-accent/20': appointment.status === 'Accepted',
+                              'bg-primary/10 text-primary border-primary/20': appointment.status === 'Pending',
+                          })}>
+                              {appointment.status}
+                          </Badge>
+                          {isCancellable && (
+                             <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button variant="destructive" size="sm">
+                                  <Trash2 className="h-4 w-4 mr-2"/>
+                                  Cancel Request
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    This will permanently cancel your appointment request. This action cannot be undone.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Back</AlertDialogCancel>
+                                  <AlertDialogAction onClick={() => handleCancelAppointment(appointment.id)}>
+                                    Yes, Cancel
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          )}
+                        </div>
                       </div>
-                      <Badge variant={
-                          appointment.status === 'Accepted' ? 'secondary' :
-                          appointment.status === 'Rejected' ? 'destructive' :
-                          'default'
-                      } className={cn("self-start sm:self-center", {
-                          'bg-accent/10 text-accent border-accent/20': appointment.status === 'Accepted',
-                          'bg-primary/10 text-primary border-primary/20': appointment.status === 'Pending',
-                      })}>
-                          {appointment.status}
-                      </Badge>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
               ) : (
                 <p className="text-muted-foreground text-center py-8">
