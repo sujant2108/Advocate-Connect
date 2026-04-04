@@ -12,6 +12,9 @@ export const specializations: string[] = [
   "Tax Law",
   "Personal Injury",
   "Environmental Law",
+  "Labor Law",
+  "Bankruptcy Law",
+  "Medical Malpractice",
 ];
 
 const reviews: Review[] = [];
