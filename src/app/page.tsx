@@ -19,7 +19,7 @@ export default function Home() {
   const featuredAdvocates = useMemo(() => {
     return advocates
       .sort((a, b) => b.rating - a.rating)
-      .slice(0, 3);
+      .slice(0, 6);
   }, []);
 
   return (
