@@ -9,7 +9,7 @@ import { Logo } from './logo';
 import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { ThemeToggle } from '../theme-toggle';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 
 const navLinks = [
@@ -24,6 +24,19 @@ export function Header() {
   const auth = useAuth();
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { toast } = useToast();
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 10);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
 
   const handleSignOut = () => {
     if (auth) {
@@ -37,7 +50,14 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/30 backdrop-blur-sm">
+    <header
+      className={cn(
+        "sticky top-0 z-50 w-full transition-all duration-300",
+        isScrolled
+          ? "border-b bg-background/80 backdrop-blur-sm"
+          : "border-transparent"
+      )}
+    >
       <div className="container mx-auto flex h-14 items-center justify-between px-4">
         {/* Left Side: Logo and Mobile Menu */}
         <div className="flex items-center">
