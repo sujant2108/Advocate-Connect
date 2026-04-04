@@ -73,7 +73,7 @@ service cloud.firestore {
     match /advocates/{advocateId}/reviews/{reviewId} {
       allow get, list: if true;
       allow create: if isSignedIn();
-      allow update, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow update, delete: if isSignedIn() && isOwner(resource.data.userId);
     }
     
     /**
