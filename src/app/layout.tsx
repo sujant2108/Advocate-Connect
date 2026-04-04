@@ -29,7 +29,7 @@ export default function RootLayout({
       </head>
       <body
         className={cn(
-          'min-h-screen bg-background font-body antialiased'
+          'min-h-screen font-body antialiased bg-gradient-to-br from-background to-secondary/30 [background-size:400%_400%] animate-gradient-move'
         )}
       >
         <ThemeProvider
