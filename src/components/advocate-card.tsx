@@ -59,7 +59,7 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
 
 
   return (
-    <Card className="flex flex-col overflow-hidden transition-shadow hover:shadow-xl">
+    <Card className="flex flex-col h-full overflow-hidden transition-shadow hover:shadow-xl">
       <CardHeader className="flex flex-row items-start gap-4 p-4">
         <Image
           src={advocate.avatarUrl}

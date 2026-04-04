@@ -7,6 +7,13 @@ import { ArrowRight, Scale, Search, Sparkles } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { ClientYear } from '@/components/client-year';
 import { useMemo } from 'react';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel';
 
 export default function Home() {
   const featuredAdvocates = useMemo(() => {
@@ -51,10 +58,26 @@ export default function Home() {
         <p className="mt-2 text-center text-muted-foreground">
           Professionals with outstanding client reviews and proven expertise.
         </p>
-        <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {featuredAdvocates.map((advocate) => (
-            <AdvocateCard key={advocate.id} advocate={advocate} />
-          ))}
+        <div className="mt-10">
+          <Carousel
+            opts={{
+              align: 'start',
+              loop: true,
+            }}
+            className="w-full max-w-xs sm:max-w-xl md:max-w-2xl lg:max-w-4xl xl:max-w-6xl mx-auto"
+          >
+            <CarouselContent className="-ml-4">
+              {featuredAdvocates.map((advocate) => (
+                <CarouselItem key={advocate.id} className="pl-4 md:basis-1/2 lg:basis-1/3">
+                  <div className="p-1 h-full">
+                    <AdvocateCard advocate={advocate} />
+                  </div>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious className="hidden sm:flex" />
+            <CarouselNext className="hidden sm:flex" />
+          </Carousel>
         </div>
         <div className="mt-12 text-center">
           <Button asChild variant="outline">
