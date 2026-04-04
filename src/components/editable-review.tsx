@@ -23,8 +23,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { useFirestore } from '@/firebase';
-import { doc, deleteDoc, updateDoc } from 'firebase/firestore';
+import { useFirestore, deleteDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 
 type EditableReviewProps = {
@@ -42,15 +42,10 @@ export default function EditableReview({ review, isOwner, advocateId }: Editable
   const handleDelete = () => {
     if (!firestore) return;
 
-    startTransition(async () => {
-      try {
-        const reviewRef = doc(firestore, 'advocates', advocateId, 'reviews', review.id);
-        await deleteDoc(reviewRef);
-        toast({ title: "Success", description: "Review deleted successfully." });
-      } catch (error: any) {
-        console.error("Error deleting review: ", error);
-        toast({ title: "Error", description: error.message || "Could not delete review.", variant: 'destructive' });
-      }
+    startTransition(() => {
+      const reviewRef = doc(firestore, 'advocates', advocateId, 'reviews', review.id);
+      deleteDocumentNonBlocking(reviewRef);
+      toast({ title: "Success", description: "Review deleted." });
     });
   };
 
@@ -134,7 +129,7 @@ function EditReviewForm({ review, advocateId, onCancel }: EditReviewFormProps) {
     const { toast } = useToast();
     const firestore = useFirestore();
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = (e: React.FormEvent) => {
       e.preventDefault();
       setError(null);
 
@@ -153,29 +148,21 @@ function EditReviewForm({ review, advocateId, onCancel }: EditReviewFormProps) {
 
       setIsSubmitting(true);
       
-      try {
-        const reviewRef = doc(firestore, 'advocates', advocateId, 'reviews', review.id);
-        await updateDoc(reviewRef, {
-            rating: rating,
-            comment: comment,
-            date: new Date().toISOString(),
-        });
-        toast({
-            title: "Success!",
-            description: "Review updated successfully.",
-        });
-        onCancel(); // Close form on success
-      } catch (err: any) {
-        console.error("Error updating review:", err);
-        setError(err.message || "Could not update review.");
-        toast({
-            title: "Update Error",
-            description: err.message || "Could not update review.",
-            variant: "destructive",
-        });
-      } finally {
-        setIsSubmitting(false);
-      }
+      const reviewRef = doc(firestore, 'advocates', advocateId, 'reviews', review.id);
+      const updatedData = {
+          rating: rating,
+          comment: comment,
+          date: new Date().toISOString(),
+      };
+      
+      updateDocumentNonBlocking(reviewRef, updatedData);
+
+      toast({
+          title: "Success!",
+          description: "Review update submitted.",
+      });
+      onCancel(); // Close form on success
+      setIsSubmitting(false);
     };
 
 
