@@ -1,5 +1,25 @@
-# Firebase Studio
+# ⚖️ Advocate-Connect
 
-This is a NextJS starter in Firebase Studio.
+A web platform to connect users with professional advocates for legal help and consultation.
 
-To get started, take a look at src/app/page.tsx.
+---
+
+## 🚀 Getting Started
+
+To begin development, check the main file:
+
+`src/app/page.tsx`
+
+---
+
+## 🛠️ Tech Stack
+
+* Next.js
+* Firebase
+* React
+
+---
+
+## 👨‍💻 Author
+
+Sujan
