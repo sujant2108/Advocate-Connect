@@ -96,6 +96,9 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
         )}
       </CardHeader>
       <CardContent className="flex-grow p-4 pt-0">
+        <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
+          {advocate.bio}
+        </p>
         <div className="space-y-2 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <Briefcase className="h-4 w-4 text-primary" />
