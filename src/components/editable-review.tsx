@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef, useEffect, useTransition } from 'react';
@@ -84,7 +83,7 @@ export default function EditableReview({ review, isOwner, advocateId }: Editable
 
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive">
+                <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive-foreground hover:bg-destructive/90 active:bg-destructive active:text-destructive-foreground">
                   <Trash2 className="h-4 w-4 mr-2" /> Delete
                 </Button>
               </AlertDialogTrigger>
