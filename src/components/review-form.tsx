@@ -7,8 +7,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-import { useUser, useFirestore } from "@/firebase";
-import { collection, addDoc } from "firebase/firestore";
+import { useUser, useFirestore, addDocumentNonBlocking } from "@/firebase";
+import { collection } from "firebase/firestore";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { sendEmailVerification } from "firebase/auth";
 
@@ -133,7 +133,7 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
     )
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     const trimmedComment = comment.trim();
@@ -166,41 +166,30 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
 
     setIsSubmitting(true);
 
-    try {
-      const reviewsColRef = collection(firestore, "advocates", advocateId, "reviews");
+    const reviewsColRef = collection(firestore, "advocates", advocateId, "reviews");
       
-      const newReview = {
-        rating: rating,
-        comment: trimmedComment,
-        date: new Date().toISOString(),
-        userId: user.uid,
-        userName: user.displayName || user.email?.split('@')[0] || 'Anonymous',
-        userAvatarUrl: user.photoURL || `https://picsum.photos/seed/${user.uid}/40/40`,
-      };
-      
-      await addDoc(reviewsColRef, newReview);
+    const newReview = {
+      rating: rating,
+      comment: trimmedComment,
+      date: new Date().toISOString(),
+      userId: user.uid,
+      userName: user.displayName || user.email?.split('@')[0] || 'Anonymous',
+      userAvatarUrl: user.photoURL || `https://picsum.photos/seed/${user.uid}/40/40`,
+    };
+    
+    // This now uses the non-blocking function which handles permission errors globally.
+    addDocumentNonBlocking(reviewsColRef, newReview);
 
-      toast({
-        title: "Success!",
-        description: "Your review has been submitted.",
-      });
+    toast({
+      title: "Success!",
+      description: "Your review has been submitted.",
+    });
 
-      // Reset form state
-      formRef.current?.reset();
-      setRating(0);
-      setComment("");
-
-    } catch (err: any) {
-      console.error("Error submitting review:", err);
-      setError(err.message || "An error occurred while submitting your review.");
-      toast({
-        title: "Submission Error",
-        description: err.message || "Could not submit review.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
+    // Reset form state optimistically
+    formRef.current?.reset();
+    setRating(0);
+    setComment("");
+    setIsSubmitting(false);
   };
   
   return (
@@ -259,5 +248,3 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
     </form>
   );
 }
-
-    
