@@ -59,73 +59,73 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
 
 
   return (
-    <Card className="flex flex-col h-full overflow-hidden transition-shadow hover:shadow-xl">
-      <CardHeader className="flex flex-row items-start gap-4 p-4">
-        <Image
-          src={advocate.avatarUrl}
-          alt={`Portrait of ${advocate.name}`}
-          width={80}
-          height={80}
-          onContextMenu={(e) => e.preventDefault()}
-          className="rounded-full border-2 border-primary/20 pointer-events-none"
-          data-ai-hint="advocate portrait"
-        />
-        <div className="flex-1">
-          <CardTitle className="font-headline text-xl">
-            <Link href={`/advocates/${advocate.id}`} className="hover:underline">
+    <Link href={`/advocates/${advocate.id}`} className="block h-full group">
+      <Card className="group flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:scale-105">
+        <CardHeader className="flex flex-row items-start gap-4 p-4">
+          <Image
+            src={advocate.avatarUrl}
+            alt={`Portrait of ${advocate.name}`}
+            width={80}
+            height={80}
+            onContextMenu={(e) => e.preventDefault()}
+            className="rounded-full border-2 border-primary/20 pointer-events-none"
+            data-ai-hint="advocate portrait"
+          />
+          <div className="flex-1">
+            <CardTitle className="font-headline text-xl group-hover:underline">
               {advocate.name}
-            </Link>
-          </CardTitle>
-          <div className="flex items-center gap-2 mt-1">
-            <StarRating rating={advocate.rating} />
-            <span className="text-sm text-muted-foreground">({advocate.reviewCount} reviews)</span>
+            </CardTitle>
+            <div className="flex items-center gap-2 mt-1">
+              <StarRating rating={advocate.rating} />
+              <span className="text-sm text-muted-foreground">({advocate.reviewCount} reviews)</span>
+            </div>
           </div>
-        </div>
-        
-        {user && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={handleToggleFavorite}
-            className="rounded-full"
-            aria-label="Toggle Favorite"
-          >
-            <Heart className={cn("h-6 w-6", isFavorite ? 'text-red-500 fill-red-500' : 'text-muted-foreground')} />
-            <span className="sr-only">Add to Favorites</span>
-          </Button>
-        )}
-      </CardHeader>
-      <CardContent className="flex-grow p-4 pt-0">
-        <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
-          {advocate.bio}
-        </p>
-        <div className="space-y-2 text-sm text-muted-foreground">
-          <div className="flex items-center gap-2">
-            <Briefcase className="h-4 w-4 text-primary" />
-            <span>{advocate.specialization}</span>
+          
+          {user && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleToggleFavorite}
+              className="rounded-full relative z-10"
+              aria-label="Toggle Favorite"
+            >
+              <Heart className={cn("h-6 w-6", isFavorite ? 'text-red-500 fill-red-500' : 'text-muted-foreground')} />
+              <span className="sr-only">Add to Favorites</span>
+            </Button>
+          )}
+        </CardHeader>
+        <CardContent className="flex-grow p-4 pt-0">
+          <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
+            {advocate.bio}
+          </p>
+          <div className="space-y-2 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2">
+              <Briefcase className="h-4 w-4 text-primary" />
+              <span>{advocate.specialization}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-primary" />
+              <span>{advocate.location}</span>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-primary" />
-            <span>{advocate.location}</span>
+        </CardContent>
+        <CardFooter className="p-4 pt-0">
+          <div className="flex items-center justify-between w-full">
+              <div className='text-sm font-semibold text-primary group-hover:underline'>View Profile</div>
+              {advocate.isVerified ? (
+                  <Badge variant="secondary" className="items-center gap-1 bg-accent/10 text-accent border-accent/20">
+                      <CheckCircle className="h-3 w-3" />
+                      Verified
+                  </Badge>
+              ) : (
+                  <Badge variant="secondary" className="items-center gap-1 bg-primary/10 text-primary border-primary/20">
+                      <Briefcase className="h-3 w-3" />
+                      In Practice
+                  </Badge>
+              )}
           </div>
-        </div>
-      </CardContent>
-      <CardFooter className="p-4 pt-0">
-         <div className="flex items-center justify-between w-full">
-            <Link href={`/advocates/${advocate.id}`} className='text-sm font-semibold text-primary hover:underline'>View Profile</Link>
-             {advocate.isVerified ? (
-                <Badge variant="secondary" className="items-center gap-1 bg-accent/10 text-accent border-accent/20">
-                    <CheckCircle className="h-3 w-3" />
-                    Verified
-                </Badge>
-             ) : (
-                <Badge variant="secondary" className="items-center gap-1 bg-primary/10 text-primary border-primary/20">
-                    <Briefcase className="h-3 w-3" />
-                    In Practice
-                </Badge>
-             )}
-        </div>
-      </CardFooter>
-    </Card>
+        </CardFooter>
+      </Card>
+    </Link>
   );
 }
