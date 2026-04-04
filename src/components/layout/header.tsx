@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
-import { Menu } from 'lucide-react';
+import { Menu, LogOut } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Logo } from './logo';
 import { useAuth, useUser } from '@/firebase';
@@ -131,9 +131,11 @@ export function Header() {
                 <Button variant="ghost" asChild>
                     <Link href="/profile">Profile</Link>
                 </Button>
-                <Button variant="ghost" onClick={handleSignOut}>Log Out</Button>
                 <Button asChild>
                   <Link href="/advocates/create">Become an Advocate</Link>
+                </Button>
+                <Button variant="ghost" size="icon" onClick={handleSignOut} aria-label="Log out">
+                  <LogOut className="h-5 w-5" />
                 </Button>
               </>
             ) : (
