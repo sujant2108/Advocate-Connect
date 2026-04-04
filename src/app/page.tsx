@@ -18,7 +18,7 @@ export default function Home() {
 
   return (
     <div className="flex flex-col gap-16 md:gap-24">
-      <section className="bg-card py-20 sm:py-32">
+      <section className="py-20 sm:py-32 bg-gradient-to-r from-blue-50 via-purple-50 to-indigo-50 [background-size:200%_200%] animate-gradient-move">
         <div className="container mx-auto px-4 text-center">
           <Scale className="mx-auto h-12 w-12 text-primary" />
           <h1 className="mt-4 font-headline text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
