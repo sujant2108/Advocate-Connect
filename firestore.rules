@@ -67,13 +67,13 @@ service cloud.firestore {
      * @path /advocates/{advocateId}/reviews/{reviewId}
      * @allow (get, list) - Any user can read reviews.
      * @allow (create) - Any authenticated user can create a review.
-     * @deny (update, delete) - No one can update or delete a review.
-     * @principle Allows public reads, restricts writes to authenticated users.
+     * @allow (update, delete) - The user who created the review can update or delete it.
+     * @principle Allows public reads, restricts writes to authenticated users, and allows owners to modify/delete.
      */
     match /advocates/{advocateId}/reviews/{reviewId} {
       allow get, list: if true;
       allow create: if isSignedIn();
-      allow update, delete: if false;
+      allow update, delete: if isSignedIn() && resource.data.userId == request.auth.uid;
     }
     
     /**
