@@ -18,7 +18,7 @@ export default function Home() {
 
   return (
     <div className="flex flex-col gap-12 md:gap-16">
-      <section className="py-20 sm:py-32">
+      <section className="py-12 sm:py-20">
         <div className="container mx-auto px-4 text-center">
           <Scale className="mx-auto h-12 w-12 text-primary" />
           <h1 className="mt-4 font-headline text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
