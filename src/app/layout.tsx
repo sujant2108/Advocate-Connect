@@ -5,6 +5,7 @@ import { Header } from '@/components/layout/header';
 import { Toaster } from "@/components/ui/toaster"
 import { FirebaseClientProvider } from '@/firebase';
 import { ThemeProvider } from '@/components/theme-provider';
+import { Footer } from '@/components/layout/footer';
 
 export const metadata: Metadata = {
   title: 'Advocate Connect',
@@ -39,8 +40,11 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <FirebaseClientProvider>
-            <Header />
-            <main className="flex flex-col">{children}</main>
+            <div className="flex flex-col min-h-screen">
+              <Header />
+              <main className="flex-grow flex flex-col">{children}</main>
+              <Footer />
+            </div>
             <Toaster />
           </FirebaseClientProvider>
         </ThemeProvider>

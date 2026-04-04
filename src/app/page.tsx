@@ -28,7 +28,7 @@ export default function Home() {
             Connect with trusted, reviewed, and verified legal professionals
             across the country.
           </p>
-          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-x-6">
+          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-x-2">
             <Button asChild size="lg">
               <Link href="/advocates">
                 <Search className="mr-2 h-5 w-5" />
@@ -87,12 +87,6 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="bg-secondary py-12 mt-12">
-        <div className="container mx-auto px-4 text-center text-muted-foreground">
-          <p>&copy; <ClientYear /> Advocate Connect. All rights reserved.</p>
-          <p className="mt-2 text-sm">Created by Sujan Tandale</p>
-        </div>
-      </footer>
     </div>
   );
 }
