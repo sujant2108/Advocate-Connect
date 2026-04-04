@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
-import { Menu, LogOut, Briefcase, User } from 'lucide-react';
+import { Menu, LogOut, Gavel, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Logo } from './logo';
 import { useAuth, useUser } from '@/firebase';
@@ -84,7 +84,7 @@ export function Header() {
                         Profile
                       </Link>
                       <Link href="/advocates/create" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>
-                        <Briefcase className="h-5 w-5" />
+                        <Gavel className="h-5 w-5" />
                         Become an Advocate
                       </Link>
                       <button onClick={handleSignOutAndCloseMenu} className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground text-left">
@@ -137,12 +137,14 @@ export function Header() {
               <div className="h-10 w-48 animate-pulse rounded-md bg-muted" />
             ) : user ? (
               <>
-                <Button variant="ghost" asChild>
-                    <Link href="/profile">Profile</Link>
+                <Button variant="ghost" size="icon" asChild>
+                    <Link href="/profile" aria-label="Profile">
+                        <User className="h-5 w-5" />
+                    </Link>
                 </Button>
                 <Button variant="ghost" size="icon" asChild>
                   <Link href="/advocates/create" aria-label="Become an Advocate">
-                    <Briefcase className="h-5 w-5" />
+                    <Gavel className="h-5 w-5" />
                   </Link>
                 </Button>
                 <Button variant="ghost" size="icon" onClick={handleSignOut} aria-label="Log out">
