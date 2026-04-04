@@ -17,7 +17,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="flex flex-col gap-16 md:gap-24">
+    <div className="flex flex-col gap-12 md:gap-16">
       <section className="py-20 sm:py-32">
         <div className="container mx-auto px-4 text-center">
           <Scale className="mx-auto h-12 w-12 text-primary" />
