@@ -106,9 +106,6 @@ export default function AdvocateCard({ advocate }: AdvocateCardProps) {
             <span>{advocate.location}</span>
           </div>
         </div>
-        <CardDescription className="mt-4 line-clamp-3 text-sm">
-          {advocate.bio}
-        </CardDescription>
       </CardContent>
       <CardFooter className="p-4 pt-0">
          <div className="flex items-center justify-between w-full">
