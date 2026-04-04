@@ -22,4 +22,4 @@ To begin development, check the main file:
 
 ## 👨‍💻 Author
 
-Sujan
+Sujan Tandale

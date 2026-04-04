@@ -37,7 +37,7 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 w-full border-b bg-background">
       <div className="container mx-auto flex h-14 items-center justify-between px-4">
         {/* Left Side: Logo and Mobile Menu */}
         <div className="flex items-center">
@@ -116,15 +116,15 @@ export function Header() {
 
         {/* Right Side: Navigation and Auth (Desktop) */}
         <div className="hidden items-center space-x-6 md:flex">
-          <nav className="flex items-center space-x-6 text-sm font-medium">
+          <nav className="flex items-center space-x-6 text-sm">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  'transition-colors hover:text-foreground/80',
+                  'transition-colors hover:text-foreground',
                   pathname === link.href
-                    ? 'text-foreground'
+                    ? 'text-foreground font-medium'
                     : 'text-foreground/60'
                 )}
               >
