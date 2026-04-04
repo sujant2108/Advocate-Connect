@@ -3,13 +3,14 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
-import { Menu, LogOut, Landmark, User } from 'lucide-react';
+import { Menu, LogOut, Landmark, User, Download } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Logo } from './logo';
 import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { ThemeToggle } from '../theme-toggle';
 import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -22,6 +23,7 @@ export function Header() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { toast } = useToast();
 
   const handleSignOut = () => {
     if (auth) {
@@ -31,6 +33,14 @@ export function Header() {
 
   const handleSignOutAndCloseMenu = () => {
     handleSignOut();
+    setMobileMenuOpen(false);
+  };
+
+  const handleDownloadClick = () => {
+    toast({
+      title: "Add to Home Screen",
+      description: "For an app-like experience, use your browser's 'Add to Home Screen' option.",
+    });
     setMobileMenuOpen(false);
   };
 
@@ -90,6 +100,10 @@ export function Header() {
                       <button onClick={handleSignOutAndCloseMenu} className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground text-left">
                         <LogOut className="h-5 w-5" />
                         Log Out
+                      </button>
+                      <button onClick={handleDownloadClick} className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground text-left">
+                        <Download className="h-5 w-5" />
+                        Download App
                       </button>
                     </>
                   ) : (
