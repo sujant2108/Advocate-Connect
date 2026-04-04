@@ -6,13 +6,12 @@ import AdvocateCard from '@/components/advocate-card';
 import { ArrowRight, Scale, Search, Sparkles } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { ClientYear } from '@/components/client-year';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
+import Autoplay from "embla-carousel-autoplay"
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
 } from '@/components/ui/carousel';
 
 export default function Home() {
@@ -21,6 +20,10 @@ export default function Home() {
       .sort((a, b) => b.rating - a.rating)
       .slice(0, 6);
   }, []);
+
+  const plugin = useRef(
+    Autoplay({ delay: 3000, stopOnInteraction: false, stopOnMouseEnter: true })
+  );
 
   return (
     <div className="flex flex-col gap-12 md:gap-16 pb-12">
@@ -60,6 +63,7 @@ export default function Home() {
         </p>
         <div className="mt-10">
           <Carousel
+            plugins={[plugin.current]}
             opts={{
               align: 'start',
               loop: true,
@@ -75,8 +79,6 @@ export default function Home() {
                 </CarouselItem>
               ))}
             </CarouselContent>
-            <CarouselPrevious className="hidden sm:flex" />
-            <CarouselNext className="hidden sm:flex" />
           </Carousel>
         </div>
         <div className="mt-12 text-center">
