@@ -1,4 +1,3 @@
-
 'use client';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -17,7 +16,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="flex flex-col gap-12 md:gap-16">
+    <div className="flex flex-col gap-12 md:gap-16 pb-12">
       <section className="py-12 sm:py-20">
         <div className="container mx-auto px-4 text-center">
           <Scale className="mx-auto h-12 w-12 text-primary" />
