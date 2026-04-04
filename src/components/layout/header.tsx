@@ -36,14 +36,6 @@ export function Header() {
     setMobileMenuOpen(false);
   };
 
-  const handleDownloadClick = () => {
-    toast({
-      title: "Add to Home Screen",
-      description: "For an app-like experience, use your browser's 'Add to Home Screen' option.",
-    });
-    setMobileMenuOpen(false);
-  };
-
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto flex h-14 items-center justify-between px-4">
@@ -100,10 +92,6 @@ export function Header() {
                       <button onClick={handleSignOutAndCloseMenu} className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground text-left">
                         <LogOut className="h-5 w-5" />
                         Log Out
-                      </button>
-                      <button onClick={handleDownloadClick} className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground text-left">
-                        <Download className="h-5 w-5" />
-                        Download App
                       </button>
                     </>
                   ) : (
@@ -164,9 +152,6 @@ export function Header() {
                 <Button variant="ghost" size="icon" onClick={handleSignOut} aria-label="Log out">
                   <LogOut className="h-5 w-5" />
                 </Button>
-                <Button variant="ghost" size="icon" onClick={handleDownloadClick} aria-label="Download App">
-                  <Download className="h-5 w-5" />
-                </Button>
               </>
             ) : (
               <>
@@ -175,6 +160,19 @@ export function Header() {
                 </Button>
                 <Button asChild>
                   <Link href="/signup">Sign Up</Link>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => {
+                    toast({
+                      title: "Add to Home Screen",
+                      description: "For an app-like experience, use your browser's 'Add to Home Screen' option.",
+                    });
+                  }}
+                  aria-label="Download App"
+                >
+                  <Download className="h-5 w-5" />
                 </Button>
               </>
             )}
