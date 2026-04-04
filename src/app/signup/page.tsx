@@ -1,4 +1,3 @@
-
 'use client';
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -7,7 +6,7 @@ import { z } from "zod"
 import Link from "next/link";
 import { useAuth, useFirestore } from "@/firebase";
 import { useToast } from "@/hooks/use-toast";
-import { createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo } from "firebase/auth";
+import { createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo, signOut } from "firebase/auth";
 
 import { Button } from "@/components/ui/button"
 import {
@@ -167,14 +166,15 @@ export default function SignupPage() {
           title: "Account Created!",
           description: "Welcome to Advocate Connect.",
         });
+        router.push('/');
       } else {
-         toast({
-          title: "Login Successful",
-          description: "Welcome back!",
+        await signOut(auth);
+        toast({
+          title: "Account Exists",
+          description: "An account with this email already exists. Please log in.",
         });
+        router.push('/login');
       }
-
-      router.push('/');
 
     } catch (error: any) {
       toast({
