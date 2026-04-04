@@ -164,6 +164,9 @@ export function Header() {
                 <Button variant="ghost" size="icon" onClick={handleSignOut} aria-label="Log out">
                   <LogOut className="h-5 w-5" />
                 </Button>
+                <Button variant="ghost" size="icon" onClick={handleDownloadClick} aria-label="Download App">
+                  <Download className="h-5 w-5" />
+                </Button>
               </>
             ) : (
               <>
