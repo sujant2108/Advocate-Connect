@@ -72,8 +72,8 @@ export default function Home() {
           >
             <CarouselContent className="-ml-4">
               {featuredAdvocates.map((advocate) => (
-                <CarouselItem key={advocate.id} className="pl-4 md:basis-1/2 lg:basis-1/3">
-                  <div className="p-1 h-full">
+                <CarouselItem key={advocate.id} className="pl-4 md:basis-1/2 lg:basis-1/3 group">
+                  <div className="p-1 h-full transition-transform duration-300 ease-in-out group-hover:scale-105">
                     <AdvocateCard advocate={advocate} />
                   </div>
                 </CarouselItem>
