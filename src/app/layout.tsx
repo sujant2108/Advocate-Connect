@@ -30,7 +30,7 @@ export default function RootLayout({
       </head>
       <body
         className={cn(
-          'min-h-screen font-body antialiased bg-gradient-to-r from-blue-50 via-purple-50 to-indigo-50 [background-size:200%_200%] animate-gradient-move'
+          'min-h-screen font-body antialiased bg-gradient-to-r from-blue-50 via-purple-50 to-indigo-50 dark:from-slate-900 dark:via-purple-950 dark:to-slate-900 [background-size:200%_200%] animate-gradient-move'
         )}
       >
         <ThemeProvider
