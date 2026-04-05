@@ -267,10 +267,6 @@ export default function ProfilePage() {
     );
   }
 
-  const getInitials = (firstName: string, lastName: string) => {
-    return `${firstName.charAt(0)}${lastName.charAt(0)}`;
-  }
-
   return (
     <div className="container mx-auto px-4 py-12">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -283,11 +279,13 @@ export default function ProfilePage() {
               <div className="flex items-center space-x-4">
                 <Avatar className="h-16 w-16">
                   <AvatarFallback className="text-xl bg-primary text-primary-foreground">
-                    {getInitials(userProfile.firstName, userProfile.lastName)}
+                    {advocateProfile 
+                      ? advocateProfile.name.split(" ").map((n) => n[0]).slice(0, 2).join("")
+                      : userProfile.displayName?.split(" ").map((n) => n[0]).slice(0, 2).join("")}
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <h2 className="text-xl font-semibold">{userProfile.firstName} {userProfile.lastName}</h2>
+                  <h2 className="text-xl font-semibold">{advocateProfile ? advocateProfile.name : userProfile.displayName}</h2>
                 </div>
               </div>
               <div className="space-y-2 text-sm text-muted-foreground">
