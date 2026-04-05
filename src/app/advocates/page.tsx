@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo, Suspense } from 'react';
@@ -12,7 +11,7 @@ import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { Search, SlidersHorizontal, X, Hand } from 'lucide-react';
 import { useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { useCollection } from '@/firebase/firestore/use-collection';
@@ -78,8 +77,9 @@ function AdvocatesContent() {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="text-center mb-12">
-        <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-          Find Your Advocate
+        <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground sm:text-5xl flex items-center justify-center gap-4">
+          <span>Find Your Advocate</span>
+          <Hand className="h-10 w-10 text-primary origin-bottom animate-wave" />
         </h1>
         <p className="mt-4 text-lg text-muted-foreground">
           Use the filters to narrow down your search and find the perfect legal expert.

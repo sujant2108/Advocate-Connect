@@ -96,11 +96,17 @@ export default {
             backgroundPosition: '100% 50%',
           },
         },
+        'wave': {
+          '0%, 100%': { transform: 'rotate(0deg)' },
+          '25%': { transform: 'rotate(15deg)' },
+          '75%': { transform: 'rotate(-15deg)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         'gradient-move': 'gradient-move 15s ease infinite',
+        'wave': 'wave 1.5s ease-in-out infinite',
       },
     },
   },
