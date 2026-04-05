@@ -1,13 +1,13 @@
-
 'use client';
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import ReactCrop, { type Crop, centerCrop, makeAspectCrop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
+import Link from "next/link";
 
 
 import { Button } from "@/components/ui/button"
@@ -26,10 +26,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { specializations } from "@/lib/data"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast";
-import { User, Briefcase, Phone, Mail, Globe, Landmark, ShieldCheck, Camera } from "lucide-react";
-import { useAuth, useFirestore, useUser, addDocumentNonBlocking } from "@/firebase";
+import { User, Briefcase, Phone, Mail, Globe, Landmark, ShieldCheck, Camera, Loader2 } from "lucide-react";
+import { useFirestore, useUser, addDocumentNonBlocking } from "@/firebase";
 import { useRouter } from "next/navigation";
-import { collection } from "firebase/firestore";
+import { collection, query, where, getDocs } from "firebase/firestore";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -39,6 +39,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import type { Advocate } from "@/lib/types";
 
 const profileFormSchema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters."),
@@ -63,6 +64,8 @@ export default function CreateProfilePage() {
   const firestore = useFirestore();
   const router = useRouter();
   
+  const [advocateProfile, setAdvocateProfile] = useState<Advocate | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [imgSrc, setImgSrc] = useState('');
   const [crop, setCrop] = useState<Crop>();
@@ -82,7 +85,26 @@ export default function CreateProfilePage() {
         website: "",
         isExperienced: false,
     },
-  })
+  });
+
+  useEffect(() => {
+    if (user && firestore) {
+      const fetchAdvocateProfile = async () => {
+        setIsLoading(true);
+        const advocatesRef = collection(firestore, 'advocates');
+        const q = query(advocatesRef, where('userId', '==', user.uid));
+        const querySnapshot = await getDocs(q);
+        if (!querySnapshot.empty) {
+          const advocateDoc = querySnapshot.docs[0];
+          setAdvocateProfile({ id: advocateDoc.id, ...advocateDoc.data() } as Advocate);
+        }
+        setIsLoading(false);
+      };
+      fetchAdvocateProfile();
+    } else if (!isUserLoading) {
+      setIsLoading(false);
+    }
+  }, [user, firestore, isUserLoading]);
 
   function onImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
     imgRef.current = e.currentTarget;
@@ -195,8 +217,13 @@ export default function CreateProfilePage() {
     router.push('/profile');
   }
 
-  if (isUserLoading) {
-    return <div className="container mx-auto px-4 py-12 text-center">Loading...</div>;
+  if (isUserLoading || isLoading) {
+    return (
+        <div className="container mx-auto px-4 py-12 text-center">
+            <Loader2 className="h-8 w-8 animate-spin mx-auto" />
+            <p className="mt-4">Checking your profile status...</p>
+        </div>
+    );
   }
 
   if (!user) {
@@ -210,6 +237,27 @@ export default function CreateProfilePage() {
             </Alert>
         </div>
     )
+  }
+
+  if (advocateProfile) {
+    return (
+        <div className="container mx-auto max-w-md px-4 py-12">
+             <Alert>
+                <AlertTitle>Profile Already Exists</AlertTitle>
+                <AlertDescription>
+                You have already created an advocate profile. You can edit it from your profile page.
+                </AlertDescription>
+                <div className="mt-4 flex justify-start gap-4">
+                    <Button asChild>
+                        <Link href="/profile">Go to Profile</Link>
+                    </Button>
+                    <Button variant="outline" asChild>
+                        <Link href={`/advocates/${advocateProfile.id}`}>View Public Profile</Link>
+                    </Button>
+                </div>
+            </Alert>
+        </div>
+    );
   }
 
   return (
@@ -527,3 +575,5 @@ export default function CreateProfilePage() {
     </>
   )
 }
+
+    
