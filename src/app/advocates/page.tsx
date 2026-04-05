@@ -77,11 +77,17 @@ function AdvocatesContent() {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="text-center mb-12">
-        <h1 className="font-headline text-4xl font-bold tracking-tight text-foreground sm:text-5xl flex items-center justify-center gap-4">
+        <h1
+          className="font-headline text-4xl font-bold tracking-tight text-foreground sm:text-5xl flex items-center justify-center gap-4 opacity-0 animate-fade-in-up"
+          style={{ animationFillMode: 'forwards' }}
+        >
           <span>Find Your Advocate</span>
           <Hand className="h-10 w-10 text-primary origin-bottom animate-wave" />
         </h1>
-        <p className="mt-4 text-lg text-muted-foreground">
+        <p
+          className="mt-4 text-lg text-muted-foreground opacity-0 animate-fade-in-up"
+          style={{ animationDelay: '0.2s', animationFillMode: 'forwards' }}
+        >
           Use the filters to narrow down your search and find the perfect legal expert.
         </p>
       </div>

@@ -55,11 +55,20 @@ export default function RecommendationsPage() {
   return (
     <div className="container mx-auto max-w-3xl px-4 py-12">
       <div className="text-center mb-10">
-          <Sparkles className="mx-auto h-12 w-12 text-accent" />
-          <h1 className="mt-4 font-headline text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+          <Sparkles
+            className="mx-auto h-12 w-12 text-accent opacity-0 animate-fade-in-up"
+            style={{ animationFillMode: 'forwards' }}
+          />
+          <h1
+            className="mt-4 font-headline text-4xl font-bold tracking-tight text-foreground sm:text-5xl opacity-0 animate-fade-in-up"
+            style={{ animationDelay: '0.1s', animationFillMode: 'forwards' }}
+          >
             Personalized AI Recommendations
           </h1>
-          <p className="mt-4 text-lg text-muted-foreground">
+          <p
+            className="mt-4 text-lg text-muted-foreground opacity-0 animate-fade-in-up"
+            style={{ animationDelay: '0.2s', animationFillMode: 'forwards' }}
+          >
             Describe your legal situation, and our AI will suggest suitable advocates based on their expertise and past client reviews.
           </p>
       </div>
