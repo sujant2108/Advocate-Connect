@@ -29,6 +29,7 @@ export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [hasAdvocateProfile, setHasAdvocateProfile] = useState(false);
   const [isAdvocateLoading, setIsAdvocateLoading] = useState(true);
+  const [advocateId, setAdvocateId] = useState<string | null>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -49,17 +50,26 @@ export function Header() {
       const q = query(advocatesRef, where('userId', '==', user.uid));
       
       const unsubscribe = onSnapshot(q, (querySnapshot) => {
-        setHasAdvocateProfile(!querySnapshot.empty);
+        if (!querySnapshot.empty) {
+            const advocateDoc = querySnapshot.docs[0];
+            setHasAdvocateProfile(true);
+            setAdvocateId(advocateDoc.id);
+        } else {
+            setHasAdvocateProfile(false);
+            setAdvocateId(null);
+        }
         setIsAdvocateLoading(false);
       }, (error) => {
         console.error("Error fetching advocate profile status:", error);
         setHasAdvocateProfile(false);
+        setAdvocateId(null);
         setIsAdvocateLoading(false);
       });
 
       return () => unsubscribe();
     } else if (!isUserLoading) {
       setHasAdvocateProfile(false);
+      setAdvocateId(null);
       setIsAdvocateLoading(false);
     }
   }, [user, firestore, isUserLoading]);
@@ -75,8 +85,8 @@ export function Header() {
     setMobileMenuOpen(false);
   };
   
-  const advocateProfileHref = hasAdvocateProfile ? '/profile' : '/advocates/create';
-  const advocateProfileLabel = hasAdvocateProfile ? 'Your Advocate Profile' : 'Become an Advocate';
+  const advocateProfileHref = hasAdvocateProfile && advocateId ? `/advocates/${advocateId}` : '/advocates/create';
+  const advocateProfileLabel = hasAdvocateProfile ? 'View Public Profile' : 'Become an Advocate';
 
   return (
     <header
