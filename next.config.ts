@@ -76,6 +76,12 @@ pathname: '/**',
         hostname: 'static.wikia.nocookie.net',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'cdn1.faroutmagazine.co.uk',
+        port: '',
+        pathname: '/**',
       }
     ],
   },
