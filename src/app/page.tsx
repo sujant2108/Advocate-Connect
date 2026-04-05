@@ -24,7 +24,7 @@ export default function Home() {
 
   const [api, setApi] = useState<CarouselApi>();
   const plugin = useRef(
-    Autoplay({ delay: 3000, stopOnInteraction: true, stopOnMouseEnter: true })
+    Autoplay({ delay: 500, stopOnInteraction: true, stopOnMouseEnter: true })
   );
 
   useEffect(() => {
@@ -42,7 +42,7 @@ export default function Home() {
         if (autoplay) {
           (autoplay as any).play()
         }
-      }, 2000)
+      }, 500)
     }
 
     api.on('pointerDown', onPointerDown)
