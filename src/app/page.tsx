@@ -22,7 +22,7 @@ export default function Home() {
   }, []);
 
   const plugin = useRef(
-    Autoplay({ delay: 1000, stopOnInteraction: true, stopOnMouseEnter: true })
+    Autoplay({ delay: 1000, stopOnInteraction: false, stopOnMouseEnter: true })
   );
 
   return (
