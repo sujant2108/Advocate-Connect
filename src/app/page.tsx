@@ -24,7 +24,7 @@ export default function Home() {
 
   const [api, setApi] = useState<CarouselApi>();
   const plugin = useRef(
-    Autoplay({ delay: 500, stopOnInteraction: true, stopOnMouseEnter: true })
+    Autoplay({ delay: 500, stopOnInteraction: true, stopOnMouseEnter: false })
   );
 
   useEffect(() => {
@@ -32,23 +32,17 @@ export default function Home() {
       return
     }
 
-    const onPointerDown = () => {
-      const autoplay = api.plugins().autoplay
-      if (!autoplay) return
+    const handleMouseMove = () => {
+      const autoplay = api.plugins().autoplay;
+      if (autoplay && !(autoplay as any).isPlaying()) {
+        (autoplay as any).play();
+      }
+    };
 
-      // Autoplay is stopped by `stopOnInteraction`. We'll restart it after a delay.
-      setTimeout(() => {
-        const autoplay = api.plugins().autoplay
-        if (autoplay) {
-          (autoplay as any).play()
-        }
-      }, 500)
-    }
-
-    api.on('pointerDown', onPointerDown)
+    document.addEventListener('mousemove', handleMouseMove);
 
     return () => {
-      api.off('pointerDown', onPointerDown)
+      document.removeEventListener('mousemove', handleMouseMove);
     }
   }, [api])
 
