@@ -6,8 +6,9 @@ import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetDescri
 import { Menu, LogOut, Landmark, User, Download } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Logo } from './logo';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useUser, useFirestore } from '@/firebase';
 import { signOut } from 'firebase/auth';
+import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { ThemeToggle } from '../theme-toggle';
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
@@ -22,9 +23,12 @@ export function Header() {
   const pathname = usePathname();
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
+  const firestore = useFirestore();
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { toast } = useToast();
   const [isScrolled, setIsScrolled] = useState(false);
+  const [hasAdvocateProfile, setHasAdvocateProfile] = useState(false);
+  const [isAdvocateLoading, setIsAdvocateLoading] = useState(true);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -38,6 +42,28 @@ export function Header() {
     };
   }, []);
 
+  useEffect(() => {
+    if (user && firestore) {
+      setIsAdvocateLoading(true);
+      const advocatesRef = collection(firestore, 'advocates');
+      const q = query(advocatesRef, where('userId', '==', user.uid));
+      
+      const unsubscribe = onSnapshot(q, (querySnapshot) => {
+        setHasAdvocateProfile(!querySnapshot.empty);
+        setIsAdvocateLoading(false);
+      }, (error) => {
+        console.error("Error fetching advocate profile status:", error);
+        setHasAdvocateProfile(false);
+        setIsAdvocateLoading(false);
+      });
+
+      return () => unsubscribe();
+    } else if (!isUserLoading) {
+      setHasAdvocateProfile(false);
+      setIsAdvocateLoading(false);
+    }
+  }, [user, firestore, isUserLoading]);
+
   const handleSignOut = () => {
     if (auth) {
       signOut(auth);
@@ -48,6 +74,9 @@ export function Header() {
     handleSignOut();
     setMobileMenuOpen(false);
   };
+  
+  const advocateProfileHref = hasAdvocateProfile ? '/profile' : '/advocates/create';
+  const advocateProfileLabel = hasAdvocateProfile ? 'Your Advocate Profile' : 'Become an Advocate';
 
   return (
     <header
@@ -97,17 +126,21 @@ export function Header() {
                       </Link>
                   ))}
                   <hr/>
-                  {isUserLoading ? (
-                    <div className="h-10 w-full animate-pulse rounded-md bg-muted" />
+                  {(isUserLoading || isAdvocateLoading) ? (
+                    <>
+                      <div className="h-10 w-full animate-pulse rounded-md bg-muted" />
+                      <div className="h-10 w-full animate-pulse rounded-md bg-muted" />
+                      <div className="h-10 w-full animate-pulse rounded-md bg-muted" />
+                    </>
                   ) : user ? (
                     <>
                       <Link href="/profile" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>
                         <User className="h-5 w-5" />
                         Profile
                       </Link>
-                      <Link href="/advocates/create" className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>
+                      <Link href={advocateProfileHref} className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>
                         <Landmark className="h-5 w-5" />
-                        Become an Advocate
+                        {advocateProfileLabel}
                       </Link>
                       <button onClick={handleSignOutAndCloseMenu} className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground text-left">
                         <LogOut className="h-5 w-5" />
@@ -155,7 +188,7 @@ export function Header() {
 
           <div className="flex items-center space-x-2 border-l pl-6">
             <ThemeToggle />
-            {isUserLoading ? (
+            {(isUserLoading || isAdvocateLoading) ? (
               <div className="h-10 w-48 animate-pulse rounded-md bg-muted" />
             ) : user ? (
               <>
@@ -165,7 +198,7 @@ export function Header() {
                     </Link>
                 </Button>
                 <Button variant="ghost" size="icon" asChild>
-                  <Link href="/advocates/create" aria-label="Become an Advocate">
+                  <Link href={advocateProfileHref} aria-label={advocateProfileLabel}>
                     <Landmark className="h-5 w-5" />
                   </Link>
                 </Button>
