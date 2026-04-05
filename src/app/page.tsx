@@ -5,7 +5,6 @@ import { advocates, specializations } from '@/lib/data';
 import AdvocateCard from '@/components/advocate-card';
 import { ArrowRight, Scale, Search, Sparkles } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
-import { ClientYear } from '@/components/client-year';
 import { useMemo, useRef } from 'react';
 import Autoplay from "embla-carousel-autoplay"
 import {
