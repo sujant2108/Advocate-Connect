@@ -4,8 +4,11 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Image from "next/image";
+import ReactCrop, { type Crop, centerCrop, makeAspectCrop } from 'react-image-crop';
+import 'react-image-crop/dist/ReactCrop.css';
+
 
 import { Button } from "@/components/ui/button"
 import {
@@ -23,12 +26,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { specializations } from "@/lib/data"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast";
-import { User, Briefcase, Phone, Mail, Globe, Landmark, ShieldCheck, Image as ImageIcon, Camera } from "lucide-react";
+import { User, Briefcase, Phone, Mail, Globe, Landmark, ShieldCheck, Camera } from "lucide-react";
 import { useAuth, useFirestore, useUser, addDocumentNonBlocking } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { collection } from "firebase/firestore";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Switch } from "@/components/ui/switch";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 
 const profileFormSchema = z.object({
   fullName: z.string().min(2, "Full name must be at least 2 characters."),
@@ -52,7 +62,12 @@ export default function CreateProfilePage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
+  
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [imgSrc, setImgSrc] = useState('');
+  const [crop, setCrop] = useState<Crop>();
+  const [isCropModalOpen, setIsCropModalOpen] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
@@ -68,6 +83,73 @@ export default function CreateProfilePage() {
         isExperienced: false,
     },
   })
+
+  function onImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
+    imgRef.current = e.currentTarget;
+    const { width, height } = e.currentTarget;
+    const centeredCrop = centerCrop(
+      makeAspectCrop(
+        {
+          unit: '%',
+          width: 90,
+        },
+        1, // aspect ratio 1:1
+        width,
+        height
+      ),
+      width,
+      height
+    );
+    setCrop(centeredCrop);
+  }
+
+  const handleCrop = async () => {
+    if (!imgRef.current || !crop || !crop.width || !crop.height) {
+        toast({ title: "Crop Error", description: "Could not apply crop.", variant: "destructive" });
+        return;
+    }
+
+    const image = imgRef.current;
+    const canvas = document.createElement('canvas');
+    const scaleX = image.naturalWidth / image.width;
+    const scaleY = image.naturalHeight / image.height;
+
+    const cropWidth = crop.width;
+    const cropHeight = crop.height;
+
+    canvas.width = cropWidth;
+    canvas.height = cropHeight;
+    
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+        toast({ title: "Crop Error", description: "Canvas not supported.", variant: "destructive" });
+        return;
+    }
+
+    const pixelRatio = window.devicePixelRatio;
+    canvas.width = cropWidth * pixelRatio;
+    canvas.height = cropHeight * pixelRatio;
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    ctx.imageSmoothingQuality = 'high';
+
+    ctx.drawImage(
+        image,
+        crop.x * scaleX,
+        crop.y * scaleY,
+        crop.width * scaleX,
+        crop.height * scaleY,
+        0,
+        0,
+        cropWidth,
+        cropHeight
+    );
+
+    const base64Image = canvas.toDataURL('image/jpeg');
+    setAvatarPreview(base64Image);
+    form.setValue('avatar', base64Image);
+    setIsCropModalOpen(false);
+  };
+
 
   function onSubmit(data: ProfileFormValues) {
     if (!firestore || !user) {
@@ -131,280 +213,317 @@ export default function CreateProfilePage() {
   }
 
   return (
-    <div className="container mx-auto max-w-4xl px-4 py-12">
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-headline text-3xl">Create Your Advocate Profile</CardTitle>
-          <CardDescription>
-            Fill out the form below to get listed on Advocate Connect.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              <div className="space-y-4">
-                 <h3 className="font-headline text-xl font-semibold border-b pb-2">Personal & Verification</h3>
+    <>
+      <div className="container mx-auto max-w-4xl px-4 py-12">
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-headline text-3xl">Create Your Advocate Profile</CardTitle>
+            <CardDescription>
+              Fill out the form below to get listed on Advocate Connect.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                <div className="space-y-4">
+                  <h3 className="font-headline text-xl font-semibold border-b pb-2">Personal & Verification</h3>
+                    <FormField
+                      control={form.control}
+                      name="avatar"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Profile Picture</FormLabel>
+                          <FormControl>
+                              <div className="flex items-center gap-4">
+                                  <label
+                                  htmlFor="avatar-upload"
+                                  className="relative cursor-pointer group"
+                                  >
+                                  <Image
+                                      src={avatarPreview || 'https://picsum.photos/seed/placeholder/96/96'}
+                                      alt="Avatar Preview"
+                                      width={96}
+                                      height={96}
+                                      className="rounded-full object-cover transition-opacity group-hover:opacity-70"
+                                  />
+                                  <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                                      <Camera className="h-8 w-8 text-white" />
+                                  </div>
+                                  </label>
+                                  <Input
+                                  id="avatar-upload"
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  onChange={(e) => {
+                                      if (e.target.files && e.target.files.length > 0) {
+                                          setCrop(undefined); // Reset crop state
+                                          const reader = new FileReader();
+                                          reader.addEventListener('load', () =>
+                                            setImgSrc(reader.result?.toString() || '')
+                                          );
+                                          reader.readAsDataURL(e.target.files[0]);
+                                          setIsCropModalOpen(true);
+                                      }
+                                  }}
+                                  />
+                              </div>
+                          </FormControl>
+                          <FormDescription>
+                            Click the image to upload and crop your profile picture.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  <FormField
+                      control={form.control}
+                      name="fullName"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Full Name</FormLabel>
+                          <FormControl>
+                              <div className="relative">
+                                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                  <Input placeholder="e.g., Allu Arjun" {...field} className="pl-10" />
+                              </div>
+                          </FormControl>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                      />
+                  <FormField
+                      control={form.control}
+                      name="gender"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Gender</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                              <SelectTrigger>
+                                  <SelectValue placeholder="Select your gender" />
+                              </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                  <SelectItem value="Male">Male</SelectItem>
+                                  <SelectItem value="Female">Female</SelectItem>
+                              </SelectContent>
+                          </Select>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                      />
+                  <FormField
+                      control={form.control}
+                      name="barCouncilId"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Bar Council ID</FormLabel>
+                          <FormControl>
+                              <div className="relative">
+                                  <ShieldCheck className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                  <Input placeholder="e.g., MAHA/1234/2024" {...field} className="pl-10" />
+                              </div>
+                          </FormControl>
+                          <FormDescription>Your official ID from the state bar council for verification.</FormDescription>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                      />
+                </div>
+
+                <div className="space-y-4">
+                  <h3 className="font-headline text-xl font-semibold border-b pb-2">Professional Details</h3>
+                  <FormField
+                      control={form.control}
+                      name="location"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Location</FormLabel>
+                          <FormControl>
+                              <div className="relative">
+                                  <Landmark className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                  <Input placeholder="e.g., Nashik" {...field} className="pl-10" />
+                              </div>
+                          </FormControl>
+                          <FormDescription>Your primary city and state of practice.</FormDescription>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                      />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                      <FormField
+                          control={form.control}
+                          name="specialization"
+                          render={({ field }) => (
+                              <FormItem>
+                              <FormLabel>Primary Specialization</FormLabel>
+                                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                      <FormControl>
+                                      <SelectTrigger>
+                                          <SelectValue placeholder="Select your area of expertise" />
+                                      </SelectTrigger>
+                                      </FormControl>
+                                      <SelectContent>
+                                      {specializations.map(spec => <SelectItem key={spec} value={spec}>{spec}</SelectItem>)}
+                                      </SelectContent>
+                                  </Select>
+                              <FormMessage />
+                              </FormItem>
+                          )}
+                          />
+                      <FormField
+                          control={form.control}
+                          name="experience"
+                          render={({ field }) => (
+                              <FormItem>
+                              <FormLabel>Years of Experience</FormLabel>
+                              <FormControl>
+                                  <div className="relative">
+                                      <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                      <Input type="number" placeholder="e.g., 10" {...field} className="pl-10"/>
+                                  </div>
+                              </FormControl>
+                              <FormMessage />
+                              </FormItem>
+                          )}
+                          />
+                  </div>
+                  <FormField
+                      control={form.control}
+                      name="bio"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Biography</FormLabel>
+                          <FormControl>
+                              <Textarea
+                              placeholder="Tell potential clients about yourself, your approach, and your accomplishments."
+                              className="resize-y"
+                              {...field}
+                              />
+                          </FormControl>
+                          <FormDescription>A brief bio of up to 500 characters.</FormDescription>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                      />
                   <FormField
                     control={form.control}
-                    name="avatar"
+                    name="isExperienced"
                     render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Profile Picture</FormLabel>
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-base">
+                            Mark as Experienced
+                          </FormLabel>
+                          <FormDescription>
+                            Select if you are an experienced advocate. This will mark your profile as 'Verified'.
+                          </FormDescription>
+                        </div>
                         <FormControl>
-                            <div className="flex items-center gap-4">
-                                <label
-                                htmlFor="avatar-upload"
-                                className="relative cursor-pointer group"
-                                >
-                                <Image
-                                    src={avatarPreview || 'https://picsum.photos/seed/placeholder/96/96'}
-                                    alt="Avatar Preview"
-                                    width={96}
-                                    height={96}
-                                    className="rounded-full object-cover transition-opacity group-hover:opacity-70"
-                                />
-                                <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <Camera className="h-8 w-8 text-white" />
-                                </div>
-                                </label>
-                                <Input
-                                id="avatar-upload"
-                                type="file"
-                                accept="image/*"
-                                className="hidden"
-                                onChange={(e) => {
-                                    const file = e.target.files?.[0];
-                                    if (file) {
-                                    setAvatarPreview(URL.createObjectURL(file));
-                                    field.onChange(file);
-                                    }
-                                }}
-                                />
-                            </div>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
                         </FormControl>
-                        <FormDescription>
-                          Add profile image
-                        </FormDescription>
-                        <FormMessage />
                       </FormItem>
                     )}
                   />
-                 <FormField
-                    control={form.control}
-                    name="fullName"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Full Name</FormLabel>
-                        <FormControl>
-                            <div className="relative">
-                                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                <Input placeholder="e.g., Allu Arjun" {...field} className="pl-10" />
-                            </div>
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                 <FormField
-                    control={form.control}
-                    name="gender"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Gender</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Select your gender" />
-                            </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                                <SelectItem value="Male">Male</SelectItem>
-                                <SelectItem value="Female">Female</SelectItem>
-                            </SelectContent>
-                        </Select>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                 <FormField
-                    control={form.control}
-                    name="barCouncilId"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Bar Council ID</FormLabel>
-                        <FormControl>
-                            <div className="relative">
-                                <ShieldCheck className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                <Input placeholder="e.g., MAHA/1234/2024" {...field} className="pl-10" />
-                            </div>
-                        </FormControl>
-                        <FormDescription>Your official ID from the state bar council for verification.</FormDescription>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-              </div>
+                </div>
 
-               <div className="space-y-4">
-                 <h3 className="font-headline text-xl font-semibold border-b pb-2">Professional Details</h3>
-                 <FormField
-                    control={form.control}
-                    name="location"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Location</FormLabel>
-                        <FormControl>
-                            <div className="relative">
-                                <Landmark className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                <Input placeholder="e.g., Nashik" {...field} className="pl-10" />
-                            </div>
-                        </FormControl>
-                         <FormDescription>Your primary city and state of practice.</FormDescription>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <FormField
-                        control={form.control}
-                        name="specialization"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Primary Specialization</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select your area of expertise" />
-                                    </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                    {specializations.map(spec => <SelectItem key={spec} value={spec}>{spec}</SelectItem>)}
-                                    </SelectContent>
-                                </Select>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                        />
-                    <FormField
-                        control={form.control}
-                        name="experience"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Years of Experience</FormLabel>
-                            <FormControl>
-                                <div className="relative">
-                                    <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                    <Input type="number" placeholder="e.g., 10" {...field} className="pl-10"/>
-                                </div>
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                        />
-                 </div>
-                 <FormField
-                    control={form.control}
-                    name="bio"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Biography</FormLabel>
-                        <FormControl>
-                            <Textarea
-                            placeholder="Tell potential clients about yourself, your approach, and your accomplishments."
-                            className="resize-y"
-                            {...field}
-                            />
-                        </FormControl>
-                        <FormDescription>A brief bio of up to 500 characters.</FormDescription>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                <FormField
-                  control={form.control}
-                  name="isExperienced"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                      <div className="space-y-0.5">
-                        <FormLabel className="text-base">
-                          Mark as Experienced
-                        </FormLabel>
-                        <FormDescription>
-                          Select if you are an experienced advocate. This will mark your profile as 'Verified'.
-                        </FormDescription>
-                      </div>
-                      <FormControl>
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-              </div>
+                <div className="space-y-4">
+                  <h3 className="font-headline text-xl font-semibold border-b pb-2">Contact Information</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                      <FormField
+                          control={form.control}
+                          name="email"
+                          render={({ field }) => (
+                              <FormItem>
+                              <FormLabel>Email Address</FormLabel>
+                              <FormControl>
+                                  <div className="relative">
+                                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                      <Input type="email" placeholder="you@yourfirm.com" {...field} className="pl-10" />
+                                  </div>
+                              </FormControl>
+                              <FormMessage />
+                              </FormItem>
+                          )}
+                          />
+                      <FormField
+                          control={form.control}
+                          name="phone"
+                          render={({ field }) => (
+                              <FormItem>
+                              <FormLabel>Phone Number</FormLabel>
+                              <FormControl>
+                                  <div className="relative">
+                                      <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                      <Input placeholder="(123) 456-7890" {...field} className="pl-10" />
+                                  </div>
+                              </FormControl>
+                              <FormMessage />
+                              </FormItem>
+                          )}
+                          />
+                    </div>
+                  <FormField
+                      control={form.control}
+                      name="website"
+                      render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Website (Optional)</FormLabel>
+                          <FormControl>
+                              <div className="relative">
+                                  <Globe className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                  <Input placeholder="https://yourfirm.com" {...field} className="pl-10" />
+                              </div>
+                          </FormControl>
+                          <FormMessage />
+                          </FormItem>
+                      )}
+                      />
+                </div>
 
-              <div className="space-y-4">
-                 <h3 className="font-headline text-xl font-semibold border-b pb-2">Contact Information</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                     <FormField
-                        control={form.control}
-                        name="email"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Email Address</FormLabel>
-                            <FormControl>
-                                <div className="relative">
-                                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                    <Input type="email" placeholder="you@yourfirm.com" {...field} className="pl-10" />
-                                </div>
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                        />
-                    <FormField
-                        control={form.control}
-                        name="phone"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Phone Number</FormLabel>
-                            <FormControl>
-                                <div className="relative">
-                                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                    <Input placeholder="(123) 456-7890" {...field} className="pl-10" />
-                                </div>
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                        />
-                  </div>
-                 <FormField
-                    control={form.control}
-                    name="website"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Website (Optional)</FormLabel>
-                        <FormControl>
-                             <div className="relative">
-                                <Globe className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                <Input placeholder="https://yourfirm.com" {...field} className="pl-10" />
-                            </div>
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-              </div>
-
-              <Button type="submit" size="lg" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? "Submitting..." : "Create Profile"}
-              </Button>
-            </form>
-          </Form>
-        </CardContent>
-      </Card>
-    </div>
+                <Button type="submit" size="lg" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting ? "Submitting..." : "Create Profile"}
+                </Button>
+              </form>
+            </Form>
+          </CardContent>
+        </Card>
+      </div>
+      <Dialog open={isCropModalOpen} onOpenChange={setIsCropModalOpen}>
+        <DialogContent className="max-w-xs sm:max-w-md">
+            <DialogHeader>
+                <DialogTitle>Crop your profile picture</DialogTitle>
+            </DialogHeader>
+            <div className="flex justify-center">
+              {imgSrc && (
+                  <ReactCrop
+                      crop={crop}
+                      onChange={c => setCrop(c)}
+                      circularCrop
+                      aspect={1}
+                  >
+                      <Image
+                          ref={imgRef}
+                          alt="Crop me"
+                          src={imgSrc}
+                          onLoad={onImageLoad}
+                          width={400}
+                          height={400}
+                          style={{ maxHeight: '70vh', objectFit: 'contain' }}
+                      />
+                  </ReactCrop>
+              )}
+            </div>
+            <DialogFooter>
+                <Button variant="outline" onClick={() => setIsCropModalOpen(false)}>Cancel</Button>
+                <Button onClick={handleCrop}>Crop Image</Button>
+            </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }
