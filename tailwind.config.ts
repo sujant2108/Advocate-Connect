@@ -101,12 +101,23 @@ export default {
           '25%': { transform: 'rotate(15deg)' },
           '75%': { transform: 'rotate(-15deg)' },
         },
+        'fade-in-up': {
+          '0%': {
+            opacity: '0',
+            transform: 'translateY(1rem)',
+          },
+          '100%': {
+            opacity: '1',
+            transform: 'translateY(0)',
+          },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         'gradient-move': 'gradient-move 15s ease infinite',
         'wave': 'wave 1.5s ease-in-out infinite',
+        'fade-in-up': 'fade-in-up 0.8s ease-out',
       },
     },
   },

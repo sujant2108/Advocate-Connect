@@ -27,17 +27,26 @@ export default function Home() {
 
   return (
     <div className="flex flex-col gap-12 md:gap-16 pb-12">
-      <section className="py-12 sm:py-20">
+      <section className="py-12 sm:py-20 overflow-hidden">
         <div className="container mx-auto px-4 text-center">
-          <Scale className="mx-auto h-12 w-12 text-primary" />
-          <h1 className="mt-4 font-headline text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
+          <Scale className="mx-auto h-12 w-12 text-primary opacity-0 animate-fade-in-up" style={{ animationFillMode: 'forwards' }} />
+          <h1
+            className="mt-4 font-headline text-4xl font-bold tracking-tight text-foreground sm:text-6xl opacity-0 animate-fade-in-up"
+            style={{ animationDelay: '0.1s', animationFillMode: 'forwards' }}
+          >
             Find Your Legal Advocate
           </h1>
-          <p className="mt-6 text-lg leading-8 text-muted-foreground">
+          <p
+            className="mt-6 text-lg leading-8 text-muted-foreground opacity-0 animate-fade-in-up"
+            style={{ animationDelay: '0.2s', animationFillMode: 'forwards' }}
+          >
             Connect with trusted, reviewed, and verified legal professionals
             across the country.
           </p>
-          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-x-2">
+          <div
+            className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-x-2 opacity-0 animate-fade-in-up"
+            style={{ animationDelay: '0.3s', animationFillMode: 'forwards' }}
+          >
             <Button asChild size="lg">
               <Link href="/advocates">
                 <Search className="mr-2 h-5 w-5" />
