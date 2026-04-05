@@ -6,12 +6,13 @@ import AdvocateCard from '@/components/advocate-card';
 import { ArrowRight, Scale, Search, Sparkles } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { ClientYear } from '@/components/client-year';
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState, useEffect } from 'react';
 import Autoplay from "embla-carousel-autoplay"
 import {
   Carousel,
   CarouselContent,
   CarouselItem,
+  type CarouselApi,
 } from '@/components/ui/carousel';
 
 export default function Home() {
@@ -21,9 +22,36 @@ export default function Home() {
       .slice(0, 6);
   }, []);
 
+  const [api, setApi] = useState<CarouselApi>();
   const plugin = useRef(
     Autoplay({ delay: 3000, stopOnInteraction: true, stopOnMouseEnter: true })
   );
+
+  useEffect(() => {
+    if (!api) {
+      return
+    }
+
+    const onPointerDown = () => {
+      const autoplay = api.plugins().autoplay
+      if (!autoplay) return
+
+      // Autoplay is stopped by `stopOnInteraction`. We'll restart it after a delay.
+      setTimeout(() => {
+        const autoplay = api.plugins().autoplay
+        if (autoplay) {
+          (autoplay as any).play()
+        }
+      }, 2000)
+    }
+
+    api.on('pointerDown', onPointerDown)
+
+    return () => {
+      api.off('pointerDown', onPointerDown)
+    }
+  }, [api])
+
 
   return (
     <div className="flex flex-col gap-12 md:gap-16 pb-12">
@@ -63,6 +91,7 @@ export default function Home() {
         </p>
         <div className="mt-10">
           <Carousel
+            setApi={setApi}
             plugins={[plugin.current]}
             opts={{
               align: 'start',
