@@ -79,7 +79,7 @@ pathname: '/**',
       },
       {
         protocol: 'https',
-        hostname: 'cdn1.faroutmagazine.co.uk',
+        hostname: 'images.theconversation.com',
         port: '',
         pathname: '/**',
       }
