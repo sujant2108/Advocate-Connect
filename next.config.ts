@@ -76,12 +76,6 @@ pathname: '/**',
         hostname: 'static.wikia.nocookie.net',
         port: '',
         pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'images.theconversation.com',
-        port: '',
-        pathname: '/**',
       }
     ],
   },
