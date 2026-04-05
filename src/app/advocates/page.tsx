@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, Suspense } from 'react';
+import { useState, useMemo, Suspense, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { advocates as staticAdvocates, specializations } from '@/lib/data';
 import type { Advocate } from '@/lib/types';
@@ -19,12 +19,17 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 // 👇 Inner component using useSearchParams()
 function AdvocatesContent() {
+  const [hasMounted, setHasMounted] = useState(false);
   const searchParams = useSearchParams();
   const [searchTerm, setSearchTerm] = useState('');
   const [specialization, setSpecialization] = useState(searchParams.get('specialization') || 'all');
   const [experience, setExperience] = useState([0, 20]);
   const [showVerified, setShowVerified] = useState(false);
   const [location, setLocation] = useState('all');
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   const firestore = useFirestore();
 
@@ -73,6 +78,10 @@ function AdvocatesContent() {
     experience[1] !== 20 ||
     showVerified ||
     location !== 'all';
+    
+  if (!hasMounted) {
+    return null;
+  }
 
   return (
     <div className="container mx-auto px-4 py-8">
