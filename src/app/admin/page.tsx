@@ -78,20 +78,17 @@ export default function AdminPage() {
     startTransition(async () => {
         const advocateDocRef = doc(firestore, 'advocates', advocateId);
         try {
-            await updateDoc(advocateDocRef, {
-                isVerified: false,
-                verificationStatus: 'Suspended'
-            });
+            await deleteDoc(advocateDocRef);
             toast({
-                title: 'Advocate Suspended',
-                description: 'The advocate profile has been marked as suspended.',
+                title: 'Advocate Rejected',
+                description: 'The advocate profile has been deleted.',
                 variant: 'destructive',
             });
         } catch (error: any) {
             toast({
                 variant: 'destructive',
                 title: 'Action Failed',
-                description: error.message || 'An error occurred.',
+                description: error.message || 'An error occurred while rejecting the profile.',
             });
         } finally {
             setProcessingId(null);

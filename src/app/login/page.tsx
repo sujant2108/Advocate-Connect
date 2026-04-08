@@ -4,10 +4,12 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import Link from "next/link";
-import { useAuth } from "@/firebase";
+import { useAuth, useFirestore } from "@/firebase";
 import { useToast } from "@/hooks/use-toast";
-import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo, signOut } from "firebase/auth";
+import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo } from "firebase/auth";
 import { useState } from "react";
+import { doc, setDoc } from 'firebase/firestore';
+
 
 import { Button } from "@/components/ui/button"
 import {
@@ -55,6 +57,7 @@ type LoginFormValues = z.infer<typeof loginFormSchema>
 export default function LoginPage() {
   const { toast } = useToast();
   const auth = useAuth();
+  const firestore = useFirestore();
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
 
@@ -85,7 +88,7 @@ export default function LoginPage() {
   }
 
   const handleGoogleSignIn = async () => {
-    if (!auth) {
+    if (!auth || !firestore) {
       toast({
         variant: "destructive",
         title: "Sign-in Failed",
@@ -96,24 +99,38 @@ export default function LoginPage() {
     const provider = new GoogleAuthProvider();
     try {
       const result = await signInWithPopup(auth, provider);
+      const user = result.user;
       const additionalUserInfo = getAdditionalUserInfo(result);
 
       if (additionalUserInfo?.isNewUser) {
-        // This is a new user, they can't log in. Sign them out and send to signup.
-        await signOut(auth);
+        // If it's a new user, create their profile document and welcome them.
+        const userDocRef = doc(firestore, 'users', user.uid);
+        const nameParts = user.displayName?.split(' ') || ['User'];
+        const firstName = nameParts[0];
+        const lastName = nameParts.slice(1).join(' ') || '';
+
+        const userData = {
+          id: user.uid,
+          email: user.email,
+          firstName: firstName,
+          lastName: lastName,
+          displayName: user.displayName,
+          dateJoined: new Date().toISOString(),
+          favoriteAdvocates: [],
+        };
+        await setDoc(userDocRef, userData, { merge: true });
         toast({
-          title: "Account Not Found",
-          description: "Please create an account to log in.",
+          title: "Account Created!",
+          description: "Welcome to Advocate Connect.",
         });
-        router.push('/signup');
       } else {
-        // This is an existing user.
+        // Existing user
         toast({
           title: "Login Successful",
           description: "Welcome back!",
         });
-        router.push('/');
       }
+      router.push('/'); // Redirect to home for both new and existing users
     } catch (error: any) {
       toast({
         variant: "destructive",

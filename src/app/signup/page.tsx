@@ -6,7 +6,7 @@ import { z } from "zod"
 import Link from "next/link";
 import { useAuth, useFirestore } from "@/firebase";
 import { useToast } from "@/hooks/use-toast";
-import { createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo, signOut } from "firebase/auth";
+import { createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, getAdditionalUserInfo, signOut, sendEmailVerification } from "firebase/auth";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button"
@@ -96,6 +96,12 @@ export default function SignupPage() {
       const displayName = `${data.firstName} ${data.lastName}`;
       await updateProfile(user, { displayName });
 
+      const actionCodeSettings = {
+        url: `${window.location.origin}/login`,
+        handleCodeInApp: true,
+      };
+      await sendEmailVerification(user, actionCodeSettings);
+
       const userDocRef = doc(firestore, 'users', user.uid);
       const userData = {
         id: user.uid,
@@ -111,10 +117,10 @@ export default function SignupPage() {
 
       toast({
         title: "Account Created!",
-        description: "You have been successfully signed up.",
+        description: "A verification email has been sent. Please check your inbox.",
       });
 
-      router.push('/');
+      router.push('/login');
 
     } catch (error: any) {
        if (error.code === 'auth/email-already-in-use') {
