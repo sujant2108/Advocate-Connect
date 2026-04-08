@@ -32,7 +32,7 @@ service cloud.firestore {
      * @return {bool} True if the user is an admin.
      */
     function isAdmin() {
-      return request.auth.token.email == 'advocate@verify';
+      return request.auth.token.email == 'advocate@gmail.com';
     }
 
     /**

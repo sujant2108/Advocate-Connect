@@ -70,7 +70,7 @@ export default function AdminPage() {
     );
   }
 
-  if (user?.email !== 'advocate@verify') {
+  if (user?.email !== 'advocate@gmail.com') {
     // router.push('/') can cause issues on initial render.
     // It's better to show an access denied message.
     return (

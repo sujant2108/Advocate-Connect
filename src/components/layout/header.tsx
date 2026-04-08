@@ -31,7 +31,7 @@ export function Header() {
   const [isAdvocateLoading, setIsAdvocateLoading] = useState(true);
   const [advocateId, setAdvocateId] = useState<string | null>(null);
 
-  const isAdmin = user?.email === 'advocate@verify';
+  const isAdmin = user?.email === 'advocate@gmail.com';
 
   useEffect(() => {
     const handleScroll = () => {
