@@ -22,7 +22,7 @@ export type Advocate = {
   experience: number; // in years
   bio: string;
   isVerified: boolean;
-  verificationStatus: 'Pending' | 'Verified' | 'Rejected';
+  verificationStatus: 'Pending' | 'Verified' | 'Suspended';
   rating: number; // average rating
   reviewCount: number;
   contact: {

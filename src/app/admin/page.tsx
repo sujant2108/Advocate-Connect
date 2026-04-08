@@ -1,7 +1,7 @@
 'use client';
 
 import { useUser, useFirestore, useMemoFirebase, useCollection } from '@/firebase';
-import { collection, doc, updateDoc } from 'firebase/firestore';
+import { collection, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import type { Advocate, Appointment } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, useTransition } from 'react';
@@ -13,9 +13,20 @@ import { Badge } from '@/components/ui/badge';
 import { ClientDate } from '@/components/client-date';
 import { ClientTime } from '@/components/client-time';
 import { useToast } from '@/hooks/use-toast';
-import { ShieldCheck, ShieldX, Loader2 } from 'lucide-react';
+import { ShieldCheck, ShieldX, Loader2, Ban, Trash2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export default function AdminPage() {
   const { user, isUserLoading } = useUser();
@@ -69,11 +80,11 @@ export default function AdminPage() {
         try {
             await updateDoc(advocateDocRef, {
                 isVerified: false,
-                verificationStatus: 'Rejected'
+                verificationStatus: 'Suspended'
             });
             toast({
-                title: 'Advocate Rejected',
-                description: 'The advocate profile has been marked as rejected.',
+                title: 'Advocate Suspended',
+                description: 'The advocate profile has been marked as suspended.',
                 variant: 'destructive',
             });
         } catch (error: any) {
@@ -88,6 +99,58 @@ export default function AdminPage() {
     });
   };
 
+  const handleToggleSuspend = (advocate: Advocate) => {
+    if (!firestore) return;
+    setProcessingId(advocate.id);
+    const isSuspended = advocate.verificationStatus === 'Suspended';
+    const newStatus = isSuspended ? 'Verified' : 'Suspended';
+    const newVerification = !isSuspended;
+    startTransition(async () => {
+      const advocateDocRef = doc(firestore, 'advocates', advocate.id);
+      try {
+        await updateDoc(advocateDocRef, {
+          verificationStatus: newStatus,
+          isVerified: newVerification
+        });
+        toast({
+          title: `Advocate ${newStatus}`,
+          description: `The advocate profile has been successfully ${newStatus.toLowerCase()}.`,
+        });
+      } catch (error: any) {
+        toast({
+          variant: 'destructive',
+          title: 'Update Failed',
+          description: error.message || 'An error occurred.',
+        });
+      } finally {
+        setProcessingId(null);
+      }
+    });
+  };
+
+  const handleDeleteProfile = (advocateId: string) => {
+    if (!firestore) return;
+    setProcessingId(advocateId);
+    startTransition(async () => {
+      const advocateDocRef = doc(firestore, 'advocates', advocateId);
+      try {
+        await deleteDoc(advocateDocRef);
+        toast({
+          title: 'Advocate Deleted',
+          description: 'The advocate profile has been permanently removed.',
+        });
+      } catch (error: any) {
+        toast({
+          variant: 'destructive',
+          title: 'Deletion Failed',
+          description: error.message || 'An error occurred while deleting the profile.',
+        });
+      } finally {
+        setProcessingId(null);
+      }
+    });
+  };
+
   if (isUserLoading) {
     return (
       <div className="container mx-auto px-4 py-12 text-center">
@@ -98,8 +161,6 @@ export default function AdminPage() {
   }
 
   if (user?.email !== 'advocate@gmail.com') {
-    // router.push('/') can cause issues on initial render.
-    // It's better to show an access denied message.
     return (
         <div className="container mx-auto px-4 py-12 text-center">
             <h1 className="text-2xl font-bold">Access Denied</h1>
@@ -197,6 +258,7 @@ export default function AdminPage() {
                       <TableHead>Specialization</TableHead>
                       <TableHead>Experience</TableHead>
                       <TableHead>Status</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -210,7 +272,7 @@ export default function AdminPage() {
                         <TableCell>
                            <Badge variant={
                               advocate.verificationStatus === 'Verified' ? 'secondary' :
-                              advocate.verificationStatus === 'Rejected' ? 'destructive' :
+                              advocate.verificationStatus === 'Suspended' ? 'destructive' :
                               'default'
                            } className={cn({
                             'bg-accent/10 text-accent border-accent/20': advocate.verificationStatus === 'Verified',
@@ -218,6 +280,43 @@ export default function AdminPage() {
                            })}>
                             {advocate.verificationStatus}
                            </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex justify-end items-center gap-2">
+                            <Button 
+                              onClick={() => handleToggleSuspend(advocate)}
+                              disabled={isProcessing && processingId === advocate.id}
+                              size="sm"
+                              variant="outline"
+                            >
+                               {isProcessing && processingId === advocate.id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Ban className="mr-2 h-4 w-4" />}
+                               {advocate.verificationStatus === 'Suspended' ? 'Unsuspend' : 'Suspend'}
+                            </Button>
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button 
+                                  size="sm" 
+                                  variant="destructive"
+                                  disabled={isProcessing && processingId === advocate.id}
+                                >
+                                  {isProcessing && processingId === advocate.id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
+                                  Delete
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete the advocate profile for {advocate.name}.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                  <AlertDialogAction onClick={() => handleDeleteProfile(advocate.id)}>Delete</AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
