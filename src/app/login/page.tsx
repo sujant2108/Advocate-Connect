@@ -79,10 +79,16 @@ export default function LoginPage() {
       });
       router.push('/');
     } catch (error: any) {
+       let description = "An unexpected error occurred.";
+       if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
+         description = "Invalid password.";
+       } else if (error.message) {
+         description = error.message;
+       }
        toast({
         variant: "destructive",
         title: "Login Failed",
-        description: error.message || "An unexpected error occurred.",
+        description: description,
       });
     }
   }
