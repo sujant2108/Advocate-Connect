@@ -35,11 +35,19 @@ export default function AdminPage() {
   const { toast } = useToast();
   const [isProcessing, startTransition] = useTransition();
   const [processingId, setProcessingId] = useState<string | null>(null);
+  
+  const isAdmin = useMemo(() => user?.email === 'advocate@gmail.com', [user]);
 
-  const advocatesRef = useMemoFirebase(() => firestore ? collection(firestore, 'advocates') : null, [firestore]);
+  const advocatesRef = useMemoFirebase(() => {
+    if (!firestore || !isAdmin) return null;
+    return collection(firestore, 'advocates');
+  }, [firestore, isAdmin]);
   const { data: advocates, isLoading: advocatesLoading } = useCollection<Advocate>(advocatesRef);
 
-  const appointmentsRef = useMemoFirebase(() => firestore ? collection(firestore, 'appointments') : null, [firestore]);
+  const appointmentsRef = useMemoFirebase(() => {
+    if (!firestore || !isAdmin) return null;
+    return collection(firestore, 'appointments');
+  }, [firestore, isAdmin]);
   const { data: appointments, isLoading: appointmentsLoading } = useCollection<Appointment>(appointmentsRef);
 
   const pendingAdvocates = useMemo(() => {
@@ -157,7 +165,7 @@ export default function AdminPage() {
     );
   }
 
-  if (user?.email !== 'advocate@gmail.com') {
+  if (!isAdmin) {
     return (
         <div className="container mx-auto px-4 py-12 text-center">
             <h1 className="text-2xl font-bold">Access Denied</h1>
