@@ -246,11 +246,11 @@ export default function AdminPage() {
                         <TableCell>{advocate.experience} yrs</TableCell>
                         <TableCell>{advocate.contact.email}</TableCell>
                         <TableCell className="text-right flex items-center justify-end gap-2">
-                          <Button onClick={() => handleVerifyAdvocate(advocate.id)} disabled={isProcessing} size="sm">
+                          <Button onClick={() => handleVerifyAdvocate(advocate.id)} disabled={isProcessing && processingId === advocate.id} size="sm">
                             {isProcessing && processingId === advocate.id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
                             Verify
                           </Button>
-                           <Button variant="destructive" onClick={() => handleRejectAdvocate(advocate.id)} disabled={isProcessing} size="sm">
+                           <Button variant="destructive" onClick={() => handleRejectAdvocate(advocate.id)} disabled={isProcessing && processingId === advocate.id} size="sm">
                             {isProcessing && processingId === advocate.id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldX className="mr-2 h-4 w-4" />}
                             Reject
                           </Button>
