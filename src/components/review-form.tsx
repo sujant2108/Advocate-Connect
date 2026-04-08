@@ -77,7 +77,6 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
                 });
             })
             .catch((error) => {
-                console.error("Email verification error:", error);
                 let description = 'Could not send verification email. Please try again in a few minutes.';
                 if (error.code === 'auth/too-many-requests') {
                     description = 'You have sent too many verification requests. Please wait a moment before trying again.';
