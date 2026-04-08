@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useMemo, useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { ClientDate } from '@/components/client-date';
@@ -27,6 +27,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
 
 export default function AdminPage() {
   const { user, isUserLoading } = useUser();
@@ -35,6 +37,7 @@ export default function AdminPage() {
   const { toast } = useToast();
   const [isProcessing, startTransition] = useTransition();
   const [processingId, setProcessingId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState('pending-advocates');
   
   const isAdmin = useMemo(() => user?.email === 'advocate@gmail.com', [user]);
 
@@ -179,13 +182,36 @@ export default function AdminPage() {
   return (
     <div className="container mx-auto px-4 py-12">
       <h1 className="font-headline text-3xl font-bold mb-8">Admin Panel</h1>
-      <Tabs defaultValue="pending-advocates">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="pending-advocates">Pending Advocates ({pendingAdvocates.length})</TabsTrigger>
-          <TabsTrigger value="all-advocates">All Advocates ({advocates?.length || 0})</TabsTrigger>
-          <TabsTrigger value="all-appointments">All Appointments ({appointments?.length || 0})</TabsTrigger>
-        </TabsList>
-        <TabsContent value="pending-advocates" className="mt-4">
+      
+      {/* Desktop Tabs */}
+      <div className="hidden sm:block">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="pending-advocates">Pending Advocates ({pendingAdvocates.length})</TabsTrigger>
+            <TabsTrigger value="all-advocates">All Advocates ({advocates?.length || 0})</TabsTrigger>
+            <TabsTrigger value="all-appointments">All Appointments ({appointments?.length || 0})</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </div>
+
+      {/* Mobile Select Menu */}
+      <div className="sm:hidden mb-4 space-y-2">
+        <Label htmlFor="admin-view-select">Select View</Label>
+        <Select value={activeTab} onValueChange={setActiveTab}>
+          <SelectTrigger id="admin-view-select" className="w-full">
+            <SelectValue placeholder="Select a view" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="pending-advocates">Pending Advocates ({pendingAdvocates.length})</SelectItem>
+            <SelectItem value="all-advocates">All Advocates ({advocates?.length || 0})</SelectItem>
+            <SelectItem value="all-appointments">All Appointments ({appointments?.length || 0})</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Content Area */}
+      <div className="mt-4">
+        {activeTab === 'pending-advocates' && (
           <Card>
             <CardHeader>
               <CardTitle>Pending Verification</CardTitle>
@@ -240,8 +266,8 @@ export default function AdminPage() {
               )}
             </CardContent>
           </Card>
-        </TabsContent>
-        <TabsContent value="all-advocates" className="mt-4">
+        )}
+        {activeTab === 'all-advocates' && (
            <Card>
             <CardHeader>
               <CardTitle>All Advocates</CardTitle>
@@ -330,8 +356,8 @@ export default function AdminPage() {
               )}
             </CardContent>
           </Card>
-        </TabsContent>
-        <TabsContent value="all-appointments" className="mt-4">
+        )}
+        {activeTab === 'all-appointments' && (
           <Card>
             <CardHeader>
               <CardTitle>All Appointments</CardTitle>
@@ -378,8 +404,8 @@ export default function AdminPage() {
               )}
             </CardContent>
           </Card>
-        </TabsContent>
-      </Tabs>
+        )}
+      </div>
     </div>
   );
 }
