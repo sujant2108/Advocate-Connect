@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
-import { Menu, LogOut, Landmark, User, Download } from 'lucide-react';
+import { Menu, LogOut, Landmark, User, Download, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Logo } from './logo';
 import { useAuth, useUser, useFirestore } from '@/firebase';
@@ -30,6 +30,8 @@ export function Header() {
   const [hasAdvocateProfile, setHasAdvocateProfile] = useState(false);
   const [isAdvocateLoading, setIsAdvocateLoading] = useState(true);
   const [advocateId, setAdvocateId] = useState<string | null>(null);
+
+  const isAdmin = user?.email === 'advocate@verify';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -135,6 +137,16 @@ export function Header() {
                       {link.label}
                       </Link>
                   ))}
+                  {isAdmin && (
+                     <Link
+                      href="/admin"
+                      className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      <ShieldCheck className="h-5 w-5" />
+                      Admin Panel
+                    </Link>
+                  )}
                   <hr/>
                   {(isUserLoading || isAdvocateLoading) ? (
                     <>
@@ -194,6 +206,11 @@ export function Header() {
                 {link.label}
               </Link>
             ))}
+             {isAdmin && (
+              <Link href="/admin" className="transition-colors hover:text-foreground text-foreground/60">
+                Admin Panel
+              </Link>
+            )}
           </nav>
 
           <div className="flex items-center space-x-2 border-l pl-6">
