@@ -61,6 +61,7 @@ function AdvocateProfileContent() {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [note, setNote] = useState('');
   const [isSendingVerification, setIsSendingVerification] = useState(false);
+  const [isVerificationOnCooldown, setIsVerificationOnCooldown] = useState(false);
 
   const timeSlots = React.useMemo(() => {
     const slots = [];
@@ -122,8 +123,9 @@ function AdvocateProfileContent() {
   };
   
   const handleSendVerification = () => {
-    if (user && !isSendingVerification) {
+    if (user && !isSendingVerification && !isVerificationOnCooldown) {
         setIsSendingVerification(true);
+        setIsVerificationOnCooldown(true);
         const actionCodeSettings = {
             url: `${window.location.origin}/profile`,
             handleCodeInApp: true,
@@ -150,6 +152,7 @@ function AdvocateProfileContent() {
             })
             .finally(() => {
                 setIsSendingVerification(false);
+                setTimeout(() => setIsVerificationOnCooldown(false), 60000);
             });
     }
   };
@@ -463,10 +466,10 @@ function AdvocateProfileContent() {
                               size="sm"
                               className="mt-2 text-destructive border-destructive hover:bg-destructive/10"
                               onClick={handleSendVerification}
-                              disabled={isSendingVerification}
+                              disabled={isSendingVerification || isVerificationOnCooldown}
                             >
                               {isSendingVerification ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                              Resend verification link
+                              {isVerificationOnCooldown ? 'Wait to Resend' : 'Resend verification link'}
                             </Button>
                         </Alert>
                       </div>

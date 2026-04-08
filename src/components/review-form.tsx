@@ -56,6 +56,7 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSendingVerification, setIsSendingVerification] = useState(false);
+  const [isVerificationOnCooldown, setIsVerificationOnCooldown] = useState(false);
   
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
@@ -63,8 +64,9 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
   const firestore = useFirestore();
 
   const handleSendVerification = () => {
-    if (user && !isSendingVerification) {
+    if (user && !isSendingVerification && !isVerificationOnCooldown) {
         setIsSendingVerification(true);
+        setIsVerificationOnCooldown(true);
         const actionCodeSettings = {
             url: `${window.location.origin}/profile`,
             handleCodeInApp: true,
@@ -91,6 +93,7 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
             })
             .finally(() => {
                 setIsSendingVerification(false);
+                setTimeout(() => setIsVerificationOnCooldown(false), 60000);
             });
     }
   };
@@ -123,10 +126,10 @@ export default function ReviewForm({ advocateId }: ReviewFormProps) {
             size="sm"
             className="mt-2 text-destructive border-destructive hover:bg-destructive/10"
             onClick={handleSendVerification}
-            disabled={isSendingVerification}
+            disabled={isSendingVerification || isVerificationOnCooldown}
             >
             {isSendingVerification ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            Resend verification link
+            {isVerificationOnCooldown ? 'Wait to Resend' : 'Resend verification link'}
         </Button>
       </Alert>
     )

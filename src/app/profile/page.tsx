@@ -44,6 +44,7 @@ export default function ProfilePage() {
   const [isAdvocateProfileLoading, setIsAdvocateProfileLoading] = useState(true);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [isSendingVerification, setIsSendingVerification] = useState(false);
+  const [isVerificationOnCooldown, setIsVerificationOnCooldown] = useState(false);
 
   // All hooks are now at the top level
   const userProfileRef = useMemoFirebase(() => {
@@ -120,8 +121,9 @@ export default function ProfilePage() {
   }, [user, firestore]);
 
   const handleSendVerification = () => {
-    if (user && !isSendingVerification) {
+    if (user && !isSendingVerification && !isVerificationOnCooldown) {
         setIsSendingVerification(true);
+        setIsVerificationOnCooldown(true);
         const actionCodeSettings = {
             url: `${window.location.origin}/profile`,
             handleCodeInApp: true,
@@ -148,6 +150,7 @@ export default function ProfilePage() {
             })
             .finally(() => {
                 setIsSendingVerification(false);
+                setTimeout(() => setIsVerificationOnCooldown(false), 60000);
             });
     }
   };
@@ -310,10 +313,10 @@ export default function ProfilePage() {
                     variant="outline"
                     size="sm"
                     onClick={handleSendVerification}
-                    disabled={isSendingVerification}
+                    disabled={isSendingVerification || isVerificationOnCooldown}
                   >
                     {isSendingVerification ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                    Send Verification Email
+                    {isVerificationOnCooldown ? 'Wait to Resend' : 'Send Verification Email'}
                   </Button>
               </CardFooter>
             )}
