@@ -13,7 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { ClientDate } from '@/components/client-date';
 import { ClientTime } from '@/components/client-time';
 import { useToast } from '@/hooks/use-toast';
-import { ShieldCheck, Loader2 } from 'lucide-react';
+import { ShieldCheck, ShieldX, Loader2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
@@ -22,8 +22,8 @@ export default function AdminPage() {
   const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
-  const [isVerifying, startTransition] = useTransition();
-  const [verifyingId, setVerifyingId] = useState<string | null>(null);
+  const [isProcessing, startTransition] = useTransition();
+  const [processingId, setProcessingId] = useState<string | null>(null);
 
   const advocatesRef = useMemoFirebase(() => firestore ? collection(firestore, 'advocates') : null, [firestore]);
   const { data: advocates, isLoading: advocatesLoading } = useCollection<Advocate>(advocatesRef);
@@ -37,7 +37,7 @@ export default function AdminPage() {
 
   const handleVerifyAdvocate = (advocateId: string) => {
     if (!firestore) return;
-    setVerifyingId(advocateId);
+    setProcessingId(advocateId);
     startTransition(async () => {
       const advocateDocRef = doc(firestore, 'advocates', advocateId);
       try {
@@ -56,8 +56,35 @@ export default function AdminPage() {
           description: error.message || 'An error occurred during verification.',
         });
       } finally {
-        setVerifyingId(null);
+        setProcessingId(null);
       }
+    });
+  };
+  
+  const handleRejectAdvocate = (advocateId: string) => {
+    if (!firestore) return;
+    setProcessingId(advocateId);
+    startTransition(async () => {
+        const advocateDocRef = doc(firestore, 'advocates', advocateId);
+        try {
+            await updateDoc(advocateDocRef, {
+                isVerified: false,
+                verificationStatus: 'Rejected'
+            });
+            toast({
+                title: 'Advocate Rejected',
+                description: 'The advocate profile has been marked as rejected.',
+                variant: 'destructive',
+            });
+        } catch (error: any) {
+            toast({
+                variant: 'destructive',
+                title: 'Action Failed',
+                description: error.message || 'An error occurred.',
+            });
+        } finally {
+            setProcessingId(null);
+        }
     });
   };
 
@@ -111,6 +138,9 @@ export default function AdminPage() {
                       <TableHead>Name</TableHead>
                       <TableHead>Location</TableHead>
                       <TableHead>Bar Council ID</TableHead>
+                      <TableHead>Specialization</TableHead>
+                      <TableHead>Experience</TableHead>
+                      <TableHead>Contact</TableHead>
                       <TableHead className="text-right">Action</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -120,16 +150,23 @@ export default function AdminPage() {
                         <TableCell className="font-medium">{advocate.name}</TableCell>
                         <TableCell>{advocate.location}</TableCell>
                         <TableCell>{advocate.barCouncilId}</TableCell>
-                        <TableCell className="text-right">
-                          <Button onClick={() => handleVerifyAdvocate(advocate.id)} disabled={isVerifying && verifyingId === advocate.id}>
-                            {isVerifying && verifyingId === advocate.id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
+                        <TableCell>{advocate.specialization}</TableCell>
+                        <TableCell>{advocate.experience} yrs</TableCell>
+                        <TableCell>{advocate.contact.email}</TableCell>
+                        <TableCell className="text-right flex items-center justify-end gap-2">
+                          <Button onClick={() => handleVerifyAdvocate(advocate.id)} disabled={isProcessing} size="sm">
+                            {isProcessing && processingId === advocate.id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
                             Verify
+                          </Button>
+                           <Button variant="destructive" onClick={() => handleRejectAdvocate(advocate.id)} disabled={isProcessing} size="sm">
+                            {isProcessing && processingId === advocate.id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldX className="mr-2 h-4 w-4" />}
+                            Reject
                           </Button>
                         </TableCell>
                       </TableRow>
                     )) : (
                       <TableRow>
-                        <TableCell colSpan={4} className="text-center h-24">No pending advocates.</TableCell>
+                        <TableCell colSpan={7} className="text-center h-24">No pending advocates.</TableCell>
                       </TableRow>
                     )}
                   </TableBody>
@@ -157,6 +194,8 @@ export default function AdminPage() {
                       <TableHead>Name</TableHead>
                       <TableHead>Email</TableHead>
                       <TableHead>Location</TableHead>
+                      <TableHead>Specialization</TableHead>
+                      <TableHead>Experience</TableHead>
                       <TableHead>Status</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -166,8 +205,17 @@ export default function AdminPage() {
                         <TableCell className="font-medium">{advocate.name}</TableCell>
                         <TableCell>{advocate.contact.email}</TableCell>
                         <TableCell>{advocate.location}</TableCell>
+                        <TableCell>{advocate.specialization}</TableCell>
+                        <TableCell>{advocate.experience} yrs</TableCell>
                         <TableCell>
-                           <Badge variant={advocate.isVerified ? 'secondary' : 'default'} className={cn({'bg-accent/10 text-accent border-accent/20': advocate.isVerified, 'bg-primary/10 text-primary border-primary/20': !advocate.isVerified })}>
+                           <Badge variant={
+                              advocate.verificationStatus === 'Verified' ? 'secondary' :
+                              advocate.verificationStatus === 'Rejected' ? 'destructive' :
+                              'default'
+                           } className={cn({
+                            'bg-accent/10 text-accent border-accent/20': advocate.verificationStatus === 'Verified',
+                            'bg-primary/10 text-primary border-primary/20': advocate.verificationStatus === 'Pending',
+                           })}>
                             {advocate.verificationStatus}
                            </Badge>
                         </TableCell>
