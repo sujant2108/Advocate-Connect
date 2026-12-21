@@ -75,12 +75,6 @@ src/
 └── lib/          # Types, utilities and sample data
 ```
 
-## What still needs work
-
-- AI recommendations currently use the built-in sample advocates, not profiles registered in Firestore
-- Favorites for newly registered advocates do not yet appear on the profile page
-- Admin access relies on a single hardcoded account
-
 ## Author
 
 Sujan Tandale
