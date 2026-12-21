@@ -276,8 +276,13 @@ export default function SignupPage() {
             </div>
           </div>
 
-          <Button variant="outline" className="w-full" onClick={handleGoogleSignUp}>
-            <GoogleIcon />
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            onClick={handleGoogleSignUp}
+          >
+          <GoogleIcon />
             Continue with Google
           </Button>
 
