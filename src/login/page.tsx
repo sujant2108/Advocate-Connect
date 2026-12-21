@@ -200,9 +200,14 @@ export default function LoginPage() {
             </div>
           </div>
           
-          <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
+          <Button
+              type="button"
+               variant="outline"
+               className="w-full"
+              onClick={handleGoogleSignIn}
+          >
              <GoogleIcon />
-            Continue with Google
+               Continue with Google
           </Button>
 
            <div className="mt-6 text-center text-sm">

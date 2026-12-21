@@ -198,8 +198,8 @@ export default function CreateProfilePage() {
             website: data.website || '',
         },
         userId: user.uid, // Link the profile to the user
-        isVerified: data.isExperienced, 
-        verificationStatus: data.isExperienced ? 'Verified' : 'Pending',
+        isVerified: false,
+        verificationStatus: 'Pending',
         rating: 0,
         reviewCount: 0,
         avatarUrl: avatarPreview || `https://picsum.photos/seed/${user.uid}/200/200`,

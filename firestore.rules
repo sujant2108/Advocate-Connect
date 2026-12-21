@@ -32,7 +32,7 @@ service cloud.firestore {
      * @return {bool} True if the user is an admin.
      */
     function isAdmin() {
-      return request.auth.token.email == 'advocate@gmail.com';
+      return request.auth != null && request.auth.uid == 'WFY73N6lenS4NxQ5EYZRk1HxQhN2';
     }
 
     /**
@@ -64,8 +64,14 @@ service cloud.firestore {
      */
     match /advocates/{advocateId} {
       allow get, list: if true;
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isSignedIn() && (isExistingOwnerOfAdvocate(resource.data.userId) || isAdmin());
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.isVerified == false
+        && request.resource.data.verificationStatus == 'Pending';
+      allow update: if isAdmin() || (isSignedIn()
+        && isExistingOwnerOfAdvocate(resource.data.userId)
+        && !request.resource.data.diff(resource.data).affectedKeys()
+             .hasAny(['isVerified', 'verificationStatus', 'userId']));
       allow delete: if isSignedIn() && (isExistingOwnerOfAdvocate(resource.data.userId) || isAdmin());
     }
 
@@ -80,8 +86,9 @@ service cloud.firestore {
      */
     match /advocates/{advocateId}/reviews/{reviewId} {
       allow get, list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn() && isOwner(resource.data.userId);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() && isOwner(resource.data.userId)
+        && request.resource.data.userId == resource.data.userId;
       allow delete: if isSignedIn() && (isOwner(resource.data.userId) || isAdmin());
     }
     
@@ -97,7 +104,9 @@ service cloud.firestore {
     match /appointments/{appointmentId} {
       allow read: if isSignedIn() && (isAdmin() || request.auth.uid == resource.data.userId || request.auth.uid == resource.data.advocateUserId);
       allow create: if isSignedIn() && request.auth.uid == request.resource.data.userId;
-      allow update: if isSignedIn() && (isAdmin() || request.auth.uid == resource.data.advocateUserId);
+      allow update: if isAdmin() || (isSignedIn()
+        && request.auth.uid == resource.data.advocateUserId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']));
       allow delete: if isSignedIn() && (isAdmin() || (request.auth.uid == resource.data.userId && request.time.toMillis() < resource.data.createdAt.toMillis() + (10 * 60 * 1000)));
     }
 

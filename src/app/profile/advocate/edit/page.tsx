@@ -145,8 +145,6 @@ export default function EditAdvocateProfilePage() {
             email: data.email,
             website: data.website || '',
         },
-        isVerified: data.isExperienced,
-        verificationStatus: data.isExperienced ? 'Verified' : 'Pending',
         avatarUrl: avatarPreview || advocateProfile?.avatarUrl,
     };
 
