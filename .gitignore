@@ -43,3 +43,13 @@ next-env.d.ts
 # firebase
 firebase-debug.log
 firestore-debug.log
+firebase-debug*.log
+.firebase/
+
+# firebase admin keys
+*serviceAccount*.json
+*service-account*.json
+*firebase-adminsdk*.json
+
+# editor marker
+.modified
