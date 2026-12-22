@@ -1,39 +1,37 @@
 # Advocate-Connect
 
-I built Advocate-Connect to make finding a lawyer a bit easier. Most people just ask around and hope for the best. Here you can search advocates, check their experience and reviews, and request an appointment.
+Finding a lawyer usually means asking around and hoping for the best, so I built Advocate-Connect to make it easier. You can search advocates, check their experience and reviews, and request an appointment.
 
-## What you can do
+## Features
 
-**For clients**
-- Sign up with email and password (with a verification email) or with Google
-- Search advocates by name and filter by specialization, location, experience and verification status
-- View profiles and write, edit or delete reviews
-- Request appointments, and cancel within 10 minutes of booking
-- Save advocates to favorites
-- Describe a legal problem and get AI-generated advocate suggestions (Google Gemini via Genkit)
+**Clients can**
+- Sign up with email (with verification) or Google
+- Search by name and filter by specialization, location, experience and verification
+- View profiles and add, edit or delete reviews
+- Book appointments (you can cancel within 10 minutes)
+- Save favorite advocates
+- Describe a legal problem and get AI suggestions for advocates
 
-**For advocates**
-- Create a professional profile with Bar Council ID
+**Advocates can**
+- Create a profile with their Bar Council ID
 - Accept or reject appointment requests
 
-**For the admin**
-- Verify, suspend or remove advocate profiles
+**Admin can**
+- Verify, suspend or remove advocates
 
-## What I used
+New advocate profiles start as pending, and Firestore rules stop advocates from verifying themselves.
 
-| Layer | Technology |
-| --- | --- |
-| Framework | Next.js 15, React 18, TypeScript |
-| Styling | Tailwind CSS, Radix UI components |
-| Auth and database | Firebase Authentication, Cloud Firestore |
-| AI | Genkit with Gemini 2.5 Flash |
-| Forms | React Hook Form, Zod |
+## Built with
 
-I used Firestore security rules to control who can change what. For example, a new advocate profile starts as pending, and advocates can't verify themselves.
+- Next.js 15, React 18 and TypeScript
+- Tailwind CSS and Radix UI
+- Firebase Authentication and Firestore
+- Genkit with Gemini 2.5 Flash
+- React Hook Form and Zod
 
-## Run it on your machine
+## How to run
 
-You'll need Node.js 20, a Firebase project (with Email/Password and Google sign-in enabled, and Firestore) and a Gemini API key.
+You need Node.js 20, a Gemini API key, and a Firebase project with Firestore, Email/Password and Google sign-in turned on.
 
 ```bash
 git clone https://github.com/sujant2108/Advocate-Connect.git
@@ -41,9 +39,9 @@ cd Advocate-Connect
 npm install
 ```
 
-Create `.env.local` in the project root:
+Create a `.env.local` file in the main folder:
 
-```env
+```
 NEXT_PUBLIC_FIREBASE_API_KEY=
 NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
 NEXT_PUBLIC_FIREBASE_PROJECT_ID=
@@ -62,17 +60,17 @@ npm run dev
 
 Open http://localhost:3000.
 
-**Admin setup:** the admin account is currently hardcoded. Change the email in `src/app/admin/page.tsx` and the user ID in `firestore.rules` to your own.
+**Admin setup:** the admin account is hardcoded for now. Put your email in `src/app/admin/page.tsx` and your user ID in `firestore.rules`.
 
-## Project Structure
+## Folders
 
 ```
 src/
-├── app/          # Pages and routes
-├── components/   # Reusable UI
-├── ai/           # Genkit setup and recommendation flow
-├── firebase/     # Firebase config, providers and hooks
-└── lib/          # Types, utilities and sample data
+├── app/          # pages and routes
+├── components/   # reusable UI
+├── ai/           # AI recommendation flow
+├── firebase/     # Firebase setup and hooks
+└── lib/          # types, utilities, sample data
 ```
 
 ## Author
